@@ -151,5 +151,14 @@
     save(x) { const n = normLast(x); if (!n) return false; try { localStorage.setItem(LAST_KEY, JSON.stringify(n)); return true; } catch (e) { return false; } },
     normalize: normLast,
   };
-  H.sessions = { lastChoice, MARKS, fetchPast, sessionHours, autoMarks, minArc, orangeSides, suggest, book };
+  /* petit texte du bouton « + J'ai surfé » : dernier lieu et dernières heures (« La Torche 13h–16h »), ou '' */
+  function lastLabel(last, spots) {
+    const l = normLast(last); if (!l) return '';
+    let name = '';
+    const sp = l.spotId && Array.isArray(spots) ? spots.find((s) => s && s.id === l.spotId) : null;
+    if (sp && sp.name) name = String(sp.name); else if (l.place) name = l.place.name; else return '';
+    name = name.trim(); if (name.length > 16) name = name.slice(0, 15).trim() + '…';
+    return name + ' ' + l.from + 'h–' + l.to + 'h';
+  }
+  H.sessions = { lastLabel, lastChoice, MARKS, fetchPast, sessionHours, autoMarks, minArc, orangeSides, suggest, book };
 })();

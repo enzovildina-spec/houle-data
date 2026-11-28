@@ -181,9 +181,14 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 ## Idées ajoutées le 25/11
 - [ ] J'ai surfé : boutons « Mêmes heures qu'hier » / « Mon dernier lieu » visibles au-dessus du formulaire, et liste des 3 derniers lieux utilisés (pas seulement le dernier)
 - [ ] Rendre stable le test smoke.py « réglages retrouvés au lancement suivant, question non reposée » (échoue environ 1 fois sur 4 : le tutoriel ou la question d'accessibilité revient en retard)
-- [ ] Carnet : afficher le lieu et les heures gardés dans le bouton « + J'ai surfé » (ex. « + J'ai surfé : La Torche 13h–16h ») pour un départ en 1 touche
+- [x] Carnet : afficher le lieu et les heures gardés dans le bouton « + J'ai surfé » (28/11 : fait et testé en simulation, À VÉRIFIER sur téléphone)
 
 ## Idées ajoutées le 27/11
 - [ ] Carnet : pouvoir corriger le port d'une session déjà enregistrée, et l'utiliser dans « Proposer des réglages » (les sessions du même port se comparent mieux)
 - [ ] B2/B3 : choisir une source libre de constantes harmoniques (ex. TICON/FES ou données REFMAR en licence ouverte) et vérifier sa licence AVANT de coder ; sans elle, B2 reste impossible honnêtement
 - [ ] Carnet : regrouper ou filtrer les sessions par port, et afficher l'écart d'heure modèle/port quand B2 existera
+
+## Idées ajoutées le 28/11
+- [ ] Bouton « + J'ai surfé » : appui long ou petite flèche pour choisir parmi les 3 derniers lieux ; vérifier le libellé en « très gros texte » sur petit écran
+- [ ] Trier « Tes spots en une phrase » et Mes spots par verdict (ça vaut le coup d'abord) avec un choix de tri
+- [ ] C1 (bouées) : vérifier depuis GitHub Actions l'accès libre à NDBC (NOAA) et CANDHIS avant de coder ; commencer par un fichier de bouées avec position et source

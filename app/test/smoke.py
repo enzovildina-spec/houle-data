@@ -462,6 +462,8 @@ with sync_playwright() as p:
     check("Port de Biarritz" in pa.inner_text("#dlg"), "carnet : port de marée affiché sur la ligne de la session")
     last = pa.evaluate("Houle.sessions.lastChoice.load()")
     check(last and last["spotId"] == "ses1" and last["from"] == 13 and last["to"] == 16, "J'ai surfé : dernier spot et dernières heures gardés sur l'appareil")
+    pa.evaluate("Houle.app.render()")
+    check("Spot carnet 13h–16h" in pa.inner_text('.tab-surf'), "bouton « + J'ai surfé » : dernier lieu et heures affichés (%s)" % pa.inner_text('.tab-surf').replace("\n", " "))
     pa.evaluate("document.querySelector('[data-act=seOpen]').click()")
     pa.wait_for_selector("#se_spot")
     check(pa.input_value("#se_spot") == "ses1" and pa.input_value("#se_from") == "13" and pa.input_value("#se_to") == "16", "J'ai surfé : le formulaire se rouvre sur le dernier spot et les dernières heures")

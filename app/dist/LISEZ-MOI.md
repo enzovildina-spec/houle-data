@@ -136,3 +136,6 @@ Sous la ligne « Marée : Port de … », un bouton « Changer de port » ouvre 
 
 ## Mise à jour du 27/11 : le port de marée est gardé dans le carnet
 Quand tu enregistres une session « J'ai surfé », Houle note aussi le port de marée retenu (le plus proche, ou celui que tu as choisi avec « Changer de port »). Dans le Carnet de sessions, chaque ligne affiche par exemple « Port de Biarritz (12 km) » ou « Port de Biarritz (choisi) ». Les anciennes sessions, enregistrées avant, n'affichent rien de plus. Attention : c'est seulement une étiquette ; les hauteurs de marée restent celles du modèle Open-Meteo (les vraies heures de marée par port demandent une source libre, chantiers B2 et B3). Testé par les tests automatiques ; à vérifier sur un vrai téléphone (la ligne du carnet reste lisible en gros texte).
+
+## Mise à jour du 28/11 : le bouton « + J'ai surfé » rappelle ton dernier lieu
+Sous « + J'ai surfé » dans la barre du bas, Houle écrit en petit le dernier lieu et les dernières heures utilisés (par ex. « La Torche 13h–16h »). Un toucher ouvre le formulaire déjà prérempli : il ne reste qu'à choisir le jour. Rien n'apparaît tant que tu n'as pas noté une session. Testé en simulation (tests automatiques) ; à vérifier sur un vrai téléphone : le texte doit rester lisible et le bouton facile à toucher, y compris en texte « très gros ».

@@ -188,10 +188,11 @@
 
   function renderTabs() {
     const b = A.badges();
+    const SEs = H.sessions, lastL = SEs && SEs.lastChoice ? SEs.lastLabel(SEs.lastChoice.load(), S.spots) : '';
     $('#tabs').innerHTML = TABS.filter((t) => !t.hidden && (!t.social || (S.store && S.store.social))).map((t) => {
       const n = b[t.id] || 0;
       return '<button role="tab" class="tab" data-act="tab" data-tab="' + t.id + '" aria-selected="' + (S.tab === t.id) + '">' + t.label + (n ? '<span class="badge">' + n + '</span>' : '') + '</button>';
-    }).join('') + '<button type="button" class="tab-surf" data-act="seOpen" aria-label="J\'ai surfé : noter une session">+ J\'ai surfé</button>';
+    }).join('') + '<button type="button" class="tab-surf" data-act="seOpen" aria-label="J\'ai surfé : noter une session' + (lastL ? ', dernier lieu ' + U.esc(lastL) : '') + '">+ J\'ai surfé' + (lastL ? '<small>' + U.esc(lastL) + '</small>' : '') + '</button>';
   }
 
   /* un rendu ne doit jamais effacer ce que la personne est en train de saisir */

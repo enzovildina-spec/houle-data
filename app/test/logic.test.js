@@ -686,3 +686,15 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
   assert.strictEqual(LC.save({ spotId: 'abc', from: 13, to: 16 }), false, 'pas de stockage : sans erreur');
   console.log('ok  J\'ai surfé : dernier lieu et dernières heures mémorisés');
 }
+
+// bouton « + J'ai surfé » : dernier lieu et heures en petit
+{
+  const L = globalThis.Houle.sessions.lastLabel;
+  assert.strictEqual(L(null, []), '', 'rien de gardé : pas de texte');
+  assert.strictEqual(L({ spotId: 'a', from: 13, to: 16 }, [{ id: 'a', name: 'La Torche' }]), 'La Torche 13h–16h');
+  assert.strictEqual(L({ spotId: 'a', place: null, from: 9, to: 12 }, []), '', 'spot supprimé et pas de point : rien');
+  assert.strictEqual(L({ place: { name: 'Uluwatu', lat: -8.8, lon: 115.1 }, from: 7, to: 10 }, []), 'Uluwatu 7h–10h');
+  assert.ok(L({ spotId: 'a', from: 8, to: 9 }, [{ id: 'a', name: 'Un nom de spot vraiment très long' }]).includes('…'), 'nom long raccourci');
+  assert.strictEqual(L({ spotId: 'a', from: 16, to: 13 }, [{ id: 'a', name: 'X' }]), '', 'heures à l\'envers : rien');
+  console.log('ok  bouton « + J\'ai surfé » : libellé du dernier lieu');
+}
