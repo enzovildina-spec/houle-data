@@ -13,7 +13,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 ### A. Simplifier l'appli (elle n'est pas claire quand on arrive dessus)
 - [~] **A1. Carnet « J'ai surfé » bien visible** (21/11 : bouton « + J'ai surfé » dans la barre d'onglets, fait et testé en simulation, À VÉRIFIER sur téléphone ; 24/11 : recherche par nom + point sur la carte + spots connus dans « J'ai surfé », fait et testé en simulation, À VÉRIFIER sur téléphone) : bouton principal toujours accessible (onglet ou gros bouton « + J'ai surfé » dans la barre du bas), pas caché dans Mes spots. Parcours en 3 gestes : où (spot ou point sur la carte) → quand → l'appli cherche les conditions toute seule.
 - [~] **A2. Écran d'accueil clair** (22/11 : menu ☰ avec une phrase par entrée et carte seule au départ sur téléphone, fait ; reste : regrouper les onglets, revoir les noms, retirer la barre d'onglets une fois le menu validé par Enzo) : 3 gros choix (Voir les conditions · Mes spots · J'ai surfé), une phrase d'explication chacun ; revoir les noms des onglets (Conditions, Marées, Week-end, Spots, Alertes…) et regrouper ce qui se ressemble.
-- [~] **A3. Mode simple par défaut** (22/11 : fait dans Mes spots — phrase de verdict par spot, tableau replié, bascule simple/détaillé gardée sur l'appareil ; testé en simulation, À VÉRIFIER sur téléphone ; 24/11 : phrase aussi dans Alertes (« Tes spots en une phrase ») et pourquoi d'un « Pas la peine », testé en simulation ; reste : même phrase dans la carte Conditions et les spots connus) : moins de chiffres, une phrase par spot (« ça vaut le coup / pas la peine »), détails sur demande.
+- [~] **A3. Mode simple par défaut** (22/11 : fait dans Mes spots — phrase de verdict par spot, tableau replié, bascule simple/détaillé gardée sur l'appareil ; testé en simulation, À VÉRIFIER sur téléphone ; 24/11 : phrase aussi dans Alertes (« Tes spots en une phrase ») et pourquoi d'un « Pas la peine », testé en simulation ; 29/11 : phrase aussi dans la fiche d'un spot connu, et ligne « en mots simples » dans le détail Conditions, testé en simulation, À VÉRIFIER sur téléphone ; reste : la même chose dans la bulle rapide de la carte) : moins de chiffres, une phrase par spot (« ça vaut le coup / pas la peine »), détails sur demande.
 - [ ] **A4. Test avec Enzo sur téléphone** : refaire le parcours « je trouve où faire X » pour 5 actions (ajouter un spot, noter une session, voir la marée, voir une bouée, voir les alertes) et corriger ce qui bloque.
 
 ### B. Marée toujours du port le plus proche
@@ -62,6 +62,12 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [ ] Gros texte (accessibilité « très gros ») : le bouton « Fermer » de la fenêtre « J'ai surfé » sort de l'écran sur petit téléphone (zoom 1,45 + hauteur de fenêtre) ; revoir la hauteur max / la barre collante
 - [ ] Rendre stable le test smoke.py « réglages retrouvés au lancement suivant » (la classe d'accessibilité arrive parfois après l'attente ; échec ~2 fois sur 3 aujourd'hui, avant tout lien avec les ports)
 - [x] Enregistrer le port de marée choisi dans la session du carnet (et l'afficher dans le carnet) (27/11 : fait et testé en simulation, À VÉRIFIER sur téléphone)
+
+## Idées ajoutées le 29/11
+- [ ] B2 est bloqué tant qu'on n'a pas de source libre de hauteurs de marée par port (B3) : prochaine session utile = vérifier la licence de constantes harmoniques (TICON, FES, REFMAR) AVANT de coder ; ne rien inventer
+- [ ] Conditions : dans « en mots simples », comparer avec les réglages du spot le plus proche (« près de Hossegor : dans tes conditions ») quand il y en a un à moins de 5 km
+- [ ] Spots connus : trier ou filtrer la liste par verdict (« ça vaut le coup » d'abord) une fois la prévision chargée
+- [ ] Stabiliser les 2 tests smoke.py instables (voix, réglages d'accessibilité) en attendant un signal explicite plutôt qu'un délai
 
 ## À faire, dans cet ordre (décidé avec Enzo le 13/11)
 - [x] **Importer mes spots depuis Google Maps** : fichier KML / CSV / GeoJSON (export « Mes cartes » ou Google Takeout), ajoutés en spots PRIVÉS sur l'appareil. Aperçu avant import, doublons repérés.

@@ -34,8 +34,21 @@
     return { level: 'no', title: 'Pas la peine pour le moment', detail: 'Aucune bonne session sur les ' + days.length + ' prochains jours' + (why ? ' : surtout ' + why : '') + '.', day: null, why };
   }
 
+  /* mots simples pour une journée brute (sans réglages de spot) : taille de houle, vent.
+     wave m, period s, wind km/h (valeurs nulles acceptées) -> { wave, wind, text } */
+  function describe(wave, period, wind) {
+    const U = H.util;
+    let w = '', v = '';
+    if (wave != null) w = wave < 0.5 ? 'quasi plat' : wave < 1 ? 'petite houle' : wave < 2 ? 'houle moyenne' : wave < 3.5 ? 'belle houle' : 'grosse houle';
+    if (wind != null) v = wind < 10 ? 'vent faible' : wind < 25 ? 'vent modéré' : wind < 40 ? 'vent fort' : 'vent très fort';
+    let t = '';
+    if (w) t = w.charAt(0).toUpperCase() + w.slice(1) + ' (' + U.num(wave) + ' m' + (period != null ? ' à ' + U.num(period, 0) + ' s' : '') + ')' + (period != null && period < 7 && wave >= 0.5 ? ', courte, plutôt du clapot' : period != null && period >= 12 ? ', longue, de la puissance' : '');
+    if (v) t += (t ? ', ' : '') + (t ? v : v.charAt(0).toUpperCase() + v.slice(1)) + ' (' + U.num(wind, 0) + ' km/h)';
+    return { wave: w, wind: v, text: t ? t + '.' : '' };
+  }
+
   /* réglage (appareil) : simple par défaut */
   const parse = (raw) => raw !== 'detail';
 
-  H.simple = { verdict, mainWhy, whenWord, parse };
+  H.simple = { verdict, mainWhy, whenWord, describe, parse };
 })();

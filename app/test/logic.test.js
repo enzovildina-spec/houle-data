@@ -615,6 +615,15 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
   assert.strictEqual(SI.whenWord([day('2026-11-23', 'no')], day('2026-11-28', 'good')), 'samedi');
   assert.strictEqual(SI.parse(null), true); assert.strictEqual(SI.parse('simple'), true); assert.strictEqual(SI.parse('detail'), false);
   console.log('ok  affichage simple : verdict une phrase par spot');
+  // mots simples pour une journée sans réglages de spot (Conditions, point de la carte)
+  const D1 = SI.describe(1.4, 13, 8);
+  assert.ok(/^Houle moyenne \(1,4 m à 13 s\), longue, de la puissance, vent faible \(8 km\/h\)\.$/.test(D1.text), D1.text);
+  assert.ok(/clapot/.test(SI.describe(1.2, 5, 30).text) && /vent fort/.test(SI.describe(1.2, 5, 30).text));
+  assert.ok(/Quasi plat/.test(SI.describe(0.2, 6, 5).text) && !/clapot/.test(SI.describe(0.2, 5, 5).text));
+  assert.ok(/^Vent faible/.test(SI.describe(null, null, 4).text), 'à terre : seulement le vent');
+  assert.strictEqual(SI.describe(null, null, null).text, '');
+  assert.ok(/Grosse houle/.test(SI.describe(4.2, 15, 10).text) && /très fort/.test(SI.describe(1, 9, 55).text));
+  console.log('ok  affichage simple : mots simples pour une journée brute');
 }
 
 // B1 : port de marée le plus proche

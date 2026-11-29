@@ -624,11 +624,26 @@
     return list.length ? '<p class="wg-tide"><b>Marée du jour :</b> ' + list.map(esc).join(' · ') + '</p>' : '';
   }
 
+  /* phrase simple pour le jour affiché : valeur du créneau le plus fort (de jour si possible) */
+  function dayWords(D) {
+    if (!S.simple) return '';
+    const { d } = D, day = D.days[D.sel];
+    const idx = day.idx.filter((i) => !isNight(d, d.t[i]));
+    const use = idx.length ? idx : day.idx;
+    let best = use[0];
+    if (d.sea) use.forEach((i) => { if ((d.main[i].h || 0) > (d.main[best].h || 0)) best = i; });
+    const winds = use.map((i) => d.wind[i]).filter((v) => v != null);
+    const wind = winds.length ? winds.reduce((a, b) => a + b, 0) / winds.length : null;
+    const r = H.simple.describe(d.sea ? d.main[best].h : null, d.sea ? d.main[best].t : null, wind);
+    return r.text ? '<p class="vd vd--unknown"><b>' + esc(day.label) + ' en mots simples</b><span>' + esc(r.text) + ' Pour savoir si ça vaut le coup, ajoute un spot ici et règle tes conditions.</span></p>' : '';
+  }
+
   function renderDetail() {
     const D = C.det, el = $('#wgBody');
     if (!D || !el) return;
     const d = D.d;
     el.innerHTML =
+      dayWords(D) +
       summarySvg(D) +
       '<div class="wg-days" role="group" aria-label="Jour affiché">' + D.days.map((o, k) => '<button type="button" class="kf" data-act="wgDay" data-i="' + k + '" aria-pressed="' + (k === D.sel) + '">' + esc(o.label) + '</button>').join('') + '</div>' +
       '<div class="wg-days" role="group" aria-label="Unité des hauteurs">' + ['m', 'ft'].map((u) => '<button type="button" class="kf" data-act="wgUnit" data-u="' + u + '" aria-pressed="' + (u === unit) + '">' + (u === 'm' ? 'Mètres' : 'Pieds') + '</button>').join('') + '</div>' +
