@@ -624,6 +624,14 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
   assert.strictEqual(SI.describe(null, null, null).text, '');
   assert.ok(/Grosse houle/.test(SI.describe(4.2, 15, 10).text) && /très fort/.test(SI.describe(1, 9, 55).text));
   console.log('ok  affichage simple : mots simples pour une journée brute');
+  // tri par verdict : go (le plus proche d'abord) > maybe > no > unknown, stable à égalité
+  const sp = { A: [day('2026-11-23', 'no')], B: [day('2026-11-23', 'no'), day('2026-11-25', 'good')], C: null, D: [day('2026-11-23', 'good')], E: [day('2026-11-24', 'maybe')], F: [day('2026-11-23', 'no')] };
+  const order = SI.sortByVerdict(['A', 'B', 'C', 'D', 'E', 'F'], (k) => sp[k]);
+  assert.deepStrictEqual(order, ['D', 'B', 'E', 'A', 'F', 'C'], order.join(''));
+  assert.deepStrictEqual(SI.sortByVerdict([], () => null), []);
+  const src = ['A', 'B']; SI.sortByVerdict(src, (k) => sp[k]); assert.deepStrictEqual(src, ['A', 'B'], 'la liste d\'origine n\'est pas modifiée');
+  assert.strictEqual(SI.parseSort('verdict'), 'verdict'); assert.strictEqual(SI.parseSort(null), ''); assert.strictEqual(SI.parseSort('x'), '');
+  console.log('ok  affichage simple : tri par verdict');
 }
 
 // B1 : port de marée le plus proche

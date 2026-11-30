@@ -30,6 +30,14 @@
   /* mode simple : une phrase par spot (réglage gardé sur l'appareil, simple par défaut) */
   const SKEY = 'houle.simple.v1';
   try { S.simple = H.simple.parse(localStorage.getItem(SKEY)); } catch (e) { S.simple = true; }
+  const SORTKEY = 'houle.sort.v1';
+  try { S.sortVerdict = H.simple.parseSort(localStorage.getItem(SORTKEY)) === 'verdict'; } catch (e) { S.sortVerdict = false; }
+  const daysOfSpot = (x) => (S.fc[x.id] && S.fc[x.id].days) || null;
+  A.toggleSortVerdict = () => {
+    S.sortVerdict = !S.sortVerdict;
+    try { localStorage.setItem(SORTKEY, S.sortVerdict ? 'verdict' : ''); } catch (e) { /* tri non gardé */ }
+    A.scheduleRender();
+  };
   function verdictLine(s) {
     const f = S.fc[s.id];
     if (!S.simple || !f || !f.days) return '';
@@ -39,7 +47,7 @@
   /* Alertes : une phrase par spot suivi (mode simple), même verdict que sous chaque spot */
   function verdictList() {
     if (!S.simple) return '';
-    const rows = S.spots.filter((x) => H.spotclass.isFollowed(x) && A.inNear(x) && S.fc[x.id] && S.fc[x.id].days).slice(0, 12);
+    const rows = H.simple.sortByVerdict(S.spots.filter((x) => H.spotclass.isFollowed(x) && A.inNear(x) && S.fc[x.id] && S.fc[x.id].days), daysOfSpot).slice(0, 12);
     if (!rows.length) return '';
     return '<h3>Tes spots en une phrase</h3><ul class="vlist">' + rows.map((x) => {
       const v = H.simple.verdict(S.fc[x.id].days);
@@ -122,7 +130,8 @@
   A.renderers.spots = () => {
     let out = '<div class="head"><h2>Mes spots<span class="count">' + S.spots.length + '</span></h2>' +
       '<button class="btn btn-primary" id="btnAdd" data-act="add" aria-pressed="' + S.adding + '">' + A.icon('plus') + 'Ajouter un spot</button></div>' +
-      '<div class="actions"><button class="btn btn-small" data-act="sessionOpen">🏄 J\'ai surfé</button><button class="btn btn-small" data-act="seBook">Carnet de sessions</button><button class="btn btn-small" data-act="simpleToggle" aria-pressed="' + !!S.simple + '">' + (S.simple ? 'Affichage : simple' : 'Affichage : détaillé') + '</button></div>';
+      '<div class="actions"><button class="btn btn-small" data-act="sessionOpen">🏄 J\'ai surfé</button><button class="btn btn-small" data-act="seBook">Carnet de sessions</button><button class="btn btn-small" data-act="simpleToggle" aria-pressed="' + !!S.simple + '">' + (S.simple ? 'Affichage : simple' : 'Affichage : détaillé') + '</button>' +
+      (S.simple && S.spots.length > 1 ? '<button class="btn btn-small" data-act="sortVerdict" aria-pressed="' + !!S.sortVerdict + '">' + (S.sortVerdict ? 'Tri : ça vaut le coup d\'abord' : 'Tri : ordre habituel') + '</button>' : '') + '</div>';
     out += A.classBanner();
     out += A.validBanner();
     if (S.spots.length) out += A.nearBlock(S.spots.length, S.spots.filter(A.inNear).length, 'spots');
@@ -130,7 +139,8 @@
     if (!S.spots.length) {
       out += '<div class="empty"><h2>Place ton premier spot</h2><ol class="howto"><li>Appuie sur <b>« Ajouter un spot »</b> ci-dessus.</li><li><b>Touche la carte</b> à l\'endroit exact (tu pourras déplacer le repère), ou colle des coordonnées GPS dans la barre de recherche.</li><li>Donne-lui un nom et règle tes conditions idéales : Houle te prévient quand elles arrivent.</li></ol><button class="btn btn-small" data-act="tour">Voir le tutoriel</button></div>';
     }
-    const shown = S.spots.filter(A.inNear).filter((s) => !S.accessOnly || AC.level(s.rules && s.rules.access) === 'ok');
+    let shown = S.spots.filter(A.inNear).filter((s) => !S.accessOnly || AC.level(s.rules && s.rules.access) === 'ok');
+    if (S.simple && S.sortVerdict) shown = H.simple.sortByVerdict(shown, daysOfSpot);
     if (S.spots.length && !shown.length && !S.accessOnly) out += '<div class="empty"><p>Aucun de tes spots dans ce rayon. Agrandis le rayon ou touche « Tout afficher ».</p></div>';
     if (S.accessOnly && !shown.length && S.spots.length) out += '<div class="empty"><p>Aucun de tes spots n\'est marqué « accessible » (parking, sable et chemin tous à « oui »). Complète la fiche avec « Modifier », ou désactive le filtre.</p></div>';
     shown.forEach((s) => {
@@ -210,6 +220,7 @@
       A.render();
       A.toast(S.simple ? 'Affichage simple : une phrase par spot' : 'Affichage détaillé : tous les chiffres');
     },
+    sortVerdict() { A.toggleSortVerdict(); A.toast(S.sortVerdict ? 'Tri : les spots qui valent le coup en premier' : 'Tri : ordre habituel'); },
     add() { if (S.adding) { A.stopAdd(); } else { A.startAdd(); A.toast('Touche la carte pour placer le spot'); } },
     select(el) { const id = el.dataset.id; if (S.selectedId === id) { S.selectedId = null; A.render(); } else A.selectSpot(id, true); },
     edit(el) { A.openSpotDialog(S.spots.find((s) => s.id === el.dataset.id)); },

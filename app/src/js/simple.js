@@ -47,8 +47,20 @@
     return { wave: w, wind: v, text: t ? t + '.' : '' };
   }
 
+  /* tri par verdict : ça vaut le coup d'abord (le plus proche dans le temps en premier), puis peut-être, puis pas la peine,
+     puis prévision pas chargée. Tri stable : à verdict égal, l'ordre d'origine est gardé. daysOf(item) -> jours évalués */
+  const LEVEL_RANK = { go: 0, maybe: 1, no: 2, unknown: 3 };
+  function sortByVerdict(items, daysOf) {
+    return items.map((it, i) => {
+      const v = verdict(daysOf(it));
+      return { it, i, r: LEVEL_RANK[v.level], d: v.day ? v.day.date : '9999' };
+    }).sort((a, b) => a.r - b.r || (a.d < b.d ? -1 : a.d > b.d ? 1 : 0) || a.i - b.i).map((x) => x.it);
+  }
+  /* réglage du tri (appareil) : 'verdict' ou '' (ordre d'origine) */
+  const parseSort = (raw) => (raw === 'verdict' ? 'verdict' : '');
+
   /* réglage (appareil) : simple par défaut */
   const parse = (raw) => raw !== 'detail';
 
-  H.simple = { verdict, mainWhy, whenWord, describe, parse };
+  H.simple = { verdict, mainWhy, whenWord, describe, parse, sortByVerdict, parseSort, LEVEL_RANK };
 })();

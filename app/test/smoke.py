@@ -152,6 +152,12 @@ with sync_playwright() as p:
     check(page.locator(".spot .vd").count() == 0 and page.locator(".detail details.nums").count() == 0, "détaillé : plus de phrase, tableau déplié")
     check(page.evaluate("localStorage.getItem('houle.simple.v1')") == "detail", "le choix est gardé sur l'appareil")
     page.click('[data-act="simpleToggle"]')
+    # tri par verdict : bouton visible dès 2 spots, choix gardé sur l'appareil
+    check(page.locator('[data-act="sortVerdict"]').count() == 0, "tri : pas de bouton avec un seul spot")
+    page.evaluate("(() => { const A = Houle.app; A.actions.sortVerdict(); })()")
+    check(page.evaluate("localStorage.getItem('houle.sort.v1')") == "verdict" and page.evaluate("Houle.app.S.sortVerdict") is True, "tri par verdict : choix gardé")
+    page.evaluate("(() => { Houle.app.actions.sortVerdict(); })()")
+    check(page.evaluate("Houle.app.S.sortVerdict") is False, "tri par verdict : retour à l'ordre habituel")
     # Alertes : une phrase par spot suivi (mode simple)
     page.evaluate("(() => { const A = Houle.app, S = A.S; S.tab = 'alerts'; A.render(); })()")
     try:

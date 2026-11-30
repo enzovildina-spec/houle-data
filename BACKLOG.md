@@ -53,7 +53,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 ## Idées ajoutées le 22/11 (clarté et confiance)
 - [~] (Alertes : fait le 24/11) Phrase de verdict aussi dans la fiche d'un spot connu ; la lire à voix haute en mode voix (reprendre spotSpeech)
 - [x] (fait le 24/11, À VÉRIFIER sur téléphone) Dans la phrase simple, ajouter le pourquoi d'un « Pas la peine » (« houle trop petite », « vent trop fort ») à partir de failText
-- [ ] Trier Mes spots par verdict (« ça vaut le coup » d'abord) avec un choix de tri
+- [x] Trier Mes spots par verdict (« ça vaut le coup » d'abord) avec un choix de tri (fait le 30/11 : bouton « Tri » dans Mes spots, section Alertes toujours triée ; reste : replier au-delà de 5 spots, À VÉRIFIER sur téléphone)
 - [ ] Bandeau de confiance sur chaque prévision : « modèle mondial, ordre de grandeur » / « modèle côtier » / « mesure en direct » (E4/D1) ; dire clairement que la précision baisse près des îles, caps et baies
 - [ ] Mémoriser la dernière entrée du menu ouverte ; garder le choix « carte seule / liste » entre deux ouvertures
 - [ ] Rendre stable le test vocal de smoke.py (échoue 1 fois sur 3 même avant le menu : attente de `__said`)
@@ -176,7 +176,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 
 ## Idées ajoutées le 24/11 (verdict)
 - [ ] Phrase de verdict : donner aussi le meilleur créneau « presque bon » quand c'est « Pas la peine » (ex. « mercredi, il manquerait 0,3 m de houle »)
-- [ ] Trier « Tes spots en une phrase » (Alertes) : ça vaut le coup d'abord, puis peut-être, puis le reste ; replier au-delà de 5 spots
+- [x] Trier « Tes spots en une phrase » (Alertes) : ça vaut le coup d'abord, puis peut-être, puis le reste ; replier au-delà de 5 spots (fait le 30/11 : bouton « Tri » dans Mes spots, section Alertes toujours triée ; reste : replier au-delà de 5 spots, À VÉRIFIER sur téléphone)
 - [ ] Lire la section « Tes spots en une phrase » à voix haute avec le bouton Écouter des alertes
 
 ## Idées ajoutées le 24/11 (demande d'Enzo : marée façon Marée.info)
@@ -196,5 +196,11 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 
 ## Idées ajoutées le 28/11
 - [ ] Bouton « + J'ai surfé » : appui long ou petite flèche pour choisir parmi les 3 derniers lieux ; vérifier le libellé en « très gros texte » sur petit écran
-- [ ] Trier « Tes spots en une phrase » et Mes spots par verdict (ça vaut le coup d'abord) avec un choix de tri
+- [x] Trier « Tes spots en une phrase » et Mes spots par verdict (ça vaut le coup d'abord) avec un choix de tri (fait le 30/11 : bouton « Tri » dans Mes spots, section Alertes toujours triée ; reste : replier au-delà de 5 spots, À VÉRIFIER sur téléphone)
 - [ ] C1 (bouées) : vérifier depuis GitHub Actions l'accès libre à NDBC (NOAA) et CANDHIS avant de coder ; commencer par un fichier de bouées avec position et source
+
+## Idées ajoutées le 30/11
+- [ ] Alertes : replier « Tes spots en une phrase » au-delà de 5 spots (« Voir les autres ») maintenant que la liste est triée
+- [ ] Spots connus : afficher le tri par verdict dans la liste des spots connus de la carte (voir ligne du 29/11)
+- [ ] C1 (bouées) : l'accès à NDBC/NOAA est refusé depuis cet environnement (proxy) ; à tester depuis GitHub Actions, sans contourner le blocage
+
