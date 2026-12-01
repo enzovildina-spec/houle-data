@@ -25,22 +25,29 @@
     return ST.place ? { id: '', name: ST.place.name, lat: ST.place.lat, lon: ST.place.lon, rules: null, spot: null } : null;
   };
   const tideLine = (w) => (w && H.ports ? 'Marée : ' + H.ports.label(H.ports.choose(w.lat, w.lon, ST.port)) + '. Valeurs : modèle Open-Meteo au point choisi (pas les horaires du port).' : '');
-  const otherHtml = () => {
+  /* recherche par nom : secondaire, sous le choix sur la carte */
+  const searchHtml = () => {
     let o = '<div class="se-other"><label class="fld">Nom de l\'endroit<input id="se_q" type="search" autocomplete="off" placeholder="ex. La Torche, Hossegor, Uluwatu" value="' + esc(ST.q) + '"></label>' +
-      '<div class="actions"><button type="button" class="btn btn-primary btn-small" data-act="seSearch"' + (ST.searching ? ' disabled' : '') + '>' + (ST.searching ? 'Recherche…' : 'Chercher ce nom') + '</button><button type="button" class="btn btn-small" data-act="sePickMap">Toucher la carte</button></div>';
+      '<div class="actions"><button type="button" class="btn btn-primary btn-small" data-act="seSearch"' + (ST.searching ? ' disabled' : '') + '>' + (ST.searching ? 'Recherche…' : 'Chercher ce nom') + '</button></div>';
     if (ST.searchMsg) o += '<p class="fine" role="status">' + esc(ST.searchMsg) + '</p>';
     if (ST.found.length) o += '<ul class="se-found">' + ST.found.map((r, i) => '<li><button type="button" class="btn btn-small" data-act="sePlace" data-i="' + i + '"><b>' + esc(r.name) + '</b>' + (r.sub ? ' <small>' + esc(r.sub) + '</small>' : '') + '</button></li>').join('') + '</ul>';
-    if (ST.place) o += '<p class="se-place"><b>Endroit choisi :</b> ' + esc(ST.place.name) + ' <small>(' + U.fmtCoords(ST.place.lat, ST.place.lon) + ')</small></p>';
-    else o += '<p class="fine">Cherche un nom, ou touche la carte pour donner le point GPS exact. Rien n\'est ajouté à tes spots.</p>';
+    return o + '</div>';
+  };
+  /* « Où ? » : on touche la carte (ou un spot déjà posé dessus) ; si c'est un nouveau point, on lui donne un titre */
+  const whereHtml = () => {
+    const w = where();
+    let o = '<div class="se-where"><b>Où ?</b>';
+    if (w) o += '<p class="se-place"><b>' + esc(w.name || 'Point de la carte') + '</b> <small>' + (w.spot ? '(un de tes spots)' : '(' + U.fmtCoords(w.lat, w.lon) + ')') + '</small></p>';
+    else o += '<p class="fine">Touche l\'endroit exact sur la carte, ou un de tes spots déjà posés dessus.</p>';
+    if (ST.spotId === OTHER && ST.place) o += '<label class="fld">Titre de ce lieu<input id="se_pname" type="text" maxlength="60" placeholder="ex. Le pic derrière la jetée" value="' + esc(ST.place.name === 'Point de la carte' ? '' : ST.place.name) + '"></label>';
+    o += '<div class="actions"><button type="button" class="btn ' + (w ? '' : 'btn-primary ') + 'btn-small" data-act="sePickMap">' + (w ? 'Changer sur la carte' : 'Toucher la carte') + '</button><button type="button" class="btn btn-small" data-act="seSearchToggle">Chercher un nom</button></div>';
+    if (ST.showSearch) o += searchHtml();
     return o + '</div>';
   };
 
   function formHtml() {
-    const other = ST.spotId === OTHER || !S.spots.length;
-    const spots = S.spots.map((s) => '<option value="' + esc(s.id) + '"' + (s.id === ST.spotId ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') +
-      '<option value="' + OTHER + '"' + (other ? ' selected' : '') + '>Un autre endroit (recherche par nom ou carte)…</option>';
     let out = '<div class="dlg ses"><h2>J\'ai surfé</h2><p class="fine">Dis-moi où, quel jour et de quelle heure à quelle heure. Houle va chercher toute seule la houle, le vent et la marée de ce moment-là. C\'est un modèle mondial : un bon ordre de grandeur, pas une mesure sur le spot.</p>' +
-      '<label class="fld">Où ?<select id="se_spot">' + spots + '</select></label>' + (other ? otherHtml() : '') +
+      whereHtml() +
       '<div class="grid2"><label class="fld">Jour<input id="se_date" type="date" max="' + todayStr() + '" value="' + esc(ST.date) + '"></label><span></span></div>' +
       '<div class="grid2"><label class="fld">De<select id="se_from">' + hourOpts(ST.from, 0, 23) + '</select></label><label class="fld">À<select id="se_to">' + hourOpts(ST.to, 1, 24) + '</select></label></div>' +
       '<div class="actions"><button class="btn btn-small" data-act="seToday">Aujourd\'hui</button><button class="btn btn-small" data-act="seYesterday">Hier</button><button class="btn btn-primary" data-act="seFetch"' + (ST.loading ? ' disabled' : '') + '>' + (ST.loading ? 'Recherche…' : 'Chercher les conditions') + '</button></div>';
@@ -78,7 +85,8 @@
   function readForm() {
     const g = (q) => { const e = $(q); return e ? e.value : ''; };
     if ($('#se_q')) ST.q = g('#se_q');
-    if ($('#se_spot')) { ST.spotId = g('#se_spot'); ST.date = g('#se_date'); ST.from = +g('#se_from'); ST.to = +g('#se_to'); }
+    if ($('#se_pname') && ST.place) ST.place.name = g('#se_pname').trim() || 'Point de la carte';
+    if ($('#se_date')) { ST.date = g('#se_date'); ST.from = +g('#se_from'); ST.to = +g('#se_to'); }
     if ($('#se_note')) ST.note = g('#se_note');
   }
   function mountFrise() {
@@ -100,10 +108,11 @@
     ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => fr.addEventListener(n, () => { down = false; }));
   }
   function openForm(spotId) {
-    if (spotId || !ST.spotId || (ST.spotId !== OTHER && !spotOf(ST.spotId))) ST.spotId = spotId || (S.spots[0] && S.spots[0].id) || OTHER;
+    ST.spotId = spotId || ''; ST.place = null;
     if (!ST.date) ST.date = U.ymd(new Date(Date.now() - 86400000));
-    ST.hours = null; ST.marks = {}; ST.error = ''; ST.editId = ''; ST.note = ''; ST.found = []; ST.searchMsg = '';
-    A.dialog.open(formHtml(), mountFrise);
+    ST.hours = null; ST.marks = {}; ST.error = ''; ST.editId = ''; ST.note = ''; ST.found = []; ST.searchMsg = ''; ST.showSearch = false; ST.port = '';
+    if (spotId) A.dialog.open(formHtml(), mountFrise);
+    else A.actions.sePickMap();   // « J'ai surfé » : on va direct sur la carte pour dire où
   }
 
   /* ---------- carnet + réglages proposés ---------- */
@@ -153,7 +162,7 @@
     async seFetch() {
       readForm();
       const sp = where();
-      if (!sp) { ST.error = ST.spotId === OTHER ? 'Choisis l\'endroit : cherche un nom ou touche la carte.' : 'Choisis un spot.'; return reflect(); }
+      if (!sp) { ST.error = 'Choisis l\'endroit : touche la carte.'; return reflect(); }
       if (!ST.date) { ST.error = 'Choisis le jour.'; return reflect(); }
       if (ST.to <= ST.from) { ST.error = 'L\'heure de fin doit être après le début.'; return reflect(); }
       ST.error = ''; ST.loading = true; reflect();
@@ -170,7 +179,7 @@
       const q = ST.q.trim();
       if (q.length < 2) { ST.searchMsg = 'Écris au moins 2 lettres.'; return reflect(); }
       const c = U.parseCoords(q);
-      if (c) { ST.place = { name: 'Point GPS', lat: c.lat, lon: c.lon }; ST.found = []; ST.searchMsg = ''; ST.hours = null; return reflect(); }
+      if (c) { ST.spotId = OTHER; ST.place = { name: 'Point GPS', lat: c.lat, lon: c.lon }; ST.found = []; ST.searchMsg = ''; ST.hours = null; return reflect(); }
       const found = [];
       (A.searchKnown ? A.searchKnown(q) : []).forEach((k) => found.push({ name: k.name, sub: 'spot connu · ' + k.region, lat: k.lat, lon: k.lon }));
       S.spots.filter((x) => x.name.toLowerCase().indexOf(q.toLowerCase()) !== -1).slice(0, 4).forEach((x) => found.unshift({ name: x.name, sub: 'mon spot', lat: x.lat, lon: x.lon }));
@@ -186,19 +195,28 @@
       if (!ST.found.length && !ST.searchMsg) ST.searchMsg = 'Aucun résultat : essaie un autre nom, ou touche la carte.';
       reflect();
     },
-    sePlace(el) { readForm(); const r = ST.found[+el.dataset.i]; if (!r) return; ST.place = { name: r.name, lat: r.lat, lon: r.lon }; ST.port = ''; ST.found = []; ST.searchMsg = ''; ST.hours = null; reflect(); },
+    sePlace(el) { readForm(); const r = ST.found[+el.dataset.i]; if (!r) return; ST.spotId = OTHER; ST.place = { name: r.name, lat: r.lat, lon: r.lon }; ST.port = ''; ST.found = []; ST.searchMsg = ''; ST.hours = null; reflect(); },
     sePickMap() {
       readForm();
       A.dialog.close();
       const ban = $('#addBanner span');
-      if (ban) ban.textContent = 'Touche la carte à l\'endroit où tu as surfé';
+      if (ban) ban.textContent = 'J\'ai surfé : touche la carte à l\'endroit exact (ou un de tes spots)';
       A.startAdd(); S.adding = false;   // bandeau seulement : le toucher est capté par sessionPick
-      A.sessionPick = (lat, lon) => {
+      A.sessionPick = (lat, lon, hit) => {
         A.stopAdd(); if (ban) ban.textContent = 'Touche la carte pour placer le spot';
-        ST.place = { name: 'Point de la carte', lat, lon }; ST.found = []; ST.searchMsg = ''; ST.hours = null; ST.spotId = OTHER;
+        ST.found = []; ST.searchMsg = ''; ST.hours = null; ST.port = '';
+        if (hit && hit.id) { ST.spotId = hit.id; ST.place = null; }
+        else if (hit && hit.name) { ST.spotId = OTHER; ST.place = { name: hit.name, lat, lon }; }
+        else {
+          // un de mes spots tout près du point touché (moins de 250 m) : c'est lui
+          const near = S.spots.map((x) => ({ x, d: H.spotclass.distKm({ lat, lon }, x) })).filter((r) => r.d < 0.25).sort((a, b) => a.d - b.d)[0];
+          if (near) { ST.spotId = near.x.id; ST.place = null; }
+          else { ST.spotId = OTHER; ST.place = { name: 'Point de la carte', lat, lon }; }
+        }
         A.dialog.open(formHtml(), mountFrise);
       };
     },
+    seSearchToggle() { readForm(); ST.showSearch = !ST.showSearch; reflect(); },
     sePortEdit() { readForm(); ST.portEdit = true; reflect(); },
     seBrush: (el) => { readForm(); ST.brush = el.dataset.b; reflect(); },
     seAuto: () => { readForm(); const sp = where(); ST.marks = SE.autoMarks(ST.hours, sp && sp.rules); reflect(); },
@@ -237,8 +255,6 @@
   document.addEventListener('change', (ev) => {
     const el = ev.target;
     if (el && el.id === 'se_port') { readForm(); ST.port = el.value; reflect(); return; }
-    if (!el || el.id !== 'se_spot') return;
-    readForm(); ST.port = ''; ST.hours = null; ST.error = ''; reflect();
   });
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target && ev.target.id === 'se_q') { ev.preventDefault(); A.actions.seSearch(); } });
   A.sessionState = ST;

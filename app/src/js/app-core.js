@@ -291,8 +291,8 @@
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && /houle\.html$|\/$/.test(location.pathname)) navigator.serviceWorker.register('sw.js').catch(() => {});
     const cfg = globalThis.HOULE_CONFIG || {};
     S.mapObj = H.createMap($('#map'), {
-      onSpotClick: (id) => A.selectSpot(id, false),
-      onKnownClick: (i) => A.showKnown(i, false),
+      onSpotClick: (id) => { if (A.sessionPick) { const sp = S.spots.find((x) => x.id === id), f = A.sessionPick; A.sessionPick = null; if (sp) { f(sp.lat, sp.lon, { id: sp.id, name: sp.name }); return; } } A.selectSpot(id, false); },
+      onKnownClick: (i) => { const k = A.sessionPick && A.known && A.known[i]; if (k) { const f = A.sessionPick; A.sessionPick = null; f(k.lat, k.lon, { name: k.name }); return; } A.showKnown(i, false); },
       onSharedClick: (key) => A.actions.showShared({ dataset: { id: key } }),
       onMapClick: (lat, lon) => { if (A.sessionPick) { const f = A.sessionPick; A.sessionPick = null; f(lat, lon); } else if (S.adding) A.openSpotDialog(null, { lat, lon }); else if (A.cond && A.cond.active) A.cond.click(lat, lon); },
       onTempMove: (lat, lon) => A.onTempMove && A.onTempMove(lat, lon),

@@ -495,3 +495,5 @@ details.cal { margin: 6px 0; }
 .tide-surge { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin: 6px 0; }
 .tide-why summary { cursor: pointer; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--ink-2); text-align: center; line-height: 24px; list-style: none; font-weight: 700; }
 .tide-why[open] { flex-basis: 100%; }
+.se-where { margin: 10px 0; padding: 10px; border: 1px solid var(--line, #cfd8dc); border-radius: 10px; }
+.se-where > b { display: block; }
