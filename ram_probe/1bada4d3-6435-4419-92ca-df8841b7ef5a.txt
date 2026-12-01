@@ -1,0 +1,37 @@
+== 1bada4d3-6435-4419-92ca-df8841b7ef5a
+/tmp/ram/1bada4d3-6435-4419-92ca-df8841b7ef5a.bin: HTML document, Unicode text, UTF-8 text, with very long lines (9873)
+-rw-r--r-- 1 runner runner 147155 Dec  1 11:01 /tmp/ram/1bada4d3-6435-4419-92ca-df8841b7ef5a.bin
+<!doctype html>
+<html lang="fr">
+    <head >
+        <script>
+    var BASE_URL = 'https\u003A\u002F\u002Fdiffusion.shom.fr\u002F';
+    var require = {
+        "baseUrl": "https\u003A\u002F\u002Fdiffusion.shom.fr\u002Fstatic\u002Fversion1793093518\u002Ffrontend\u002FShom\u002Fdefault\u002Ffr_FR"
+    };
+</script>
+        <meta charset="utf-8"/>
+<meta name="description" content="L'espace de diffusion du Shom permet de diffuser les produits et services du Shom."/>
+<meta name="keywords" content="Shom, hydrographie, oc
+anographie, cartes marines, ENC, mar
+e, horaires de mar
+e, courants de mar
+e."/>
+<meta name="robots" content="INDEX,FOLLOW"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no"/>
+<meta name="format-detection" content="telephone=no"/>
+<title>L&#039;espace de diffusion</title>
+<link  rel="stylesheet" type="text/css"  media="all" href="https://diffusion.shom.fr/static/version1793093518/frontend/Shom/default/fr_FR/mage/calendar.css" />
+<link  rel="stylesheet" type="text/css"  media="all" href="https://diffusion.shom.fr/static/version1793093518/frontend/Shom/default/fr_FR/css/styles-m.css" />
+<link  rel="stylesheet" type="text/css"  media="all" href="https://diffusion.shom.fr/static/version1793093518/frontend/Shom/default/fr_FR/MageWorx_SearchSuiteAutocomplete/css/searchsuiteautocomplete.css" />
+<link  rel="stylesheet" type="text/css"  media="all" href="https://diffusion.shom.fr/static/version1793093518/frontend/Shom/default/fr_FR/Magezon_Core/css/styles.css" />
+<link  rel="stylesheet" type="text/css"  media="all" href="https://diffusion.shom.fr/static/version1793093518/frontend/Shom/default/fr_FR/Magento_Swatches/css/swatches.css" />
+<link  rel="stylesheet" type="text/css"  media="all" href="https://diffusion.shom.fr/static/version1793093518/frontend/Shom/default/fr_FR/Amasty_Base/vendor/slick/amslick.min.css" />
+<link  rel="stylesheet" type="text/css"  media="screen and (min-width: 768px)" href="https://diffusion.shom.fr/static/version1793093518/frontend/Shom/default/fr_FR/css/styles-l.css" />
+<link  rel="stylesheet" type="text/css"  media="print" href="https://diffusion.shom.fr/static/version1793093518/frontend/Shom/default/fr_FR/css/print.css" />
+<link  rel="stylesheet" type="text/css"  media="all" href="/static/frontend/Shom/default/fr_FR/css/fontawesome.css" />
+<script  type="text/javascript"  src="https://diffusion.shom.fr/static/version1793093518/frontend/Shom/default/fr_FR/requirejs/require.js"></script>
+<script  type="text/javascript"  src="https://diffusion.shom.fr/static/version1793093518/frontend/Shom/default/fr_FR/mage/requirejs/mixins.js"></script>
+<script  type="text/javascript"  src="https://diffusion.shom.fr/static/version1793093518/frontend/Shom/default/fr_FR/requirejs-config.js"></script>
+<script  type="text/javascript"  src="https://diffusion.shom.fr/static/version1793093518/frontend/Shom/default/fr_FR/js/jquery.sticky.js"></script>
+<script  type="text/javascript" 
