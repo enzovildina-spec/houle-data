@@ -497,3 +497,5 @@ details.cal { margin: 6px 0; }
 .tide-why[open] { flex-basis: 100%; }
 .se-where { margin: 10px 0; padding: 10px; border: 1px solid var(--line, #cfd8dc); border-radius: 10px; }
 .se-where > b { display: block; }
+.sec-deg { position: absolute; left: 50%; top: -18px; transform: translateX(-50%); background: rgba(255,255,255,.92); color: #111; border-radius: 6px; padding: 0 4px; font: 600 11px/16px system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
+.sec-h { overflow: visible; }

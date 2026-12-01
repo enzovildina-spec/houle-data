@@ -56,7 +56,7 @@
      Une fiche en bas d'écran (la carte reste visible) : la carte zoome sur le spot, on choisit la discipline
      et, d'un coup, les conditions pour être prévenu. Les réglages sont repris d'un spot au suivant. */
   const DIRS = [['auto', 'D\'après la côte (proposé)'], ['', 'Toutes'], ['0', 'Nord'], ['45', 'Nord-est'], ['90', 'Est'], ['135', 'Sud-est'], ['180', 'Sud'], ['225', 'Sud-ouest'], ['270', 'Ouest'], ['315', 'Nord-ouest']];
-  const TIDES = [['all', 'Toutes les marées'], ['low', 'Basse mer'], ['mid', 'Mi-marée'], ['high', 'Haute mer']];
+  const TIDES = [['all', 'Toutes les marées'], ['low', 'Basse mer'], ['mid', 'Mi-marée'], ['high', 'Haute mer'], ['unknown', 'Je ne sais pas']];
   const CFG = { alerts: true, waveMin: 1, waveMax: 3, periodMin: 8, periodMax: 0, windMax: 25, swell: 'auto', wind: 'auto', tide: 'all' };
   const arc = (c) => (c === '' ? [0, 360] : [(parseInt(c, 10) + 315) % 360, (parseInt(c, 10) + 45) % 360]);
   const $s = () => document.getElementById('clsSheet');

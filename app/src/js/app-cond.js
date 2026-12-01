@@ -585,12 +585,12 @@
     html += '<tr class="sec"><th class="rowh" colspan="' + (cols.length + 1) + '">Vent</th></tr>';
     html += row('Vent', 'km/h', (i) => { const v = d.wind[i]; if (v == null) return cell('nd', '–', '', i); const c = K.windColor(v); return cell('v', Math.round(v), bg(c) + ';' + txtOn(c), i); });
     html += row('Rafales', 'km/h', (i) => { const v = d.gust[i]; if (v == null) return cell('nd', '–', '', i); const c = K.windColor(v); return cell('v', Math.round(v), bg(c) + ';' + txtOn(c), i); });
-    html += row('Direction', '', (i) => cell('dr', d.wdir[i] == null ? '–' : rot(d.wdir[i]) + '<small>' + U.compass(d.wdir[i]) + '</small>', '', i));
+    html += row('Direction', '', (i) => cell('dr', d.wdir[i] == null ? '–' : rot(d.wdir[i]) + '<small>' + U.compass(d.wdir[i]) + ' ' + Math.round(d.wdir[i]) + '°</small>', '', i));
     if (sea) {
       html += '<tr class="sec"><th class="rowh" colspan="' + (cols.length + 1) + '">Houle</th></tr>';
       html += row('Hauteur', '(' + hUnit() + ')', (i) => { const v = d.main[i].h; if (v == null) return cell('nd', '–', '', i); const c = K.waveColor(v); return cell('v', hv(v), bg(c) + ';' + txtOn(c), i); });
       html += row('Période', '(secondes)', (i) => { const v = d.main[i].t; return cell('v2', v == null ? '–' : Math.round(v), '', i); });
-      html += row('Direction', '', (i) => cell('dr', d.main[i].d == null ? '–' : rot(d.main[i].d) + '<small>' + U.compass(d.main[i].d) + '</small>', '', i));
+      html += row('Direction', '', (i) => cell('dr', d.main[i].d == null ? '–' : rot(d.main[i].d) + '<small>' + U.compass(d.main[i].d) + ' ' + Math.round(d.main[i].d) + '°</small>', '', i));
       html += row('Puissance', 'kW/m', (i) => { const v = d.power[i]; return cell('v2', v == null ? '–' : Math.round(v), '', i); }, 'power');
       if (d.energy && d.energy.some((v) => v != null)) html += row('Énergie', 'kJ', (i) => { const v = d.energy[i]; return cell('v2', v == null ? '–' : Math.round(v), '', i); }, 'energy');
       if (d.sh.some((v) => v != null)) {

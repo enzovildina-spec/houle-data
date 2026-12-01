@@ -4,7 +4,7 @@
   const esc = U.esc;
   const TYPES = { beach: 'beach break', reef: 'reef', point: 'point break', rivermouth: 'embouchure', other: 'spot' };
   const DISC = { s: { n: 'Surf', c: 'surf' }, b: { n: 'Bodyboard', c: 'body' }, l: { n: 'Longboard', c: 'long' } };
-  const TIDE = { low: 'marée basse', mid: 'mi-marée', high: 'marée haute', all: 'toutes marées' };
+  const TIDE = { low: 'marée basse', mid: 'mi-marée', high: 'marée haute', all: 'toutes marées', unknown: 'marée : je ne sais pas' };
   const LEVEL = { beginner: 'débutant', intermediate: 'intermédiaire', advanced: 'confirmé', all: 'tous niveaux' };
   const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 

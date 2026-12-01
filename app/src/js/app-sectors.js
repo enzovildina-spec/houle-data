@@ -71,15 +71,24 @@
     const c = map.latLngToContainerPoint([EDIT.lat, EDIT.lon]), r = pxRadius(), ang = handleAngles();
     const defs = [['from', ang.from, r, 'vert'], ['to', ang.to, r, 'vert'], ['orL', ang.orL, r + 22, 'orange'], ['orR', ang.orR, r + 22, 'orange']];
     defs.forEach(([k, a, rr, cls]) => {
-      const mk = L.marker(toLL(c.x, c.y, rr, a, map), { draggable: true, zIndexOffset: 2000, icon: L.divIcon({ className: 'sec-h sec-h--' + cls, iconSize: [26, 26], html: '<i></i>' }), title: k === 'from' || k === 'to' ? 'Bord du vert' : 'Bord de l\'orange' });
+      const mk = L.marker(toLL(c.x, c.y, rr, a, map), { draggable: true, zIndexOffset: 2000, icon: L.divIcon({ className: 'sec-h sec-h--' + cls, iconSize: [26, 26], html: '<i></i><span class="sec-deg">' + Math.round(SE.mod(a)) + '°</span>' }), title: k === 'from' || k === 'to' ? 'Bord du vert' : 'Bord de l\'orange' });
+      mk.__k = k;
       mk.on('drag', () => {
         const p = map.latLngToContainerPoint(mk.getLatLng()), cc = map.latLngToContainerPoint([EDIT.lat, EDIT.lon]);
         const theta = (Math.atan2(p.x - cc.x, -(p.y - cc.y)) * 180) / Math.PI;
         EDIT.models[EDIT.kind] = SE.drag(EDIT.models[EDIT.kind], k, theta);
-        drawSectors(); renderSheet(true);
+        drawSectors(); renderSheet(true); refreshDeg();
       });
       mk.on('dragend', () => { placeHandles(); });
       mk.addTo(map); EDIT.handles.push(mk);
+    });
+  }
+  /* les degrés écrits à côté de chaque rond suivent le déplacement */
+  function refreshDeg() {
+    const ang = handleAngles();
+    EDIT.handles.forEach((mk) => {
+      const el = mk.getElement && mk.getElement(); const t = el && el.querySelector('.sec-deg');
+      if (t) t.textContent = Math.round(SE.mod(ang[mk.__k])) + '°';
     });
   }
   const redraw = () => { if (EDIT.open && S.mapObj && S.mapObj.raw) { drawSectors(); placeHandles(); } };
@@ -88,12 +97,17 @@
     let el = EDIT.embedded ? $('#clsSec') : $('#secSheet');
     const m = EDIT.models[EDIT.kind];
     const desc = SE.describe(m);
-    if (textOnly && el) { const d = $('#secDesc', el); if (d) d.textContent = desc; return; }
+    if (textOnly && el) {
+      const d = $('#secDesc', el); if (d) d.textContent = desc;
+      const a = $('#secFrom', el), b = $('#secTo', el); if (a) a.value = m.from; if (b) b.value = m.to;
+      return;
+    }
     if (!el) { el = document.createElement('div'); el.id = 'secSheet'; el.className = 'cls-sheet sec-sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Régler les secteurs'); document.body.appendChild(el); }
     const chip = (k, n) => '<button type="button" class="kf" data-act="secKind" data-k="' + k + '" aria-pressed="' + (EDIT.kind === k) + '">' + n + '</button>';
     el.innerHTML = '<div class="row">' + chip('swell', 'Houle') + chip('wind', 'Vent') + (EDIT.embedded ? '' : '<span class="sp"></span><button type="button" class="btn btn-small" data-act="clsSat">Satellite</button>') + '</div>' +
       '<p class="fine sec-key"><i style="background:' + COLORS.green + '"></i> parfait <i style="background:' + COLORS.orange + '"></i> limite <i style="background:' + COLORS.red + '"></i> pas de vagues</p>' +
       '<p class="fine">' + (EDIT.kind === 'swell' ? 'D\'où vient la houle : tire les ronds sur le cercle autour du spot.' : 'D\'où vient le vent : le vent de terre (offshore) est le plus souvent le vert.') + '</p>' +
+      '<div class="grid2"><label class="fld">Vert : de (°)<input id="secFrom" type="number" min="0" max="360" step="1" inputmode="numeric" value="' + m.from + '"></label><label class="fld">à (°)<input id="secTo" type="number" min="0" max="360" step="1" inputmode="numeric" value="' + m.to + '"></label></div>' +
       '<p id="secDesc" class="sec-desc">' + U.esc(desc) + '</p>' +
       '<div class="row"><button type="button" class="btn btn-small" data-act="secSide" data-k="L">Orange avant : ' + (m.orL ? 'fermer' : 'ouvrir') + '</button><button type="button" class="btn btn-small" data-act="secSide" data-k="R">Orange après : ' + (m.orR ? 'fermer' : 'ouvrir') + '</button><button type="button" class="btn btn-small" data-act="secAuto">Vert d\'après la côte</button></div>' +
       (EDIT.embedded ? '' : '<div class="dlg-actions"><button class="btn" data-act="secCancel">Annuler</button><span class="sp"></span><button class="btn btn-primary" data-act="secDone">Terminé</button></div>');
@@ -134,6 +148,16 @@
     const el = $('#secSheet'); if (el) el.remove();
     if (EDIT.embedded) { const e2 = $('#clsSec'); if (e2) e2.innerHTML = ''; }
   }
+
+  /* degrés tapés à la main : le camembert suit */
+  document.addEventListener('change', (ev) => {
+    const t = ev.target;
+    if (!EDIT.open || !t || (t.id !== 'secFrom' && t.id !== 'secTo')) return;
+    const a = parseFloat($('#secFrom').value), b = parseFloat($('#secTo').value);
+    if (!isFinite(a) || !isFinite(b)) return;
+    EDIT.models[EDIT.kind] = SE.fix(Object.assign({}, EDIT.models[EDIT.kind], { from: SE.mod(a), to: SE.mod(b) }));
+    renderSheet(false); redraw();
+  });
 
   Object.assign(A.actions, {
     /* depuis le formulaire du spot : on cache la fenêtre le temps de régler sur la carte, puis on la remet */

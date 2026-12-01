@@ -5,7 +5,7 @@
   const $ = (s) => document.querySelector(s);
   const PUBLIC_URL = 'https://enzovildina-spec.github.io/houle-data/houle.html';
   const DISC = { s: 'Surf', b: 'Bodyboard', l: 'Longboard' };
-  const TIDE = { low: 'marée basse', mid: 'mi-marée', high: 'marée haute', all: 'toutes marées' };
+  const TIDE = { low: 'marée basse', mid: 'mi-marée', high: 'marée haute', all: 'toutes marées', unknown: 'marée : je ne sais pas' };
   const NUM_KEYS = ['waveMin', 'waveMax', 'periodMin', 'periodMax', 'windMax', 'dirFrom', 'dirTo', 'swellFrom', 'swellTo', 'hourFrom', 'hourTo'];
   const BOOL_KEYS = ['dirOn', 'swellOn'];
 

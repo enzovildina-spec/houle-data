@@ -532,7 +532,7 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
     assert.deepStrictEqual(st.swell, { from: 200, to: 260, orL: 20, orR: 20 });
     assert.deepStrictEqual(st.wind, { from: 60, to: 160, orL: 30, orR: 30 });
     assert.strictEqual(SE.starter([0, 360], null).swell.to, 0);
-    assert.ok(SE.describe({ from: 200, to: 260, orL: 20, orR: 0 }).indexOf('fermé après') > 0);
+    assert.ok(SE.describe({ from: 200, to: 260, orL: 20, orR: 0 }).indexOf('orange après : fermé') > 0);
     n++; console.log('ok  secteurs vert / orange / rouge');
   }
   {

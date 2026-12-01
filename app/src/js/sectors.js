@@ -65,9 +65,9 @@
 
   /* texte lisible : « vert 200° à 260°, orange 20° avant, fermé après » */
   function describe(model) {
-    const m = fix(model);
-    if (widthOf(m) >= 360) return 'toutes les directions';
-    return 'vert de ' + m.from + '° à ' + m.to + '° · orange ' + (m.orL ? m.orL + '° avant' : 'fermé avant') + ', ' + (m.orR ? m.orR + '° après' : 'fermé après');
+    const m = fix(model), w = widthOf(m);
+    if (w >= 360) return 'toutes les directions';
+    return 'vert : ' + m.from + '° → ' + m.to + '° (largeur ' + w + '°) · orange avant : ' + (m.orL ? mod(m.from - m.orL) + '° → ' + m.from + '°' : 'fermé') + ' · orange après : ' + (m.orR ? m.to + '° → ' + mod(m.to + m.orR) + '°' : 'fermé');
   }
 
   H.sectors = { fix, segments, drag, starter, describe, mod, widthOf };

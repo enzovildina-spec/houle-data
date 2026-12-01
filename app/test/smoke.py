@@ -283,7 +283,7 @@ with sync_playwright() as p:
     page.fill("#cl_wmin", "1.2"); page.fill("#cl_wmax", "2.5")
     page.wait_for_selector("#clsSec .kf")
     check(page.evaluate("Array.from(window.__map.layers).filter(l => l.isPoly).length") >= 2, "classer : le camembert est dessiné sur la carte dès l'ouverture")
-    check(page.evaluate("window.__markers().filter(m => m.cls === '<i></i>').length") == 4, "classer : 4 poignées à déplacer sur la carte")
+    check(page.evaluate("window.__markers().filter(m => m.cls.indexOf('<i></i>') === 0).length") == 4, "classer : 4 poignées à déplacer sur la carte")
     check("parfait" in page.inner_text("#clsSec"), "classer : légende vert/orange/rouge")
     page.evaluate("Houle.app.S.mapObj.raw.fire('moveend')")
     page.click('#clsSec [data-act="secSide"][data-k="L"]')

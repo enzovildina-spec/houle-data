@@ -62,7 +62,7 @@
   }
 
   const DISC = { s: ['Surf', 'surf'], b: ['Bodyboard', 'body'], l: ['Longboard', 'long'] };
-  const TIDE = { low: 'marée basse', mid: 'mi-marée', high: 'marée haute', all: 'toutes marées' };
+  const TIDE = { low: 'marée basse', mid: 'mi-marée', high: 'marée haute', all: 'toutes marées', unknown: 'marée : je ne sais pas' };
   const tideTxt = (s) => (s.rules && TIDE[s.rules.tide] ? ' · ' + TIDE[s.rules.tide] : '');
   const discChip = (s) => {
     const ds = H.spotclass.discsOf(s.rules);
@@ -101,7 +101,7 @@
       out += '<table class="days"><tbody>' + f.days.map((d) => {
         const lab = dayHead(d, f.days);
         if (d.status === 'no') return '<tr class="d--no"><th scope="row">' + lab + '</th><td colspan="3" class="why">' + esc(F.failText(d) || 'Conditions non réunies') + '</td></tr>';
-        return '<tr class="d--' + d.status + '"><th scope="row">' + lab + '</th><td class="win">' + esc(F.windowText(d.window)) + '</td><td>' + U.num(d.stats.wave) + ' m · ' + U.num(d.stats.period, 0) + ' s</td><td class="wnd">' + A.windArrow(d.stats.windDir) + U.num(d.stats.wind, 0) + ' km/h ' + esc(U.compass(d.stats.windDir)) + '</td></tr>';
+        return '<tr class="d--' + d.status + '"><th scope="row">' + lab + '</th><td class="win">' + esc(F.windowText(d.window)) + '</td><td>' + U.num(d.stats.wave) + ' m · ' + U.num(d.stats.period, 0) + ' s' + (d.stats.waveDir != null ? ' <small>' + esc(U.compass(d.stats.waveDir)) + ' ' + Math.round(d.stats.waveDir) + '°</small>' : '') + '</td><td class="wnd">' + A.windArrow(d.stats.windDir) + U.num(d.stats.wind, 0) + ' km/h ' + esc(U.compass(d.stats.windDir)) + (d.stats.windDir != null ? ' ' + Math.round(d.stats.windDir) + '°' : '') + '</td></tr>';
       }).join('') + '</tbody></table>';
       if (S.simple) out += '</details>';
       out += '<p class="fine">Houle du modèle Open-Meteo (large, pas sur le pic). Les vagues réelles dépendent aussi de la marée et de l\'exposition du spot.</p>';
@@ -307,7 +307,7 @@
       '<div class="fld"><span class="lbl">Photos</span><div class="thumbs" id="photoList">' + photosHtml() + '</div><input id="f_photos" type="file" accept="image/*" multiple><small>Réduites automatiquement. 6 photos maximum.</small></div>' +
       '<label class="fld">Lien de prévision (Windguru, Windy, Ifremer…)<input id="f_link" type="url" inputmode="url" value="' + esc(spot ? spot.linkUrl : '') + '" placeholder="https://"></label>' +
       '<fieldset class="grp"><legend>Discipline(s) sur ce spot</legend><div class="chks">' + H.spotclass.DISCS.map((d) => '<label class="chk"><input type="checkbox" name="disc" value="' + d.k + '"' + (discSel.indexOf(d.k) !== -1 ? ' checked' : '') + '> ' + d.label + '</label>').join('') + '</div><small>Plusieurs possibles. Laisse tout décoché si tu ne sais pas encore : le spot restera « à classer ».</small></fieldset>' +
-      '<label class="fld">Marée qui marche bien<select id="f_tide"><option value="">Je ne sais pas / non précisée</option>' + Object.keys(TIDE).map((k) => '<option value="' + k + '"' + (R.tide === k ? ' selected' : '') + '>' + TIDE[k][0].toUpperCase() + TIDE[k].slice(1) + '</option>').join('') + '</select><span class="fine">Pour mémoire : elle s\'affiche sur la fiche du spot. Les alertes ne la prennent pas encore en compte.</span></label>' +
+      '<label class="fld">Marée qui marche bien<select id="f_tide"><option value="">Non précisée</option>' + Object.keys(TIDE).map((k) => '<option value="' + k + '"' + (R.tide === k ? ' selected' : '') + '>' + TIDE[k][0].toUpperCase() + TIDE[k].slice(1) + '</option>').join('') + '</select><span class="fine">Pour mémoire : elle s\'affiche sur la fiche du spot. « Je ne sais pas » valide quand même le spot, sans limiter la marée ; tu pourras préciser plus tard.</span></label>' +
       accessFieldset(R.access) +
       '<fieldset class="grp"><legend>Quand ça marche pour toi</legend>' +
       '<div class="grid2"><label class="fld">Houle min (m)<input id="f_waveMin" type="number" step="0.1" min="0" value="' + R.waveMin + '"></label><label class="fld">Houle max (m)<input id="f_waveMax" type="number" step="0.1" min="0" value="' + R.waveMax + '"></label>' +
@@ -398,6 +398,7 @@
     const discs = Array.from(document.querySelectorAll('input[name="disc"]:checked')).map((i) => i.value);
     if (discs.length) Object.assign(rules, H.spotclass.classify({}, discs)); else rules.unclassified = true;
     if (tMin !== null) { rules.tideMin = tMin; rules.tideMax = tMax; }
+    else if (rules.tide === 'unknown') { rules.tideMin = -9; rules.tideMax = 9; }   // « je ne sais pas » : pas de limite, mais le spot peut être validé
     const wMinRaw = $('#f_waterMin').value.trim(), wMaxRaw = $('#f_waterMax').value.trim(), wRefRaw = $('#f_waterRef').value.trim();
     if (wMinRaw !== '' || wMaxRaw !== '') {
       const wMin = parseFloat(wMinRaw.replace(',', '.')), wMax = parseFloat(wMaxRaw.replace(',', '.')), wRef = parseFloat(wRefRaw.replace(',', '.'));
