@@ -1,0 +1,43 @@
+name: Marées - niveaux par port (SHOM)
+# Télécharge les « Références altimétriques maritimes » du SHOM (data.gouv.fr, Licence Ouverte 2.0) et écrit app/data/ram.json
+# (plus haute / plus basse mer, vives-eaux, mortes-eaux, niveau moyen de ~440 sites). À lancer à la main.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: ram
+  cancel-in-progress: false
+jobs:
+  ram:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Télécharger et convertir
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq p7zip-full > /dev/null
+          mkdir -p /tmp/ram/x
+          curl --fail --silent --show-error --location -o /tmp/ram/ram.7z "https://www.data.gouv.fr/api/1/datasets/r/32e7260c-7063-4984-a64c-48c0b9110099"
+          cd /tmp/ram/x && 7z x -y ../ram.7z > /dev/null && cd "$GITHUB_WORKSPACE"
+          python3 scripts/build_ram.py /tmp/ram/x/RAM_PACK/CSV/RAM.csv app/data/ram.json
+          python3 - <<'PY'
+          import json
+          d = json.load(open('app/data/ram.json'))
+          assert len(d) > 300, len(d)
+          b = [x for x in d if x[0] == 'Brest'][0]
+          assert b[3] > 7 and b[9] < 1, b
+          print(b)
+          PY
+      - name: Enregistrer
+        run: |
+          git config user.name "houle-bot"
+          git config user.email "houle-bot@users.noreply.github.com"
+          git add -A app/data
+          git commit -m "Niveaux de marée par port (SHOM, Licence Ouverte)" || { echo "Rien de nouveau"; exit 0; }
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh workflow run update.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
