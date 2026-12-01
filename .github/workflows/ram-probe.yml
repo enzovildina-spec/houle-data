@@ -22,6 +22,16 @@ jobs:
             if file /tmp/ram/$r.bin | grep -qi zip; then unzip -l /tmp/ram/$r.bin | head -40 >> ram_probe/$r.txt; fi
           done
           ls -l ram_probe
+      - name: Ouvrir l'archive 7z
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq p7zip-full gdal-bin > /dev/null
+          mkdir -p /tmp/ram/x && cd /tmp/ram/x && 7z x -y ../32e7260c-7063-4984-a64c-48c0b9110099.bin > /dev/null
+          cd "$GITHUB_WORKSPACE"
+          { find /tmp/ram/x -type f | head -80; echo; } > ram_probe/archive_list.txt
+          for f in $(find /tmp/ram/x -type f \( -iname '*.gpkg' -o -iname '*.shp' -o -iname '*.csv' -o -iname '*.json' -o -iname '*.geojson' \) | head -12); do
+            { echo "=== $f"; ogrinfo -al -so "$f" 2>&1 | head -60; echo "--- brest"; ogrinfo -al "$f" 2>&1 | grep -i -B2 -A25 "brest" | head -70; } >> ram_probe/archive_info.txt 2>&1 || true
+          done
+          find /tmp/ram/x -type f \( -iname '*.csv' -o -iname '*.txt' \) | head -5 | while read f; do { echo "=== $f"; head -c 2500 "$f"; echo; } >> ram_probe/archive_info.txt; done
       - name: Enregistrer
         run: |
           git config user.name "houle-bot"
