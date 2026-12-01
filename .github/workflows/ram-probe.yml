@@ -1,0 +1,32 @@
+name: Marées - sonde des données SHOM (RAM)
+# Télécharge les fichiers « Références altimétriques maritimes » (data.gouv.fr, Licence Ouverte) et en garde un extrait dans ram_probe/ pour voir leur forme.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ram-probe
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Télécharger et extraire
+        run: |
+          mkdir -p ram_probe /tmp/ram
+          for r in 039cda2a-41c7-42b5-8328-6bdcf3993d3e 32e7260c-7063-4984-a64c-48c0b9110099 1bada4d3-6435-4419-92ca-df8841b7ef5a; do
+            curl --silent --show-error --location -D ram_probe/$r.headers -o /tmp/ram/$r.bin "https://www.data.gouv.fr/api/1/datasets/r/$r" || true
+            { echo "== $r"; file /tmp/ram/$r.bin; ls -l /tmp/ram/$r.bin; head -c 3000 /tmp/ram/$r.bin | strings | head -60; } > ram_probe/$r.txt 2>&1 || true
+            if file /tmp/ram/$r.bin | grep -qi zip; then unzip -l /tmp/ram/$r.bin | head -40 >> ram_probe/$r.txt; fi
+          done
+          ls -l ram_probe
+      - name: Enregistrer
+        run: |
+          git config user.name "houle-bot"
+          git config user.email "houle-bot@users.noreply.github.com"
+          git add -A ram_probe
+          git commit -m "Sonde RAM SHOM : extraits" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main
