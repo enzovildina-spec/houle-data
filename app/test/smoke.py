@@ -165,6 +165,20 @@ with sync_playwright() as p:
         check(any(k in page.inner_text(".vlist") for k in ("Ça vaut le coup", "Peut-être", "Pas la peine")), "alertes : une phrase par spot suivi")
     except Exception:
         check(False, "alertes : une phrase par spot suivi (liste absente)")
+    # Alertes : au-delà de 5 spots, le reste est replié derrière un bouton
+    page.evaluate("""(() => { const A = Houle.app, S = A.S; const base = S.spots.find((x) => S.fc[x.id] && S.fc[x.id].days && Houle.spotclass.isFollowed(x));
+      window.__bak = { spots: S.spots.slice(), fc: Object.assign({}, S.fc) };
+      for (let i = 0; i < 8; i++) { const id = 'fold' + i; S.spots.push(Object.assign({}, base, { id, name: 'Spot repli ' + i })); S.fc[id] = S.fc[base.id]; }
+      S.vlistOpen = false; S.tab = 'alerts'; A.render(); })()""")
+    try:
+        page.wait_for_selector('[data-act="vlistMore"]', timeout=5000)
+        check(page.locator(".vlist .vd").count() == 5, "alertes : 5 phrases visibles, le reste replié")
+        page.evaluate("Houle.app.actions.vlistMore()")
+        page.wait_for_function("document.querySelectorAll('.vlist .vd').length > 5", timeout=5000)
+        check(page.locator(".vlist .vd").count() > 5, "alertes : « Voir les autres » déplie la liste")
+    except Exception:
+        check(False, "alertes : repli au-delà de 5 spots (bouton absent)")
+    page.evaluate("(() => { const S = Houle.app.S; S.spots.length = 0; window.__bak.spots.forEach((x) => S.spots.push(x)); Object.keys(S.fc).forEach((k) => { if (k.indexOf('fold') === 0) delete S.fc[k]; }); S.vlistOpen = false; })()")
     page.evaluate("(() => { Houle.app.S.tab = 'spots'; Houle.app.render(); })()")
     # accessibilité : rien d'inventé, piste OpenStreetMap à vérifier, filtre
     check("Accessibilité non précisée" in page.inner_text(".detail"), "accessibilité : spot sans info = « non précisée »")

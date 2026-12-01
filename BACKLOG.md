@@ -200,7 +200,11 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [ ] C1 (bouées) : vérifier depuis GitHub Actions l'accès libre à NDBC (NOAA) et CANDHIS avant de coder ; commencer par un fichier de bouées avec position et source
 
 ## Idées ajoutées le 30/11
-- [ ] Alertes : replier « Tes spots en une phrase » au-delà de 5 spots (« Voir les autres ») maintenant que la liste est triée
+- [x] Alertes : replier « Tes spots en une phrase » au-delà de 5 spots (« Voir les autres ») (fait le 1/12, testé en simulation, À VÉRIFIER sur téléphone)
 - [ ] Spots connus : afficher le tri par verdict dans la liste des spots connus de la carte (voir ligne du 29/11)
 - [ ] C1 (bouées) : l'accès à NDBC/NOAA est refusé depuis cet environnement (proxy) ; à tester depuis GitHub Actions, sans contourner le blocage
 
+## Idées ajoutées le 1/12
+- [ ] Mes spots : même repli « Voir les autres » au-delà de 8 spots quand le tri par verdict est actif
+- [ ] Bulle rapide de la carte : y mettre la phrase de verdict (reste de A3)
+- [ ] Alertes : mémoriser « liste dépliée » entre deux ouvertures (aujourd'hui elle se replie au rechargement)

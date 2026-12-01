@@ -62,5 +62,11 @@
   /* réglage (appareil) : simple par défaut */
   const parse = (raw) => raw !== 'detail';
 
-  H.simple = { verdict, mainWhy, whenWord, describe, parse, sortByVerdict, parseSort, LEVEL_RANK };
+  /* replie une longue liste : { shown, hidden } ; on ne replie jamais pour 1 ou 2 éléments seulement */
+  function foldList(items, max, open) {
+    const n = Math.max(1, max || 5);
+    if (open || items.length <= n + 1) return { shown: items.slice(), hidden: 0 };
+    return { shown: items.slice(0, n), hidden: items.length - n };
+  }
+  H.simple = { verdict, mainWhy, whenWord, describe, parse, sortByVerdict, parseSort, foldList, LEVEL_RANK };
 })();

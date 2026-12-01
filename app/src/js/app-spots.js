@@ -47,12 +47,16 @@
   /* Alertes : une phrase par spot suivi (mode simple), même verdict que sous chaque spot */
   function verdictList() {
     if (!S.simple) return '';
-    const rows = H.simple.sortByVerdict(S.spots.filter((x) => H.spotclass.isFollowed(x) && A.inNear(x) && S.fc[x.id] && S.fc[x.id].days), daysOfSpot).slice(0, 12);
-    if (!rows.length) return '';
-    return '<h3>Tes spots en une phrase</h3><ul class="vlist">' + rows.map((x) => {
+    const all = H.simple.sortByVerdict(S.spots.filter((x) => H.spotclass.isFollowed(x) && A.inNear(x) && S.fc[x.id] && S.fc[x.id].days), daysOfSpot).slice(0, 12);
+    if (!all.length) return '';
+    const fold = H.simple.foldList(all, 5, S.vlistOpen);
+    const li = (x) => {
       const v = H.simple.verdict(S.fc[x.id].days);
       return '<li class="vd vd--' + v.level + '"><b>' + esc(x.name) + ' : ' + esc(v.title) + '</b>' + (v.detail ? '<span>' + esc(v.detail) + '</span>' : '') + '</li>';
-    }).join('') + '</ul>';
+    };
+    const more = fold.hidden ? '<button class="btn btn-small" data-act="vlistMore" aria-expanded="false">Voir les ' + fold.hidden + ' autres spots</button>'
+      : (S.vlistOpen && all.length > 6 ? '<button class="btn btn-small" data-act="vlistMore" aria-expanded="true">Replier</button>' : '');
+    return '<h3>Tes spots en une phrase</h3><ul class="vlist">' + fold.shown.map(li).join('') + '</ul>' + more;
   }
   function strip(s) {
     const f = S.fc[s.id];
@@ -220,6 +224,7 @@
       A.render();
       A.toast(S.simple ? 'Affichage simple : une phrase par spot' : 'Affichage détaillé : tous les chiffres');
     },
+    vlistMore() { S.vlistOpen = !S.vlistOpen; A.scheduleRender(); },
     sortVerdict() { A.toggleSortVerdict(); A.toast(S.sortVerdict ? 'Tri : les spots qui valent le coup en premier' : 'Tri : ordre habituel'); },
     add() { if (S.adding) { A.stopAdd(); } else { A.startAdd(); A.toast('Touche la carte pour placer le spot'); } },
     select(el) { const id = el.dataset.id; if (S.selectedId === id) { S.selectedId = null; A.render(); } else A.selectSpot(id, true); },

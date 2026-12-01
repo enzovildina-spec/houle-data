@@ -632,6 +632,15 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
   const src = ['A', 'B']; SI.sortByVerdict(src, (k) => sp[k]); assert.deepStrictEqual(src, ['A', 'B'], 'la liste d\'origine n\'est pas modifiée');
   assert.strictEqual(SI.parseSort('verdict'), 'verdict'); assert.strictEqual(SI.parseSort(null), ''); assert.strictEqual(SI.parseSort('x'), '');
   console.log('ok  affichage simple : tri par verdict');
+  // repli au-delà de 5 : jamais pour un seul élément de plus, et la liste d'origine est intacte
+  const L = (n) => Array.from({ length: n }, (_, i) => i);
+  assert.deepStrictEqual(SI.foldList(L(5), 5), { shown: L(5), hidden: 0 });
+  assert.deepStrictEqual(SI.foldList(L(6), 5), { shown: L(6), hidden: 0 }, '6 = pas de repli pour 1 seul');
+  const f7 = SI.foldList(L(7), 5); assert.strictEqual(f7.shown.length, 5); assert.strictEqual(f7.hidden, 2);
+  assert.strictEqual(SI.foldList(L(12), 5, true).hidden, 0, 'ouvert : tout est montré');
+  assert.strictEqual(SI.foldList(L(12), 5, true).shown.length, 12);
+  assert.deepStrictEqual(SI.foldList([], 5), { shown: [], hidden: 0 });
+  console.log('ok  affichage simple : repli au-delà de 5');
 }
 
 // B1 : port de marée le plus proche
