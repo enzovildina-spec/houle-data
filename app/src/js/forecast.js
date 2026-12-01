@@ -97,7 +97,9 @@
     // hauteur de marée (modèle mondial, ordre de grandeur) : seulement si le spot a une fourchette ET que la donnée existe
     if (x.tide != null && R.tideMin != null && R.tideMax != null && (x.tide < R.tideMin || x.tide > R.tideMax)) return 'tide';
     // mètres d'eau sur le spot = calage du spot (eau au niveau moyen) + niveau de marée du modèle
-    if (x.tide != null && typeof R.waterRef === 'number' && typeof R.waterMin === 'number' && typeof R.waterMax === 'number') { const w = R.waterRef + x.tide; if (w < R.waterMin || w > R.waterMax) return 'water'; }
+    // coefficient du jour (marnage du jour / marnage de vive-eau moyenne du port × 95, partout dans le monde)
+    if (R.dayCoef != null && ((typeof R.coefMin === 'number' && R.dayCoef < R.coefMin) || (typeof R.coefMax === 'number' && R.dayCoef > R.coefMax))) return 'coef';
+    if (x.tide != null && typeof R.waterRef === 'number' && typeof R.waterMin === 'number' && typeof R.waterMax === 'number') { const w = R.waterRef + (R.tideK > 0 ? R.tideK : 1) * x.tide; if (w < R.waterMin || w > R.waterMax) return 'water'; }
     return null;
   }
 
@@ -105,6 +107,10 @@
 
   function evaluateDay(date, hours, rules) {
     const R = withDefaults(rules);
+    if (R.coefScale > 0 && (typeof R.coefMin === 'number' || typeof R.coefMax === 'number')) {
+      const lv = hours.map((x) => x.tide).filter((v) => v != null);
+      if (lv.length >= 20) R.dayCoef = R.coefScale * (Math.max.apply(null, lv) - Math.min.apply(null, lv));
+    }
     const slots = hours.filter((x) => x.h >= R.hourFrom && x.h < R.hourTo).sort((a, b) => a.h - b.h);
     let best = [], cur = [], bestG = [], curG = [];
     const fails = {};
@@ -132,7 +138,7 @@
       fail = order[0] || (fails.nodata ? 'nodata' : null);
     }
     return {
-      date, status, fail, limit,
+      date, status, fail, limit, coef: R.dayCoef == null ? null : Math.round(R.dayCoef),
       window: best.length ? { from: best[0].h, to: best[best.length - 1].h + 1, len: best.length } : null,
       stats: {
         wave: avg(basis.map((x) => x.wave)), period: avg(basis.map((x) => x.period)),
@@ -158,6 +164,7 @@
     dir: (d) => 'vent mal orienté (' + U.compass(d.stats.windDir) + ')',
     tide: (d) => 'marée hors de ta fourchette',
     water: () => 'hauteur d\'eau hors de ta fourchette',
+    coef: (d) => 'coefficient ' + (d.coef != null ? d.coef + ' ' : '') + 'hors de ta fourchette',
     nodata: () => 'pas de données',
   };
   const failText = (d) => (d.fail && FAIL_TEXT[d.fail] ? FAIL_TEXT[d.fail](d) : '');

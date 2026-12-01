@@ -733,3 +733,36 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
   assert.ok(data.every((r) => r.length === 10 && r[3] >= r[9]), 'chaque site : 10 valeurs, plus haute >= plus basse');
   console.log('ok  niveaux de marée par port (SHOM)');
 }
+
+// coefficient partout, amplitude du modèle recalée sur le port
+{
+  require('../src/js/tidelevels.js');
+  const TL = globalThis.Houle.tidelevels;
+  const brest = { name: 'Brest', nm: 4.14, phma: 7.93, pmve: 7.05, pmme: 5.5, bmme: 2.7, bmve: 1.15, pbma: 0.25 };
+  assert.ok(Math.abs(TL.meanRangePort(brest) - 4.35) < 0.01, 'marnage moyen de Brest');
+  // 20 jours de marée de 4 m de marnage, un point par heure
+  const t = [], v = [];
+  for (let i = 0; i < 24 * 20; i++) { t.push(1790000000 + i * 3600); v.push(2 * Math.sin((2 * Math.PI * i) / 12.42)); }
+  const rg = TL.dailyRanges(t, v);
+  assert.ok(rg.length >= 18 && rg.every((r) => r.range > 3.5 && r.range < 4.05), 'marnage par jour ~ 4 m');
+  const cal = TL.calibK(rg, brest);
+  assert.ok(cal.k > 1.05 && cal.k < 1.12, 'k ~ 4,35 / 4 (' + cal.k + ')');
+  // jour de marnage 3,75 m à Brest sans correction : coefficient ~ 61 comme marée.info le 1/12/2026
+  const c = TL.coefScale(brest, 1) * 3.75;
+  assert.ok(c > 59 && c < 63, 'coefficient de Brest ' + c);
+  assert.strictEqual(TL.calibK([{ range: 0.01 }], brest), null, 'marée trop faible ou trop peu de jours : pas de correction');
+  // évaluation : le coefficient du jour écarte les jours hors fourchette
+  const hours = [];
+  for (let h = 0; h < 24; h++) hours.push({ date: '2026-12-01', h, wave: 1.5, period: 11, waveDir: 280, wind: 8, windDir: 90, tide: 1.875 * Math.sin((2 * Math.PI * h) / 12.42) });
+  const base = { waveMin: 1, waveMax: 3, periodMin: 8, windMax: 25, swellOn: false, dirOn: false, hourFrom: 6, hourTo: 20, minHours: 2 };
+  const F2 = globalThis.Houle.forecast;
+  const ok = F2.evaluateDay('2026-12-01', hours, Object.assign({}, base, { coefMin: 50, coefMax: 80, coefScale: TL.coefScale(brest, 1) }));
+  assert.strictEqual(ok.status, 'good'); assert.ok(ok.coef >= 59 && ok.coef <= 62, 'coef du jour ' + ok.coef);
+  const no = F2.evaluateDay('2026-12-01', hours, Object.assign({}, base, { coefMin: 80, coefMax: 120, coefScale: TL.coefScale(brest, 1) }));
+  assert.strictEqual(no.status, 'no'); assert.strictEqual(no.fail, 'coef'); assert.ok(/coefficient 6\d hors/.test(F2.failText(no)));
+  // k agit sur les mètres d'eau : niveau modèle +1 m x k = 1,1 -> 1,1 m de plus au-dessus du niveau moyen
+  const water = F2.evaluateDay('2026-12-01', [{ date: '2026-12-01', h: 10, wave: 1.5, period: 11, wind: 5, tide: 1 }], Object.assign({}, base, { waterRef: 4, waterMin: 5, waterMax: 5.2, tideK: 1.1, minHours: 1 }));
+  assert.strictEqual(water.status, 'good', 'eau 4 + 1,1 x 1 = 5,1 m dans [5 ; 5,2]');
+  console.log('ok  coefficient partout et amplitude recalée sur le port');
+}
+

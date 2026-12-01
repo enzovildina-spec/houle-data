@@ -105,7 +105,9 @@
       '<label class="chk cls-al"><input id="cl_alerts" type="checkbox"' + (CFG.alerts ? ' checked' : '') + '> Me prévenir quand les conditions de ce spot arrivent</label>' +
       '<div id="clsCond" class="cls-cond"' + (CFG.alerts ? '' : ' hidden') + '><div class="grid2">' + num('cl_wmin', 'Houle min (m)', CFG.waveMin, 0.1, 0) + num('cl_wmax', 'Houle max (m)', CFG.waveMax, 0.1, 0) + '</div>' +
       '<div class="grid2">' + num('cl_per', 'Période min (s)', CFG.periodMin, 1, 0) + num('cl_perMax', 'Période max (s), 0 = sans limite', CFG.periodMax, 1, 0) + '</div><div class="grid2">' + num('cl_wind', 'Vent max (km/h)', CFG.windMax, 1, 0) + '<span></span></div>' +
-      '<label class="fld">Marée<select id="cl_tide">' + optHtml(TIDES, CFG.tide) + '</select></label></div>' +
+      '<label class="fld">Marée<select id="cl_tide">' + optHtml(TIDES, CFG.tide) + '</select></label>' +
+      '<details id="clsWater" class="cal"><summary>Hauteur d\'eau et coefficient (comme marée.info)</summary><div id="tideGauge"></div>' +
+      '<input id="f_coords" type="hidden" value="' + esc(U.fmtCoords(s.lat, s.lon)) + '"><input id="f_waterMin" type="hidden"><input id="f_waterMax" type="hidden"><input id="f_waterRef" type="hidden"><input id="f_tideK" type="hidden"><input id="f_coefMin" type="hidden"><input id="f_coefMax" type="hidden"><input id="f_coefScale" type="hidden"></details></div>' +
       '<div class="dlg-actions"><button class="btn" data-act="clsSkip">Passer</button><span class="sp"></span><button class="btn btn-primary" id="clsOk" data-act="clsSave" disabled>Valider et suivant</button></div>';
     showOnMap(s);
     if (A.sec) A.sec.detach();
@@ -117,6 +119,7 @@
   const val = (id, d) => { const v = parseFloat(String((document.getElementById(id) || {}).value || '').replace(',', '.')); return isFinite(v) ? v : d; };
 
   // case à cocher : un clic « data-act » est bloqué par le gestionnaire commun, on écoute le changement
+  document.addEventListener('toggle', (ev) => { if (ev.target && ev.target.id === 'clsWater' && ev.target.open && A.waterGauge) A.waterGauge(); }, true);
   document.addEventListener('change', (ev) => { if (ev.target && ev.target.id === 'cl_alerts') { CFG.alerts = !!ev.target.checked; const c = document.getElementById('clsCond'); if (c) c.hidden = !CFG.alerts; } });
 
   Object.assign(A.actions, {
@@ -147,6 +150,11 @@
         if (!drawn && (CFG.swell === 'auto' || CFG.wind === 'auto')) { try { coast = await A.coastStarter(s.lat, s.lon); } catch (e) { coast = null; } }
         const sw = drawn ? SE.fix(drawn.swell) : mdl(CFG.swell, 'swell'), wd = drawn ? SE.fix(drawn.wind) : mdl(CFG.wind, 'wind');
         Object.assign(rules, { waveMin: CFG.waveMin, waveMax: CFG.waveMax, periodMin: CFG.periodMin, periodMax: CFG.periodMax, windMax: CFG.windMax, swellOn: true, swellFrom: sw.from, swellTo: sw.to, swellOrL: sw.orL, swellOrR: sw.orR, dirOn: true, dirFrom: wd.from, dirTo: wd.to, dirOrL: wd.orL, dirOrR: wd.orR, tide: CFG.tide, tideMin: -9, tideMax: 9 });
+        // hauteur d'eau (curseurs marée.info) et coefficient, si réglés dans la fiche
+        const gv = (id) => { const e = document.getElementById(id), v = parseFloat(String(e && e.value || '').replace(',', '.')); return isFinite(v) ? v : null; };
+        if (gv('f_waterMin') != null && gv('f_waterMax') != null && gv('f_waterRef') != null) Object.assign(rules, { waterMin: gv('f_waterMin'), waterMax: gv('f_waterMax'), waterRef: gv('f_waterRef') });
+        if (gv('f_tideK') != null) rules.tideK = gv('f_tideK');
+        if (gv('f_coefMin') != null && gv('f_coefMax') != null && gv('f_coefScale') != null) Object.assign(rules, { coefMin: gv('f_coefMin'), coefMax: gv('f_coefMax'), coefScale: gv('f_coefScale') });
         extra = { quiet: false };
       }
       const saved = await S.store.saveSpot(Object.assign({}, s, extra, { rules: SC.classify(rules, C.sel) }));

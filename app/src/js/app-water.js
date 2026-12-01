@@ -33,8 +33,52 @@
       '<label class="fld">Ça surfe à partir de <b id="tg_minv">' + (free ? 'pas de limite' : fm(lo)) + '</b><input id="tg_min" type="range" min="' + p.pbma + '" max="' + p.phma + '" step="0.05" value="' + lo + '"></label>' +
       '<label class="fld">et jusqu\'à <b id="tg_maxv">' + (free ? 'pas de limite' : fm(hi)) + '</b><input id="tg_max" type="range" min="' + p.pbma + '" max="' + p.phma + '" step="0.05" value="' + hi + '"></label>' +
       '<div id="tg_scale">' + scaleHtml(p, lo, hi) + '</div>' +
-      '<p class="fine"><button type="button" class="btn btn-small" data-act="tgClear">Pas de limite de hauteur d\'eau</button></p>';
+      '<p class="fine"><button type="button" class="btn btn-small" data-act="tgClear">Pas de limite de hauteur d\'eau</button></p>' +
+      '<div id="tg_model"><p class="fine">Contrôle de la marée du modèle…</p></div>';
     box.__port = p;
+    loadModel(c, p);
+  }
+
+  /* ---------- modèle mondial recalé sur le port : amplitude, coefficient, marées des jours à venir (à comparer avec marée.info) ---------- */
+  const hm = (sec, off) => { const d = new Date((sec + off) * 1000); return String(d.getUTCHours()).padStart(2, '0') + 'h' + String(d.getUTCMinutes()).padStart(2, '0'); };
+  const dayName = (sec, off) => U.fmtDay ? U.fmtDay(new Date((sec + off) * 1000).toISOString().slice(0, 10)) : new Date((sec + off) * 1000).toISOString().slice(0, 10);
+  const setv = (id, v) => { const e = document.getElementById(id); if (e) e.value = v == null ? '' : v; };
+  async function loadModel(c, p) {
+    const box = document.getElementById('tideGauge'), tgt = () => document.getElementById('tg_model');
+    try {
+      const m = await TL.fetchModel(c.lat, c.lon);
+      if (!tgt() || box.__port !== p) return;
+      const cal = TL.calibK(TL.dailyRanges(m.t.map((s) => s + m.off), m.v), p);
+      const k = cal ? cal.k : 1, scale = TL.coefScale(p, k);
+      box.__k = k; box.__scale = scale; box.__model = m;
+      setv('f_tideK', cal ? Math.round(k * 100) / 100 : '');
+      setv('f_coefScale', scale == null ? '' : Math.round(scale * 1000) / 1000);
+      // jours à venir
+      const today = new Date(Date.now() + m.off * 1000).toISOString().slice(0, 10);
+      const rg = TL.dailyRanges(m.t.map((s) => s + m.off), m.v).filter((x) => x.date >= today).slice(0, 4);
+      const ex = H.cond && H.cond.tideExtremes ? H.cond.tideExtremes(m.t, m.v).filter((e) => new Date((e.t + m.off) * 1000).toISOString().slice(0, 10) >= today) : [];
+      let h = '';
+      if (cal) {
+        const pc = Math.round((k - 1) * 100);
+        h += '<p class="fine"><b>Contrôle du modèle :</b> marnage moyen du modèle ici ' + fm(cal.modelMean) + ', marnage moyen du port (SHOM) ' + fm(cal.portMean) + ' → amplitude du modèle corrigée de ' + (pc >= 0 ? '+' : '') + pc + ' %.' + (Math.abs(pc) > 30 ? ' <b>Écart important : fie-toi plutôt à marée.info pour ce spot.</b>' : '') + '</p>';
+      } else h += '<p class="fine">Le modèle donne une marée trop faible ou absente ici : pas de correction possible, coefficient indisponible.</p>';
+      if (rg.length && scale) {
+        h += '<p class="fine"><b>Coefficient estimé :</b> ' + rg.map((x) => 'jour ' + x.date.slice(8) + ' : ' + Math.round(scale * x.range)).join(' · ') + ' <small>(95 = vive-eau moyenne ; en France c\'est le coefficient habituel)</small></p>';
+      }
+      const byDay = {};
+      ex.forEach((e) => { const d = new Date((e.t + m.off) * 1000).toISOString().slice(0, 10); (byDay[d] = byDay[d] || []).push(e); });
+      const days = Object.keys(byDay).sort().slice(0, 3);
+      if (days.length) h += '<details class="cal"><summary>Marées prévues, à comparer avec marée.info</summary>' + days.map((d) => '<p class="fine"><b>' + U.esc(dayName(Date.parse(d + 'T12:00:00Z') / 1000, 0)) + '</b> : ' + byDay[d].map((e) => (e.type === 'high' ? 'pleine mer ' : 'basse mer ') + hm(e.t, m.off) + ' ' + fm(Math.round((p.nm + k * e.h) * 100) / 100)).join(' · ') + '</p>').join('') + '<p class="fine">Heures locales du spot. Si l\'écart avec marée.info dépasse 30 minutes ou 30 cm, dis-le-moi avec le nom du port.</p></details>';
+      if (scale) {
+        const cmin = num('f_coefMin'), cmax = num('f_coefMax'), set = cmin != null && cmax != null;
+        h += '<label class="fld">Ça marche avec un coefficient d\'au moins <b id="tg_cminv">' + (set ? Math.round(cmin) : 'pas de limite') + '</b><input id="tg_cmin" type="range" min="20" max="120" step="1" value="' + (set ? cmin : 20) + '"></label>' +
+          '<label class="fld">et d\'au plus <b id="tg_cmaxv">' + (set ? Math.round(cmax) : 'pas de limite') + '</b><input id="tg_cmax" type="range" min="20" max="120" step="1" value="' + (set ? cmax : 120) + '"></label>' +
+          '<p class="fine"><button type="button" class="btn btn-small" data-act="tgCoefClear">Pas de limite de coefficient</button></p>';
+      }
+      tgt().innerHTML = h;
+    } catch (e) {
+      if (tgt()) tgt().innerHTML = '<p class="fine">Contrôle de la marée du modèle indisponible (' + U.esc((e && e.message) || 'réseau') + ').</p>';
+    }
   }
 
   function apply() {
@@ -53,10 +97,16 @@
     const t = ev.target;
     if (!t) return;
     if (t.id === 'tg_min' || t.id === 'tg_max') apply();
+    else if (t.id === 'tg_cmin' || t.id === 'tg_cmax') {
+      let a = parseFloat($('#tg_cmin').value), b = parseFloat($('#tg_cmax').value);
+      if (a > b) { const x = a; a = b; b = x; }
+      setv('f_coefMin', a); setv('f_coefMax', b); $('#tg_cminv').textContent = Math.round(a); $('#tg_cmaxv').textContent = Math.round(b);
+    }
     else if (t.id === 'f_coords') { const box = document.getElementById('tideGauge'); if (box) render(); }
   });
   A.waterGauge = render;
   Object.assign(A.actions, {
+    tgCoefClear() { setv('f_coefMin', ''); setv('f_coefMax', ''); const a = $('#tg_cmin'), b = $('#tg_cmax'); if (a) a.value = 20; if (b) b.value = 120; ['tg_cminv', 'tg_cmaxv'].forEach((i) => { const e = document.getElementById(i); if (e) e.textContent = 'pas de limite'; }); },
     tgClear() {
       ['f_waterMin', 'f_waterMax', 'f_waterRef'].forEach((id) => { const e = document.getElementById(id); if (e) e.value = ''; });
       render();
