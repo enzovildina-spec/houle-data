@@ -1,6 +1,6 @@
 HTTP/2 302 
 server: nginx
-date: Tue, 01 Dec 2026 11:01:05 GMT
+date: Tue, 01 Dec 2026 11:01:50 GMT
 content-type: text/html; charset=utf-8
 content-length: 239
 location: https://diffusion.shom.fr/
@@ -13,10 +13,10 @@ x-frame-options: SAMEORIGIN
 strict-transport-security: max-age=15768000; includeSubDomains; preload;
 
 HTTP/1.1 200 OK
-Date: Tue, 01 Dec 2026 11:01:07 GMT
+Date: Tue, 01 Dec 2026 11:01:51 GMT
 Content-Type: text/html; charset=UTF-8
 Vary: Accept-Encoding
-Set-Cookie: PHPSESSID=ncfinunjqiq3tie9chvms1pfv4; expires=Tue, 01-Dec-2026 12:01:06 GMT; Max-Age=3600; path=/; domain=diffusion.shom.fr; secure; HttpOnly
+Set-Cookie: PHPSESSID=k5ibbmvj7guuu5morgqtuv9nr9; expires=Tue, 01-Dec-2026 12:01:51 GMT; Max-Age=3600; path=/; domain=diffusion.shom.fr; secure; HttpOnly
 X-Content-Type-Options: nosniff
 X-XSS-Protection: 1; mode=block
 X-Frame-Options: SAMEORIGIN
@@ -26,6 +26,6 @@ Cache-Control: no-store, no-cache, must-revalidate, max-age=0
 Accept-Ranges: bytes
 Content-Length: 147155
 Strict-Transport-Security: max-age=63072000
-Set-Cookie: TS011fd933=013fa6bbff8bef81d4a7690a4d0c628c1cf6395ba0ddca1bf78bf083576c5c2a6abcab796f337428ae212ffa8bd7e2ea8c26243889; Path=/; Secure; HttpOnly
-Set-Cookie: TS01b192f3=013fa6bbff8bef81d4a7690a4d0c628c1cf6395ba0ddca1bf78bf083576c5c2a6abcab796f337428ae212ffa8bd7e2ea8c26243889; path=/; domain=diffusion.shom.fr; HttpOnly; Secure
+Set-Cookie: TS011fd933=013fa6bbffb3aefb5c097de5c169178a9aa80a514bed8a4e2ba74a4b764f9909456e43e4584dd6f31035207b89c40cd6f11faef65c; Path=/; Secure; HttpOnly
+Set-Cookie: TS01b192f3=013fa6bbffb3aefb5c097de5c169178a9aa80a514bed8a4e2ba74a4b764f9909456e43e4584dd6f31035207b89c40cd6f11faef65c; path=/; domain=diffusion.shom.fr; HttpOnly; Secure
 
