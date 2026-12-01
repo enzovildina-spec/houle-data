@@ -715,3 +715,21 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
   assert.strictEqual(L({ spotId: 'a', from: 16, to: 13 }, [{ id: 'a', name: 'X' }]), '', 'heures à l\'envers : rien');
   console.log('ok  bouton « + J\'ai surfé » : libellé du dernier lieu');
 }
+
+// niveaux de marée par port (SHOM)
+{
+  const TL = globalThis.Houle.tidelevels;
+  require('../src/js/tidelevels.js');
+  const data = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../src/data/ram.json'), 'utf8'));
+  assert.ok(data.length > 300, 'plus de 300 sites');
+  const T2 = globalThis.Houle.tidelevels;
+  const b = T2.nearest(48.39, -4.5, data);
+  assert.strictEqual(b.name, 'Brest'); assert.ok(b.phma > 7 && b.pbma < 1 && b.nm > 4 && b.nm < 4.3, 'Brest : plus haute > 7 m, plus basse < 1 m, niveau moyen ~4,1 m');
+  const g = T2.nearest(16.24, -61.53, data);
+  assert.ok(g && /Pointe-à-Pitre/.test(g.name) && g.phma < 1.2, 'Guadeloupe : marée très faible');
+  assert.strictEqual(T2.nearest(0, -30, data), null, 'plein océan : aucun port à moins de 250 km');
+  assert.strictEqual(T2.waterAt(b, -1), Math.round((b.nm - 1) * 100) / 100);
+  assert.strictEqual(T2.fmt(4.1), '4,1 m');
+  assert.ok(data.every((r) => r.length === 10 && r[3] >= r[9]), 'chaque site : 10 valeurs, plus haute >= plus basse');
+  console.log('ok  niveaux de marée par port (SHOM)');
+}

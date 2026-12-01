@@ -499,3 +499,11 @@ details.cal { margin: 6px 0; }
 .se-where > b { display: block; }
 .sec-deg { position: absolute; left: 50%; top: -18px; transform: translateX(-50%); background: rgba(255,255,255,.92); color: #111; border-radius: 6px; padding: 0 4px; font: 600 11px/16px system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
 .sec-h { overflow: visible; }
+
+.tg-bar { position: relative; height: 22px; margin: 8px 0; border-radius: 6px; background: linear-gradient(#cfe3f5, #7fb0dc); overflow: hidden; }
+.tg-sel { position: absolute; top: 0; bottom: 0; background: rgba(27,154,75,.55); }
+.tg-bar i { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(0,0,0,.35); }
+.tg-tab { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.tg-tab th { text-align: left; font-weight: 400; padding: 1px 0; }
+.tg-tab td { text-align: right; font-variant-numeric: tabular-nums; }
+#tideGauge input[type=range] { width: 100%; }

@@ -526,6 +526,13 @@ with sync_playwright() as p:
     check("48.10000, -4.70000" in pa.inner_text(".se-place"), "carte : point GPS repris dans J'ai surfé")
     pa.fill("#se_pname", "Mon pic secret"); pa.click('[data-act="seToday"]')
     check(pa.evaluate("Houle.app.sessionState.place.name") == "Mon pic secret" and "Mon pic secret" in pa.input_value("#se_pname"), "carte : nouveau point = je lui donne un titre")
+    # hauteur d'eau « comme marée.info » : port le plus proche, curseurs, mètres d'eau remplis
+    pa.evaluate("Houle.app.dialog.close(); Houle.app.openSpotDialog(null, { lat: 48.39, lon: -4.5 })")
+    pa.wait_for_selector("#tg_min")
+    check("Port de Brest" in pa.inner_text("#tideGauge") and "7,93 m" in pa.inner_text("#tideGauge"), "hauteur d'eau : port de Brest et sa plus haute mer (7,93 m)")
+    pa.evaluate("const a = document.getElementById('tg_min'); a.value = '2'; a.dispatchEvent(new Event('input', { bubbles: true })); const b = document.getElementById('tg_max'); b.value = '5.5'; b.dispatchEvent(new Event('input', { bubbles: true }))")
+    check(pa.input_value("#f_waterMin") == "2" and pa.input_value("#f_waterMax") == "5.5" and pa.input_value("#f_waterRef") == "4.14", "hauteur d'eau : curseurs -> mètres d'eau et niveau moyen du port (%s, %s, %s)" % (pa.input_value("#f_waterMin"), pa.input_value("#f_waterMax"), pa.input_value("#f_waterRef")))
+    pa.evaluate("Houle.app.dialog.close()")
     check(not errs, "aucune erreur JavaScript : " + "; ".join(errs[:3]))
     b.close()
 print("\n%d échec(s)" % len(fails))
