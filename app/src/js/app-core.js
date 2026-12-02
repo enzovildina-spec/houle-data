@@ -129,7 +129,7 @@
   A.syncMap = () => {
     const m = S.mapObj;
     if (!m || !m.ready) return;
-    m.setSpots(S.spots, A.spotState, S.selectedId, A.emojiForSpot);
+    m.setSpots(S.spots, A.spotState, S.selectedId, A.emojiForSpot, (x) => (S.simple && S.fc[x.id] && S.fc[x.id].days ? H.simple.tip(x.name, S.fc[x.id].days) : null));
     const open = S.openMapId && S.mapSpots[S.openMapId];
     m.setShared(open ? open.map((x) => ({ key: x.id, name: x.snapshot.name || 'Spot', lat: x.snapshot.lat, lon: x.snapshot.lon })) : []);
   };

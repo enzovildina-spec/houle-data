@@ -148,6 +148,8 @@ with sync_playwright() as p:
     vt = page.inner_text(".spot .vd")
     check(any(k in vt for k in ("Ça vaut le coup", "Peut-être", "Pas la peine")), "simple : phrase « vaut le coup / pas la peine »")
     check(page.locator(".detail details.nums").count() == 1, "simple : tableau des chiffres replié")
+    tips = page.evaluate("window.__markers().map(m => m.tip || '')")
+    check(any(" — " in t and any(k in t for k in ("Ça vaut le coup", "Peut-être", "Pas la peine")) for t in tips), "carte : la bulle d'un spot donne la phrase de verdict")
     page.click('[data-act="simpleToggle"]')
     check(page.locator(".spot .vd").count() == 0 and page.locator(".detail details.nums").count() == 0, "détaillé : plus de phrase, tableau déplié")
     check(page.evaluate("localStorage.getItem('houle.simple.v1')") == "detail", "le choix est gardé sur l'appareil")

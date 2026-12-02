@@ -607,6 +607,11 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
   assert.strictEqual(mb.level, 'maybe'); assert.ok(/demain/.test(mb.detail));
   const go = SI.verdict([day('2026-11-23', 'good'), day('2026-11-24', 'maybe')]);
   assert.strictEqual(go.level, 'go'); assert.ok(/aujourd'hui/.test(go.detail) && /9h–13h/.test(go.detail) && /1,5 m à 12 s/.test(go.detail));
+  // bulle de la carte : nom + verdict court, sans chiffres
+  assert.strictEqual(SI.tip('Hossegor', null).detail, ''); assert.strictEqual(SI.tip('Hossegor', null).level, 'unknown');
+  const tg = SI.tip('Hossegor', [day('2026-11-23', 'good')]); assert.strictEqual(tg.level, 'go'); assert.ok(/^Ça vaut le coup · aujourd'hui/.test(tg.detail) && !/\d+ m/.test(tg.detail), tg.detail);
+  assert.ok(/^Peut-être · demain/.test(SI.tip('X', [day('2026-11-23', 'no'), day('2026-11-24', 'maybe')]).detail));
+  assert.ok(/^Pas la peine pour le moment$/.test(SI.tip('X', [day('2026-11-23', 'no')]).detail));
   // le pourquoi d'un « pas la peine » (raison la plus fréquente), 
   const whyDays = [day('2026-11-23', 'no', { fail: 'small', stats: { wave: 0.6, period: 9, wind: 10 } }), day('2026-11-24', 'no', { fail: 'wind', stats: { wave: 1.5, period: 12, wind: 40 } }), day('2026-11-25', 'no', { fail: 'small', stats: { wave: 0.5, period: 8, wind: 5 } }), day('2026-11-26', 'no', { fail: 'nodata' })];
   assert.ok(/houle trop petite \(0,6 m\)/.test(SI.mainWhy(whyDays)), SI.mainWhy(whyDays));

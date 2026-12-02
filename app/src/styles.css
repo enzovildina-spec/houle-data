@@ -507,3 +507,8 @@ details.cal { margin: 6px 0; }
 .tg-tab th { text-align: left; font-weight: 400; padding: 1px 0; }
 .tg-tab td { text-align: right; font-variant-numeric: tabular-nums; }
 #tideGauge input[type=range] { width: 100%; }
+
+.tip-vd { font-weight: 500; font-size: 12px; }
+.tip-vd--go { color: #0a7a3d; }
+.tip-vd--maybe { color: #a35a00; }
+.tip-vd--no { color: #555; }

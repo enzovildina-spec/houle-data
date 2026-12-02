@@ -206,5 +206,10 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 
 ## Idées ajoutées le 1/12
 - [ ] Mes spots : même repli « Voir les autres » au-delà de 8 spots quand le tri par verdict est actif
-- [ ] Bulle rapide de la carte : y mettre la phrase de verdict (reste de A3)
+- [x] Bulle rapide de la carte : y mettre la phrase de verdict (fait le 2/12 pour mes spots, en mode simple, testé en simulation, À VÉRIFIER sur téléphone : au toucher, la bulle apparaît-elle avant l'ouverture de la fiche ?)
 - [ ] Alertes : mémoriser « liste dépliée » entre deux ouvertures (aujourd'hui elle se replie au rechargement)
+
+## Idées ajoutées le 2/12
+- [ ] Bulle rapide : la même phrase de verdict pour les spots connus de la carte (une fois leur prévision chargée) et sur téléphone, un appui court qui ouvre la bulle avant la fiche
+- [ ] Carte : colorer le contour de la pastille selon le verdict (vert / orange / gris) pour voir d'un coup d'œil où ça vaut le coup
+- [ ] Mettre un seul fichier de bulle sur toutes les cartes (Conditions, Week-end) : même texte, même couleurs

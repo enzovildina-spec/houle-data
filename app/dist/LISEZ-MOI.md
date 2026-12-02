@@ -144,3 +144,6 @@ Sous « + J'ai surfé » dans la barre du bas, Houle écrit en petit le dernier 
 
 - **Tri par verdict (30/11)** : dans Mes spots (affichage simple, à partir de 2 spots), le bouton « Tri : ordre habituel / ça vaut le coup d'abord » met en haut les spots dont une bonne session est prévue (la plus proche d'abord), puis « peut-être », puis « pas la peine ». Le choix est gardé sur l'appareil. La section « Tes spots en une phrase » (Alertes) est toujours triée ainsi. Même source : modèle mondial, ordre de grandeur. Testé en simulation, à vérifier sur téléphone.
 - **Alertes repliées (1/12)** : « Tes spots en une phrase » montre les 5 premiers spots (les meilleurs d'abord) ; s'il y en a plus, un bouton « Voir les N autres spots » déplie le reste, et « Replier » le range. Pas de repli pour un seul spot de plus. Testé en simulation, à vérifier sur téléphone.
+
+## 2/12 — Bulle de la carte
+En affichage simple, quand on survole ou touche un de mes spots sur la carte, la bulle montre le nom et une phrase courte (« Ça vaut le coup · demain », « Peut-être · aujourd'hui », « Pas la peine pour le moment »), dès que sa prévision est chargée. Testé en simulation seulement, pas encore sur un vrai téléphone.

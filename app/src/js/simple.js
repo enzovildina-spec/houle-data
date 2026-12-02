@@ -34,6 +34,17 @@
     return { level: 'no', title: 'Pas la peine pour le moment', detail: 'Aucune bonne session sur les ' + days.length + ' prochains jours' + (why ? ' : surtout ' + why : '') + '.', day: null, why };
   }
 
+  /* texte court de la bulle d'un spot sur la carte : { title, detail, level } ou null si pas de prévision.
+     title = nom ; detail = « Ça vaut le coup · demain » (une ligne, sans chiffres) */
+  function tip(name, days) {
+    if (!days || !days.length) return { title: name, detail: '', level: 'unknown' };
+    const v = verdict(days);
+    let when = '';
+    if (v.day) when = whenWord(days, v.day);
+    const short = v.level === 'go' ? 'Ça vaut le coup' : v.level === 'maybe' ? 'Peut-être' : 'Pas la peine pour le moment';
+    return { title: name, detail: short + (when ? ' · ' + when : ''), level: v.level };
+  }
+
   /* mots simples pour une journée brute (sans réglages de spot) : taille de houle, vent.
      wave m, period s, wind km/h (valeurs nulles acceptées) -> { wave, wind, text } */
   function describe(wave, period, wind) {
@@ -68,5 +79,5 @@
     if (open || items.length <= n + 1) return { shown: items.slice(), hidden: 0 };
     return { shown: items.slice(0, n), hidden: items.length - n };
   }
-  H.simple = { verdict, mainWhy, whenWord, describe, parse, sortByVerdict, parseSort, foldList, LEVEL_RANK };
+  H.simple = { verdict, tip, mainWhy, whenWord, describe, parse, sortByVerdict, parseSort, foldList, LEVEL_RANK };
 })();

@@ -40,6 +40,6 @@
     polygon(pts, o) { return { pts, o, isPoly: true, addTo(m) { m.layers.add(this); return this; } }; },
     latLngBounds(a) { return a; },
   };
-  window.__markers = () => Array.from(window.__map.layers).filter((l) => l.ll).map((l) => ({ lat: l.ll[0], lon: l.ll[1], cls: l.o.icon.html, title: l.o.title }));
+  window.__markers = () => Array.from(window.__map.layers).filter((l) => l.ll).map((l) => ({ lat: l.ll[0], lon: l.ll[1], cls: l.o.icon.html, title: l.o.title, tip: l.tipText }));
   window.__clickMarker = (title) => { const m = Array.from(window.__map.layers).find((l) => l.ll && l.o.title === title); m.h.click(); };
 })();

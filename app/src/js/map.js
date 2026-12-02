@@ -107,13 +107,22 @@
       relabel();
     }
 
-    function setSpots(spots, stateOf, selectedId, emojiOf) {
+    function setSpots(spots, stateOf, selectedId, emojiOf, tipOf) {
       Object.keys(markers).forEach((id) => map.removeLayer(markers[id]));
       markers = {}; pinInfo = {};
       spots.forEach((s) => {
         pinInfo[s.id] = { cls: 'pin--' + (stateOf(s.id) || 'idle'), sel: s.id === selectedId, emoji: emojiOf ? emojiOf(s.id) : '' };
         const m = L.marker([s.lat, s.lon], { icon: pinIcon(pinInfo[s.id].cls, pinInfo[s.id].sel, pinInfo[s.id].emoji, s.id === currentId), title: s.name, keyboard: true });
-        m.bindTooltip(s.name, { direction: 'top', offset: [0, -30] });
+        const tp = tipOf ? tipOf(s) : null;
+        let tipContent = s.name;
+        if (tp && tp.detail) {
+          tipContent = document.createElement('div');
+          const b = document.createElement('b'); b.textContent = tp.title; tipContent.appendChild(b);
+          tipContent.appendChild(document.createElement('br'));
+          const sp = document.createElement('span'); sp.className = 'tip-vd tip-vd--' + tp.level; sp.textContent = tp.detail; tipContent.appendChild(sp);
+        }
+        m.bindTooltip(tipContent, { direction: 'top', offset: [0, -30] });
+        m.tipText = tp && tp.detail ? tp.title + ' — ' + tp.detail : s.name;
         m.on('click', () => handlers.onSpotClick(s.id));
         m.addTo(map);
         markers[s.id] = m;
