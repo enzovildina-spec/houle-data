@@ -50,9 +50,66 @@
   /* heures de la session : de `from` (incluse) à `to` (exclue), 0–24 */
   const sessionHours = (hours, from, to) => hours.filter((x) => x.h >= from && x.h < to).sort((a, b) => a.h - b.h);
 
-  /* proposition de départ d'après les réglages actuels du spot (l'utilisateur corrige ensuite) */
-  function autoMarks(hours, rules) {
+  /* ---------- hauteur d'eau d'une session, calée sur le port SHOM le plus proche (B2) ---------- */
+  /* port des niveaux SHOM pour un point ; manualIndex = port choisi à la main dans la liste de H.ports ('' = automatique).
+     km = distance au point de la session. null si aucun port connu assez près. */
+  function levelsPort(lat, lon, manualIndex) {
+    const TL = H.tidelevels;
+    if (!TL) return null;
+    const man = H.ports ? H.ports.pick(lat, lon, manualIndex) : null;
+    const p = man ? TL.nearest(man.lat, man.lon, null, 30) : TL.nearest(lat, lon);
+    if (p && man) p.km = TL.km(lat, lon, p.lat, p.lon);
+    return p;
+  }
+  /* marnage d'une journée complète d'heures (m) ; null si moins de 20 valeurs */
+  function dayRange(dayHours) {
+    const v = (dayHours || []).map((x) => x.tide).filter((n) => typeof n === 'number' && Number.isFinite(n));
+    return v.length >= 20 ? Math.max.apply(null, v) - Math.min.apply(null, v) : null;
+  }
+  /* port + ~2 mois de marée du modèle ({t, v, off}) -> calage {port, km, nm, k, scale, coef}, ou null si on ne peut pas corriger
+     (on n'invente rien : sans correction fiable, pas de hauteur d'eau) */
+  function waterCalib(port, model, dayHours) {
+    const TL = H.tidelevels;
+    if (!TL || !port || !model || !model.t) return null;
+    const off = model.off || 0;
+    const cal = TL.calibK(TL.dailyRanges(model.t.map((s) => s + off), model.v), port);
+    if (!cal) return null;
+    const k = Math.round(cal.k * 100) / 100, scale = TL.coefScale(port, cal.k), rg = dayRange(dayHours);
+    return { port: String(port.name).slice(0, 60), km: Math.round(port.km), nm: port.nm, k, scale: scale == null ? null : Math.round(scale * 1000) / 1000, coef: scale != null && rg != null ? Math.round(scale * rg) : null };
+  }
+  /* hauteur d'eau (m, zéro des cartes) pour un niveau du modèle ; null si pas de calage ou pas de donnée */
+  const waterOf = (cal, tide) => (cal && typeof tide === 'number' && Number.isFinite(tide) ? Math.round((cal.nm + cal.k * tide) * 100) / 100 : null);
+  const withWater = (hours, cal) => (hours || []).map((x) => Object.assign({}, x, { water: waterOf(cal, x.tide) }));
+  const dec = (v) => v.toFixed(1).replace('.', ',');
+  /* ligne du carnet : « eau 2,1 à 3,4 m (port de Brest) · coef ≈ 78 », '' pour les anciennes sessions */
+  function waterSummary(s) {
+    if (!s || !s.water || !s.water.port) return '';
+    const v = (s.hours || []).map((x) => x.water).filter((n) => typeof n === 'number');
+    if (!v.length) return '';
+    const lo = dec(Math.min.apply(null, v)), hi = dec(Math.max.apply(null, v));
+    return 'eau ' + (lo === hi ? lo : lo + ' à ' + hi) + ' m (port de ' + s.water.port + ')' + (s.water.coef != null ? ' · coef ≈ ' + s.water.coef : '');
+  }
+  /* fourchette de hauteur d'eau d'après les heures vertes. Le calage déjà réglé à la main sur le spot est respecté. */
+  function suggestWater(sessions, green, spotRules) {
+    const cals = (sessions || []).map((s) => s.water).filter((w) => w && Number.isFinite(w.nm) && w.k > 0);
+    if (!cals.length) return null;
+    if (cals.some((w) => w.port !== cals[0].port)) return { note: 'Tes sessions utilisent des ports de marée différents : pas de proposition de hauteur d\'eau.' };
+    const cal = cals[0], tides = green.map((x) => x.tide).filter((v) => typeof v === 'number' && Number.isFinite(v));
+    if (!tides.length) return null;
+    const own = spotRules && typeof spotRules.waterRef === 'number' && Math.abs(spotRules.waterRef - cal.nm) > 0.15;
+    const ref = own ? spotRules.waterRef : cal.nm, k = own && spotRules.tideK > 0 ? spotRules.tideK : cal.k;
+    const w = tides.map((t) => ref + k * t);
+    const rules = { waterMin: Math.floor(Math.min.apply(null, w) * 10 + 1e-6) / 10, waterMax: Math.ceil(Math.max.apply(null, w) * 10 - 1e-6) / 10, waterRef: ref, tideK: k };
+    if (cal.scale != null) rules.coefScale = cal.scale;
+    return { rules, port: cal.port, own: !!own };
+  }
+
+  /* proposition de départ d'après les réglages actuels du spot (l'utilisateur corrige ensuite).
+     dayHours (facultatif) = la journée entière, nécessaire pour le critère coefficient */
+  function autoMarks(hours, rules, dayHours) {
     const R = F.withDefaults(rules), marks = {};
+    const rg = dayRange(dayHours);
+    if (rg != null && R.coefScale > 0 && (typeof R.coefMin === 'number' || typeof R.coefMax === 'number')) R.dayCoef = R.coefScale * rg;
     hours.forEach((x) => {
       const v = F.verdict(x, R);
       marks[x.h] = v === 'nodata' ? 'red' : v ? 'red' : F.isOrange(x, R) ? 'orange' : 'green';
@@ -86,7 +143,7 @@
   }
 
   /* sessions : [{marks:{h:'green'|…}, hours:[{h,…}]}] -> réglages proposés pour le spot (jamais appliqués ici) */
-  function suggest(sessions) {
+  function suggest(sessions, spotRules) {
     const G = [], O = [];
     (sessions || []).forEach((s) => (s.hours || []).forEach((x) => {
       const m = s.marks && s.marks[x.h];
@@ -112,6 +169,9 @@
       Object.assign(R, { dirOn: true, dirFrom: arc.from, dirTo: arc.to }, (() => { const o = orangeSides(arc, nums(O, 'windDir')); return { dirOrL: o.orL, dirOrR: o.orR }; })());
     }
     if (t.length) { R.tideMin = Math.floor(min(t) * 10) / 10; R.tideMax = Math.ceil(max(t) * 10) / 10; }
+    const wa = suggestWater(sessions, G, spotRules);
+    if (wa && wa.rules) { Object.assign(R, wa.rules); out.water = { port: wa.port, own: wa.own }; }
+    else if (wa) out.notes.push(wa.note);
     if (out.hoursGreen < 6) out.notes.push('Peu d\'heures vertes : propose, ne décide pas. Ajoute d\'autres sessions pour affiner.');
     if (sw && sw.width > 120) out.notes.push('Houle venue de directions très différentes : vérifie les heures vertes.');
     out.notes.push('Marée et vagues viennent d\'un modèle mondial (ordre de grandeur), pas d\'une mesure sur le spot.');
@@ -160,5 +220,5 @@
     name = name.trim(); if (name.length > 16) name = name.slice(0, 15).trim() + '…';
     return name + ' ' + l.from + 'h–' + l.to + 'h';
   }
-  H.sessions = { lastLabel, lastChoice, MARKS, fetchPast, sessionHours, autoMarks, minArc, orangeSides, suggest, book };
+  H.sessions = { levelsPort, dayRange, waterCalib, waterOf, withWater, waterSummary, lastLabel, lastChoice, MARKS, fetchPast, sessionHours, autoMarks, minArc, orangeSides, suggest, book };
 })();

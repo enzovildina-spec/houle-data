@@ -780,3 +780,54 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
   console.log('ok  coefficient partout et amplitude recalée sur le port');
 }
 
+
+// « J'ai surfé » : hauteur d'eau calée sur le port (B2)
+{
+  const assert = require('assert');
+  require('../src/js/ports.js'); require('../src/js/tidelevels.js'); require('../src/js/forecast.js'); require('../src/js/sessions.js');
+  const H = globalThis.Houle, SE = H.sessions;
+  const before = H.ramData;
+  H.ramData = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../src/data/ram.json'), 'utf8'));
+  const port = SE.levelsPort(48.39, -4.5, '');
+  assert.strictEqual(port.name, 'Brest');
+  const man = SE.levelsPort(48.39, -4.5, String(H.ports.LIST.findIndex((p) => p[0] === 'Biarritz')));
+  assert.strictEqual(man.name, 'Boucau-Bayonne', 'port choisi à la main : niveaux SHOM les plus proches de ce port');
+  assert.ok(man.km > 400, 'distance comptée depuis le lieu de la session');
+  assert.strictEqual(SE.levelsPort(0, -30, ''), null);
+  // modèle : 20 jours, marnage 3 m
+  const t = [], v = [];
+  for (let i = 0; i < 24 * 20; i++) { t.push(1790000000 + i * 3600); v.push(1.5 * Math.sin((2 * Math.PI * i) / 12.42)); }
+  const day = Array.from({ length: 24 }, (_, h) => ({ h, wave: 1.5, period: 10, wind: 10, windDir: 90, waveDir: 230, tide: 1.5 * Math.sin((2 * Math.PI * h) / 12.42) }));
+  const cal = SE.waterCalib(port, { t, v, off: 0 }, day);
+  assert.strictEqual(cal.port, 'Brest');
+  assert.ok(cal.k > 1.3 && cal.k < 1.6, 'amplitude du modèle agrandie pour coller à Brest : ' + cal.k);
+  assert.ok(cal.coef > 55 && cal.coef < 75, 'coefficient du jour : ' + cal.coef);
+  assert.strictEqual(SE.waterOf(cal, 1), Math.round((cal.nm + cal.k) * 100) / 100);
+  assert.strictEqual(SE.waterOf(cal, null), null);
+  assert.strictEqual(SE.waterOf(null, 1), null);
+  assert.strictEqual(SE.waterCalib(port, null, day), null, 'modèle absent : rien d\'inventé');
+  assert.strictEqual(SE.waterCalib(port, { t: t.slice(0, 48), v: v.slice(0, 48) }, day), null, 'trop peu de jours : pas de correction');
+  const hrs = SE.withWater([{ h: 13, tide: -1 }, { h: 14, tide: null }], cal);
+  assert.ok(hrs[0].water < cal.nm && hrs[1].water === null);
+  // ligne du carnet
+  assert.strictEqual(SE.waterSummary({ hours: [{ h: 13, tide: 1 }] }), '', 'ancienne session : rien');
+  const txt = SE.waterSummary({ water: { port: 'Brest', coef: 78 }, hours: [{ water: 2.14 }, { water: 3.42 }] });
+  assert.strictEqual(txt, 'eau 2,1 à 3,4 m (port de Brest) · coef ≈ 78');
+  // réglages proposés en hauteur d'eau, cohérents avec le critère du spot
+  const ses = { marks: { 13: 'green', 14: 'green' }, water: { port: 'Brest', nm: 4.14, k: 1.4, scale: 14 }, hours: [{ h: 13, wave: 1.5, period: 10, wind: 10, windDir: 90, waveDir: 230, tide: -0.5 }, { h: 14, wave: 1.5, period: 10, wind: 10, windDir: 90, waveDir: 230, tide: 0.5 }] };
+  const sg = SE.suggest([ses], {});
+  assert.strictEqual(sg.rules.waterRef, 4.14); assert.strictEqual(sg.rules.tideK, 1.4);
+  assert.strictEqual(sg.rules.waterMin, 3.4); assert.strictEqual(sg.rules.waterMax, 4.9);
+  ses.hours.forEach((x) => assert.notStrictEqual(H.forecast.verdict(x, H.forecast.withDefaults(Object.assign({}, sg.rules, { swellOn: false, dirOn: false }))), 'water', 'les heures vertes restent dans la fourchette proposée'));
+  const own = SE.suggest([ses], { waterRef: 2, tideK: 1 });
+  assert.strictEqual(own.rules.waterRef, 2, 'calage réglé à la main conservé'); assert.strictEqual(own.rules.waterMin, 1.5); assert.strictEqual(own.water.own, true);
+  const mix = SE.suggest([ses, Object.assign({}, ses, { water: { port: 'Roscoff', nm: 5.3, k: 1 } })], {});
+  assert.strictEqual(mix.rules.waterMin, undefined); assert.ok(mix.notes.some((n) => /ports de marée différents/.test(n)));
+  assert.strictEqual(SE.suggest([{ marks: ses.marks, hours: ses.hours }], {}).rules.waterMin, undefined, 'sans port : seulement la marée du modèle');
+  // le pré-remplissage tient compte du coefficient du jour
+  const R = { coefScale: 20, coefMin: 90, coefMax: 120, waveMin: 1, waveMax: 3, periodMin: 8, windMax: 20 };
+  assert.strictEqual(SE.autoMarks([day[13]], R, day)[13], 'red', 'coefficient ~60 : hors de 90–120');
+  assert.strictEqual(SE.autoMarks([day[13]], Object.assign({}, R, { coefMin: 40 }), day)[13], 'green');
+  H.ramData = before;
+  console.log('ok  J\'ai surfé : hauteur d\'eau calée sur le port, réglages proposés, coefficient');
+}

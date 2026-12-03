@@ -455,6 +455,7 @@ details.cal { margin: 6px 0; }
 .se-row { display: grid; grid-template-columns: 44px 76px 1fr; gap: 2px 8px; align-items: center; border-left: 8px solid var(--c); padding: 6px 8px; border-radius: 6px; background: rgba(127,127,127,.1); min-height: 44px; }
 .se-row .se-h { font-weight: 700; } .se-row .se-bar { font-weight: 700; font-size: .85rem; }
 .se-row .se-v { grid-column: 3; font-size: .85rem; } .se-row .se-v small { display: inline; }
+@media (max-width: 480px) { .se-row .se-v { grid-column: 1 / -1; } } /* petit écran ou gros texte : les valeurs prennent toute la largeur */
 .se-spot h3 small { font-weight: 400; } .se-list { list-style: none; padding: 0; margin: 6px 0 10px; display: grid; gap: 8px; }
 .se-mini { display: inline-flex; gap: 1px; vertical-align: middle; } .se-mini i { display: inline-block; width: 10px; height: 14px; }
 .se-sug { width: 100%; border-collapse: collapse; margin: 8px 0; } .se-sug th { text-align: left; padding: 4px 8px 4px 0; } .se-sug td { padding: 4px 0; }

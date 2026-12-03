@@ -34,6 +34,11 @@ def handle(route):
         import time
         t0 = int(time.time() // 3600 * 3600)
         return route.fulfill(status=200, content_type="application/json", body=json.dumps({"hourly": {"time": [t0 + i * 3600 for i in range(8 * 24)], "pressure_msl": [993.25] * (8 * 24)}}))
+    if "past_days=60" in u and "latitude=43.5000" in u:   # 2 mois de marée du modèle (marnage 3 m) pour caler le port dans « J'ai surfé »
+        import math, time
+        t0 = int(time.time() // 3600 * 3600) - 60 * 86400
+        t = [t0 + i * 3600 for i in range(68 * 24)]
+        return route.fulfill(status=200, content_type="application/json", body=json.dumps({"utc_offset_seconds": 3600, "hourly": {"time": t, "sea_level_height_msl": [1.5 * math.cos(i * 2 * math.pi / 12.42) for i in range(len(t))]}}))
     if "marine" in u and "sea_level_height_msl" in u and "unixtime" in u and "wave_height" not in u:   # onglet Marées : onde de 12,42 h
         import math, time
         t0 = int(time.time() // 3600 * 3600)
@@ -420,7 +425,9 @@ with sync_playwright() as p:
       window.__said = []; window.SpeechSynthesisUtterance = function (t) { this.text = t; };
       Object.defineProperty(window, 'speechSynthesis', { value: { cancel() {}, speak(u) { window.__said.push(u.text); } } });""")
     pa.route("**/*", handle)
-    pa.goto(HTML)
+    # servie à une fausse adresse web (comme l'appli en ligne) : avec un fichier local, le navigateur de test perd parfois sa mémoire au rechargement
+    pa.route("http://houle.test/**", lambda r: r.fulfill(status=200, content_type="text/html; charset=utf-8", body=open(os.path.join(ROOT, "dist", "houle.html"), encoding="utf-8").read()) if r.request.url.endswith("/houle.html") else r.fulfill(status=404, body=""))
+    pa.goto("http://houle.test/houle.html")
     pa.wait_for_selector("text=Es-tu en situation de handicap", timeout=15000)
     check(True, "premier lancement : question « situation de handicap » avant le tutoriel")
     txt = pa.inner_text("#dlg")
@@ -448,6 +455,7 @@ with sync_playwright() as p:
     try: pa.wait_for_function("document.documentElement.className.indexOf('a11y-t2') >= 0", timeout=8000)
     except Exception: pass
     check("a11y-t2" in pa.evaluate("document.documentElement.className") and not pa.is_visible("text=Es-tu en situation de handicap"), "réglages retrouvés au lancement suivant, question non reposée")
+    pa.evaluate("Houle.a11y.settings.voice = true")   # le test de la voix ne dépend pas de la mémoire du navigateur de test (parfois perdue au rechargement d'un fichier local ; la mémorisation est vérifiée juste au-dessus)
     pa.evaluate("""(async () => { const A = Houle.app; A.S.accessOnly = false;
       await A.S.store.saveSpot({ id: 'v1', name: 'Spot parlant', lat: 43.5, lon: -1.5, notes: '', linkUrl: '', rules: { disc: 's', discs: ['s', 'b'] } });
       A.S.spots = await A.S.store.listSpots(); A.render(); A.selectSpot('v1', false); })()""")
@@ -475,14 +483,19 @@ with sync_playwright() as p:
     check(pa.locator(".se-row").count() == 3, "carnet : 3 heures (13 h, 14 h, 15 h) avec les conditions du jour")
     check("Port de" in pa.inner_text("#seTideSrc") and "Open-Meteo" in pa.inner_text("#seTideSrc"), "carnet : port de marée le plus proche indiqué avec sa source")
     check("1,2 m" in pa.inner_text("#seFrise") and "2,0 m" in pa.inner_text("#seFrise"), "carnet : houle réelle de ce moment affichée")
+    check("eau " in pa.inner_text("#seFrise") and "port de Boucau-Bayonne" in pa.inner_text("#seWater") and "Coefficient estimé" in pa.inner_text("#seWater"), "carnet : hauteur d'eau calée sur le port et coefficient (%s)" % pa.inner_text("#seWater")[:90])
+    pa.select_option("#se_to", "17"); pa.evaluate("document.querySelector('[data-act=seSave]').click()")
+    pa.wait_for_timeout(300)
+    check("touche à nouveau" in pa.inner_text("#dlg") and len(pa.evaluate("Houle.sessions.book.list()")) == 0, "carnet : heures changées après la recherche = pas d'enregistrement faussé")
+    pa.select_option("#se_to", "16")
     pa.click('[data-act="seBrush"][data-b="orange"]')
-    pa.locator('.se-row[data-h="15"] .se-bar').scroll_into_view_if_needed()
+    pa.locator('.se-row[data-h="15"] .se-bar').evaluate("e => e.scrollIntoView({ block: 'center' })")   # au centre : pas sous la barre de boutons collante
     box = pa.locator('.se-row[data-h="15"] .se-bar').bounding_box()
     pa.mouse.click(box["x"] + 5, box["y"] + 5)
     check(pa.evaluate("Houle.app.sessionState.marks[15]") == "orange", "carnet : une heure coloriée en orange au toucher")
     pa.click('[data-act="seAll"][data-b="green"]')
     pa.click('[data-act="seBrush"][data-b="red"]')
-    pa.locator('.se-row[data-h="15"] .se-bar').scroll_into_view_if_needed()
+    pa.locator('.se-row[data-h="15"] .se-bar').evaluate("e => e.scrollIntoView({ block: 'center' })")   # au centre : pas sous la barre de boutons collante
     box = pa.locator('.se-row[data-h="15"] .se-bar').bounding_box()
     pa.mouse.click(box["x"] + 5, box["y"] + 5)
     pa.evaluate("document.querySelector('[data-act=seSave]').click()")
@@ -492,6 +505,8 @@ with sync_playwright() as p:
     check(len(sess) == 1 and sess[0]["marks"]["13"] == "green" and sess[0]["marks"]["15"] == "red" and len(sess[0]["hours"]) == 3, "carnet : session enregistrée avec ses heures et ses couleurs")
     check(sess[0].get("port") and sess[0]["port"]["name"] == "Biarritz", "carnet : port de marée gardé dans la session")
     check("Port de Biarritz" in pa.inner_text("#dlg"), "carnet : port de marée affiché sur la ligne de la session")
+    check(sess[0]["water"]["port"] == "Boucau-Bayonne" and isinstance(sess[0]["hours"][0]["water"], (int, float)), "carnet : hauteur d'eau gardée dans la session")
+    check("eau " in pa.inner_text("#dlg") and "coef ≈" in pa.inner_text("#dlg"), "carnet : hauteur d'eau et coefficient sur la ligne de la session")
     last = pa.evaluate("Houle.sessions.lastChoice.load()")
     check(last and last["spotId"] == "ses1" and last["from"] == 13 and last["to"] == 16, "J'ai surfé : dernier spot et dernières heures gardés sur l'appareil")
     pa.evaluate("Houle.app.render()")
@@ -505,9 +520,11 @@ with sync_playwright() as p:
     pa.evaluate("document.querySelector('[data-act=seSuggest]').click()")
     pa.wait_for_selector("text=Réglages proposés")
     check("1,2 à 1,2 m" in pa.inner_text("#dlg") or "1,2" in pa.inner_text("#dlg"), "carnet : réglages proposés d'après les heures vertes")
+    check("Hauteur d'eau (comme marée.info" in pa.inner_text("#dlg"), "carnet : fourchette de hauteur d'eau proposée")
     pa.evaluate("document.querySelector('[data-act=seApply]').click()")
     pa.wait_for_timeout(500)
     r = pa.evaluate("Houle.app.S.spots.find(s => s.id === 'ses1').rules")
+    check(r.get("waterMin", 99) <= r.get("waterMax", 0) and r.get("waterRef", 0) > 0, "carnet : fourchette de hauteur d'eau appliquée au spot")
     check(r.get("swellOn") is True and r.get("waveMin") == 1.2 and r.get("windMax") == 8, "carnet : réglages appliqués au spot seulement sur demande")
     # « J'ai surfé » ailleurs que dans mes spots : recherche par nom, puis point de la carte
     pa.evaluate("window.__nom = 0; const of = window.fetch.bind(window); window.fetch = (u, o) => String(u).indexOf('nominatim') >= 0 ? (window.__nom++, Promise.resolve(new Response(JSON.stringify([{ lat: '47.83', lon: '-4.35', display_name: 'La Torche, Plomeur, Finistère, France' }]), { status: 200 }))) : of(u, o); 0")
@@ -533,6 +550,7 @@ with sync_playwright() as p:
     pa.click('[data-act="seFetch"]')
     pa.wait_for_selector(".se-row", timeout=5000)
     check(pa.locator(".se-row").count() == 2, "J'ai surfé : conditions trouvées toutes seules pour un endroit hors de mes spots")
+    check("indisponible" in pa.inner_text("#seWater") and "marée " in pa.inner_text("#seFrise"), "J'ai surfé : correction impossible = on le dit et on garde la marée du modèle")
     pa.evaluate("document.querySelector('[data-act=seAll]').click()")
     pa.evaluate("document.querySelector('[data-act=seSave]').click()")
     pa.wait_for_selector("text=Carnet de sessions")

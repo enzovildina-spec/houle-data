@@ -18,7 +18,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 
 ### B. Marée toujours du port le plus proche
 - [~] **B1. Port le plus proche automatique** (23/11 : fait pour la liste des 25 ports de France ; indiqué dans Marées pour un spot ou le centre de la carte, avec bouton « Voir ce port », et dans « J'ai surfé » ; testé en simulation, À VÉRIFIER sur téléphone ; 26/11 : choix manuel d'un autre port dans « J'ai surfé » (bouton « Changer de port »), fait et testé en simulation, À VÉRIFIER sur téléphone ; 27/11 : port mémorisé et affiché dans le carnet ; reste : port aussi pour un point de la carte hors Marées, plus de ports = B3) **Version d'origine :** pour tout point (spot, session, point sur la carte) ; afficher « Marée : port de X, à N km » ; choix manuel d'un autre port possible.
-- [ ] **B2. Utiliser ce port dans la session « J'ai surfé »** et dans le critère marée des spots (au lieu du modèle mondial seul). Garder Open-Meteo en secours et le dire.
+- [~] **B2. Utiliser ce port dans la session « J'ai surfé »** et dans le critère marée des spots (au lieu du modèle mondial seul). Garder Open-Meteo en secours et le dire. (3/12 : hauteur d'eau et coefficient estimé dans « J'ai surfé » et le carnet, amplitude recalée sur les niveaux SHOM ; fourchette de hauteur d'eau proposée pour le spot ; secours sur le modèle et c'est écrit ; testé en simulation, À VÉRIFIER sur téléphone avec le vrai service. Reste : les HEURES de marée viennent toujours du modèle (B3) ; l'ancien critère « Marée : hauteur min / max » reste en niveau du modèle)
 - [ ] **B3. Plus de ports** (Bretagne détaillée, Atlantique, Méditerranée, monde) avec une source libre de droits (voir chantier Marées : constantes harmoniques libres, pas de copie des prédictions SHOM).
 
 ### C. Bouées en direct (Pierres Noires, Belle-Île, etc.)
@@ -56,18 +56,18 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [x] Trier Mes spots par verdict (« ça vaut le coup » d'abord) avec un choix de tri (fait le 30/11 : bouton « Tri » dans Mes spots, section Alertes toujours triée ; reste : replier au-delà de 5 spots, À VÉRIFIER sur téléphone)
 - [ ] Bandeau de confiance sur chaque prévision : « modèle mondial, ordre de grandeur » / « modèle côtier » / « mesure en direct » (E4/D1) ; dire clairement que la précision baisse près des îles, caps et baies
 - [ ] Mémoriser la dernière entrée du menu ouverte ; garder le choix « carte seule / liste » entre deux ouvertures
-- [ ] Rendre stable le test vocal de smoke.py (échoue 1 fois sur 3 même avant le menu : attente de `__said`)
+- [x] Rendre stable le test vocal de smoke.py (échoue 1 fois sur 3 même avant le menu : attente de `__said`) (fait le 3/12 : le navigateur de test perdait sa mémoire avec un fichier local ; 12 lancements verts de suite)
 
 ## Idées ajoutées le 26/11
 - [ ] Gros texte (accessibilité « très gros ») : le bouton « Fermer » de la fenêtre « J'ai surfé » sort de l'écran sur petit téléphone (zoom 1,45 + hauteur de fenêtre) ; revoir la hauteur max / la barre collante
-- [ ] Rendre stable le test smoke.py « réglages retrouvés au lancement suivant » (la classe d'accessibilité arrive parfois après l'attente ; échec ~2 fois sur 3 aujourd'hui, avant tout lien avec les ports)
+- [x] Rendre stable le test smoke.py « réglages retrouvés au lancement suivant » (la classe d'accessibilité arrive parfois après l'attente ; échec ~2 fois sur 3 aujourd'hui, avant tout lien avec les ports) (fait le 3/12 : le navigateur de test perdait sa mémoire avec un fichier local ; 12 lancements verts de suite)
 - [x] Enregistrer le port de marée choisi dans la session du carnet (et l'afficher dans le carnet) (27/11 : fait et testé en simulation, À VÉRIFIER sur téléphone)
 
 ## Idées ajoutées le 29/11
 - [ ] B2 est bloqué tant qu'on n'a pas de source libre de hauteurs de marée par port (B3) : prochaine session utile = vérifier la licence de constantes harmoniques (TICON, FES, REFMAR) AVANT de coder ; ne rien inventer
 - [ ] Conditions : dans « en mots simples », comparer avec les réglages du spot le plus proche (« près de Hossegor : dans tes conditions ») quand il y en a un à moins de 5 km
 - [ ] Spots connus : trier ou filtrer la liste par verdict (« ça vaut le coup » d'abord) une fois la prévision chargée
-- [ ] Stabiliser les 2 tests smoke.py instables (voix, réglages d'accessibilité) en attendant un signal explicite plutôt qu'un délai
+- [x] Stabiliser les 2 tests smoke.py instables (voix, réglages d'accessibilité) en attendant un signal explicite plutôt qu'un délai (fait le 3/12 : le navigateur de test perdait sa mémoire avec un fichier local ; 12 lancements verts de suite)
 
 ## À faire, dans cet ordre (décidé avec Enzo le 13/11)
 - [x] **Importer mes spots depuis Google Maps** : fichier KML / CSV / GeoJSON (export « Mes cartes » ou Google Takeout), ajoutés en spots PRIVÉS sur l'appareil. Aperçu avant import, doublons repérés.
@@ -186,7 +186,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 
 ## Idées ajoutées le 25/11
 - [ ] J'ai surfé : boutons « Mêmes heures qu'hier » / « Mon dernier lieu » visibles au-dessus du formulaire, et liste des 3 derniers lieux utilisés (pas seulement le dernier)
-- [ ] Rendre stable le test smoke.py « réglages retrouvés au lancement suivant, question non reposée » (échoue environ 1 fois sur 4 : le tutoriel ou la question d'accessibilité revient en retard)
+- [x] Rendre stable le test smoke.py « réglages retrouvés au lancement suivant, question non reposée » (échoue environ 1 fois sur 4 : le tutoriel ou la question d'accessibilité revient en retard) (fait le 3/12 : le navigateur de test perdait sa mémoire avec un fichier local ; 12 lancements verts de suite)
 - [x] Carnet : afficher le lieu et les heures gardés dans le bouton « + J'ai surfé » (28/11 : fait et testé en simulation, À VÉRIFIER sur téléphone)
 
 ## Idées ajoutées le 27/11
@@ -213,3 +213,8 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [ ] Bulle rapide : la même phrase de verdict pour les spots connus de la carte (une fois leur prévision chargée) et sur téléphone, un appui court qui ouvre la bulle avant la fiche
 - [ ] Carte : colorer le contour de la pastille selon le verdict (vert / orange / gris) pour voir d'un coup d'œil où ça vaut le coup
 - [ ] Mettre un seul fichier de bulle sur toutes les cartes (Conditions, Week-end) : même texte, même couleurs
+
+## Idées ajoutées le 3/12
+- [ ] Comparer 3 sessions réelles avec marée.info (Brest, Quiberon, Biarritz) : écart de hauteur et d'heure de la hauteur d'eau du carnet (à faire avec Enzo)
+- [ ] J'ai surfé : à chaque heure, une flèche « ça monte / ça descend » et l'heure de la pleine et de la basse mer du jour (le surfeur raisonne comme ça)
+- [ ] Fiche d'un spot et prévisions : afficher la hauteur d'eau (calage du spot ou port) à la place du niveau « modèle » quand elle existe, et ranger l'ancien critère « Marée : hauteur min / max » dans les réglages avancés
