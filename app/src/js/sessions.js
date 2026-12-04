@@ -50,6 +50,28 @@
   /* heures de la session : de `from` (incluse) à `to` (exclue), 0–24 */
   const sessionHours = (hours, from, to) => hours.filter((x) => x.h >= from && x.h < to).sort((a, b) => a.h - b.h);
 
+  /* ---------- sens de la marée (le surfeur raisonne « ça monte / ça descend ») ---------- */
+  /* pleines et basses mers de la journée d'après la marée du modèle : [{type:'high'|'low', min}] (minutes depuis minuit) */
+  function dayTides(dayHours) {
+    const hs = (dayHours || []).slice().sort((a, b) => a.h - b.h);
+    if (!H.cond || !H.cond.tideExtremes || hs.length < 3) return [];
+    return H.cond.tideExtremes(hs.map((x) => x.h * 3600), hs.map((x) => (typeof x.tide === 'number' ? x.tide : null)))
+      .map((e) => ({ type: e.type, min: Math.round(e.t / 60) }));
+  }
+  /* « pleine mer vers 7 h 20 · basse mer vers 13 h 30 » ('' si rien à dire) */
+  function dayTidesText(dayHours) {
+    return dayTides(dayHours).map((e) => (e.type === 'high' ? 'pleine mer' : 'basse mer') + ' vers ' + Math.floor(e.min / 60) + ' h ' + String(e.min % 60).padStart(2, '0')).join(' · ');
+  }
+  /* pour l'heure qui commence à h : 'high' / 'low' (la marée se retourne pendant cette heure), 'up', 'down' ou null (inconnu) */
+  function tideTrend(dayHours, h) {
+    const turn = dayTides(dayHours).find((e) => e.min >= h * 60 && e.min < (h + 1) * 60);
+    if (turn) return turn.type;
+    const at = (n) => { const x = (dayHours || []).find((y) => y.h === n); return x && typeof x.tide === 'number' ? x.tide : null; };
+    let a = at(h), b = at(h + 1);
+    if (b == null) { b = a; a = at(h - 1); }   // dernière heure du jour : on compare avec l'heure d'avant
+    return a == null || b == null || a === b ? null : b > a ? 'up' : 'down';
+  }
+
   /* ---------- hauteur d'eau d'une session, calée sur le port SHOM le plus proche (B2) ---------- */
   /* port des niveaux SHOM pour un point ; manualIndex = port choisi à la main dans la liste de H.ports ('' = automatique).
      km = distance au point de la session. null si aucun port connu assez près. */
@@ -220,5 +242,5 @@
     name = name.trim(); if (name.length > 16) name = name.slice(0, 15).trim() + '…';
     return name + ' ' + l.from + 'h–' + l.to + 'h';
   }
-  H.sessions = { levelsPort, dayRange, waterCalib, waterOf, withWater, waterSummary, lastLabel, lastChoice, MARKS, fetchPast, sessionHours, autoMarks, minArc, orangeSides, suggest, book };
+  H.sessions = { dayTides, dayTidesText, tideTrend, levelsPort, dayRange, waterCalib, waterOf, withWater, waterSummary, lastLabel, lastChoice, MARKS, fetchPast, sessionHours, autoMarks, minArc, orangeSides, suggest, book };
 })();

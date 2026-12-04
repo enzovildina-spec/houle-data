@@ -42,6 +42,9 @@
       (c.coef != null ? ' <b>Coefficient estimé ce jour-là : ' + c.coef + '.</b>' : '') + (Math.abs(pc) > 30 ? ' <b>Écart important : vérifie sur marée.info.</b>' : '') + '</p>';
   };
   const tideCell = (x) => (x.water != null ? 'eau ' + U.num(x.water, 1) + ' m' : 'marée ' + (x.tide == null ? '–' : U.num(x.tide, 1) + ' m'));
+  const TREND = { up: '↗ monte', down: '↘ descend', high: 'pleine mer', low: 'basse mer' };
+  const trendCell = (x) => { const t = SE.tideTrend(ST.day, x.h); return t ? ' <small class="se-trend">' + TREND[t] + '</small>' : ''; };
+  const dayTideLine = () => { const t = SE.dayTidesText(ST.day); return t ? '<p class="fine" id="seDayTides"><b>Marée ce jour-là :</b> ' + esc(t) + '. Heures approchées (modèle mondial, pas les horaires du port).</p>' : ''; };
   /* ce qui a été demandé au service : si le jour ou les heures changent ensuite, les conditions affichées ne vont plus */
   const asked = () => ST.date + '|' + ST.from + '|' + ST.to;
 
@@ -90,14 +93,14 @@
     let out = '<h3>Comment c\'était, heure par heure ?</h3><p class="fine">Choisis une couleur, puis touche (ou glisse sur) les heures. <b>Vert</b> = parfait, <b>orange</b> = moyen, <b>rouge</b> = mauvais.</p>' +
       '<div class="se-brushes">' + br('green') + br('orange') + br('red') + '</div>' +
       '<div class="se-tools"><button class="btn btn-small" data-act="seAuto">Pré-remplir d\'après les réglages du spot</button><button class="btn btn-small" data-act="seAll" data-b="green">Tout en vert</button></div>' +
-      waterNote() +
+      dayTideLine() + waterNote() +
       '<div class="se-frise" id="seFrise" role="group" aria-label="Heures de la session">';
     ST.hours.forEach((x) => {
       const m = ST.marks[x.h] || '';
       out += '<div class="se-row" data-h="' + x.h + '" style="--c:' + (m ? COL[m] : 'transparent') + '"><span class="se-h">' + x.h + ' h</span><span class="se-bar" aria-label="' + (m ? LBL[m] : 'non coloré') + '">' + (m ? LBL[m] : '—') + '</span>' +
         '<span class="se-v">' + U.num(x.wave) + ' m · ' + U.num(x.period, 0) + ' s <small>' + dirTxt(x.waveDir) + '</small></span>' +
         '<span class="se-v">vent ' + U.num(x.wind, 0) + ' km/h <small>' + dirTxt(x.windDir) + '</small></span>' +
-        '<span class="se-v">' + tideCell(x) + '</span></div>';
+        '<span class="se-v">' + tideCell(x) + trendCell(x) + '</span></div>';
     });
     return out + '</div><label class="fld">Note (facultatif)<input id="se_note" type="text" maxlength="200" value="' + esc(ST.note) + '" placeholder="ex. un peu de courant, monde à l\'eau"></label>';
   }

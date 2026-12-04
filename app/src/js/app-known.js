@@ -90,6 +90,7 @@
       '<div class="dlg"><h2><i class="dchip dchip--' + DISC[k.p].c + '"></i>' + esc(k.name) + '</h2>' +
       '<p class="muted">' + esc(k.region) + ' · ' + (TYPES[k.type] || 'spot') + (k.alt ? ' · aussi : ' + esc(k.alt) : '') + '</p>' +
       '<p class="fine">' + U.fmtCoords(k.lat, k.lon) + '</p>' +
+      A.tide.refBlock(k.lat, k.lon, k.name) +
       '<p>' + sayDisc(k) + (k.est ? ' <span class="fine">(estimé d\'après le type de spot)</span>' : ' <span class="fine">(indicatif)</span>') + '</p>' +
       (cond.length ? '<h4>Conditions conseillées</h4><ul class="howto">' + cond.join('') + '</ul>' : '<p class="fine">Pas de conditions publiées trouvées pour ce spot : règle les tiennes après l\'ajout.</p>') +
       '<div id="kfc">' + fcBlock(i) + '</div>' +

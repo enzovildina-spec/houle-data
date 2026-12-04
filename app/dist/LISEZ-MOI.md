@@ -148,3 +148,9 @@ Sous « + J'ai surfé » dans la barre du bas, Houle écrit en petit le dernier 
 
 ## 2/12 — Bulle de la carte
 En affichage simple, quand on survole ou touche un de mes spots sur la carte, la bulle montre le nom et une phrase courte (« Ça vaut le coup · demain », « Peut-être · aujourd'hui », « Pas la peine pour le moment »), dès que sa prévision est chargée. Testé en simulation seulement, pas encore sur un vrai téléphone.
+
+## 4/12 — La marée depuis n'importe quel point, et petits téléphones
+- **Port de marée partout** : la fiche d'un de tes spots, la fiche d'un spot connu et la fenêtre « Prévisions » d'un point (Conditions) indiquent « Marée : Port de X, à N km », avec un bouton « 🌙 Voir la marée ici ». Il ouvre l'onglet Marées sur ce point précis. Les heures viennent du modèle mondial au point choisi, pas des horaires officiels du port. La liste couvre 25 ports de France.
+- **J'ai surfé** : au-dessus de la frise, « Marée ce jour-là : pleine mer vers … · basse mer vers … » ; à chaque heure, « ↗ monte », « ↘ descend », « pleine mer » ou « basse mer ». Heures approchées (modèle mondial).
+- **Petits téléphones** : le haut de l'écran dépassait (le bouton « ? » était coupé sous environ 400 px de large). Corrigé ; le badge « Sur cet appareil » est masqué sur téléphone.
+- Testé en simulation (faux services, navigateur de test) seulement : à vérifier sur un vrai téléphone, et les heures de marée à comparer avec marée.info.

@@ -831,3 +831,28 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
   H.ramData = before;
   console.log('ok  J\'ai surfé : hauteur d\'eau calée sur le port, réglages proposés, coefficient');
 }
+
+// « J'ai surfé » : sens de la marée et heures de pleine / basse mer du jour
+{
+  const assert = require('assert');
+  require('../src/js/conditions.js'); require('../src/js/sessions.js');
+  const SE = globalThis.Houle.sessions;
+  // pleine mer à 6 h 12 et 18 h 37, basse mer à 0 h et 12 h 25 (onde de 12,42 h)
+  const day = Array.from({ length: 24 }, (_, h) => ({ h, tide: -Math.cos((h * 2 * Math.PI) / 12.42) }));
+  const ex = SE.dayTides(day);
+  assert.deepStrictEqual(ex.map((e) => e.type), ['high', 'low', 'high']);
+  assert.ok(Math.abs(ex[0].min - 373) <= 5 && Math.abs(ex[1].min - 745) <= 5, JSON.stringify(ex));
+  assert.ok(/^pleine mer vers 6 h \d\d · basse mer vers 12 h \d\d · pleine mer vers 18 h \d\d$/.test(SE.dayTidesText(day)), SE.dayTidesText(day));
+  assert.strictEqual(SE.tideTrend(day, 3), 'up');
+  assert.strictEqual(SE.tideTrend(day, 9), 'down');
+  assert.strictEqual(SE.tideTrend(day, 6), 'high', 'la marée se retourne pendant cette heure');
+  assert.strictEqual(SE.tideTrend(day, 12), 'low');
+  assert.strictEqual(SE.tideTrend(day, 23), 'down', 'dernière heure : comparée à la précédente');
+  // rien d'inventé sans données
+  const none = day.map((x) => ({ h: x.h, tide: null }));
+  assert.deepStrictEqual(SE.dayTides(none), []);
+  assert.strictEqual(SE.dayTidesText(none), '');
+  assert.strictEqual(SE.tideTrend(none, 3), null);
+  assert.strictEqual(SE.tideTrend([], 3), null);
+  console.log('ok  J\'ai surfé : la marée monte / descend, heures du jour');
+}

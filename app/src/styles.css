@@ -513,3 +513,9 @@ details.cal { margin: 6px 0; }
 .tip-vd--go { color: #0a7a3d; }
 .tip-vd--maybe { color: #a35a00; }
 .tip-vd--no { color: #555; }
+
+/* petit téléphone : le bandeau du haut ne doit jamais élargir la page (le bouton « ? » sortait de l'écran sous 398 px) */
+@media (max-width: 480px) {
+  .top { flex-wrap: wrap; gap: 8px; padding-left: 8px; padding-right: 8px; }
+  .top .who--local { display: none; } /* déjà dit en bas de « Mes spots » */
+}

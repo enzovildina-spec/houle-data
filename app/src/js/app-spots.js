@@ -110,6 +110,7 @@
       if (S.simple) out += '</details>';
       out += '<p class="fine">Houle du modèle Open-Meteo (large, pas sur le pic). Les vagues réelles dépendent aussi de la marée et de l\'exposition du spot.</p>';
     }
+    out += A.tide.refBlock(s.lat, s.lon, s.name);
     out += validBlock(s);
     out += A.accessBlock(s.rules && s.rules.access);
     if (s.notes) out += '<p class="notes">' + esc(s.notes).replace(/\n/g, '<br>') + '</p>';

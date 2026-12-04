@@ -18,6 +18,9 @@
 
   async function load(place, fetchFn) {
     const tok = ++T.token;
+    // la liste « Lieu » déjà à l'écran ne doit pas garder l'ancien choix au prochain affichage
+    const sel = document.getElementById('tidePlace');
+    if (sel) sel.value = place.key || '';
     T.place = place; T.status = 'loading'; T.error = ''; T.data = null;
     A.render();
     try {
@@ -90,6 +93,13 @@
       (showSurge ? '<p class="fine">Trait plein : marée prévue. Trait pointillé : marée + surcote/décote (hauteur attendue).</p>' : '');
   }
 
+  /* pour n'importe quel point (spot, spot connu, point de la carte) : port le plus proche et bouton vers la marée de ce point */
+  function refBlock(lat, lon, name) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return '';
+    const near = H.ports.nearest(lat, lon);
+    return '<p class="fine pt-tide">Marée : ' + esc(near ? H.ports.label(near) : H.ports.label(null)) + '. <button type="button" class="btn btn-small" data-act="tidePoint" data-lat="' + lat + '" data-lon="' + lon + '" data-name="' + esc(name || 'Point de la carte') + '">🌙 Voir la marée ici</button></p>';
+  }
+
   A.renderers = A.renderers || {};
   A.renderers.tides = () => {
     const mine = (S.spots || []).map((s, i) => '<option value="s' + i + '"' + (T.place && T.place.key === 's' + i ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('');
@@ -117,6 +127,15 @@
       if (v[0] === 'p' && PORTS[i]) load({ key: v, name: PORTS[i][0], lat: PORTS[i][1], lon: PORTS[i][2] });
       if (v[0] === 's' && S.spots[i]) load({ key: v, name: S.spots[i].name, lat: S.spots[i].lat, lon: S.spots[i].lon });
     },
+    tidePoint(el) {
+      const lat = parseFloat(el.dataset.lat), lon = parseFloat(el.dataset.lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+      const i = (S.spots || []).findIndex((s) => s.lat === lat && s.lon === lon);
+      A.actions.menuGo({ dataset: { go: 'tides' } });   // ferme la fenêtre, quitte « Conditions », ouvre Marées, remonte la liste
+      const body = document.getElementById('panelBody');
+      if (body) body.scrollTop = 0;
+      return load({ key: i >= 0 ? 's' + i : 'c', name: el.dataset.name, lat, lon });
+    },
     tidePort(el) {
       const i = parseInt(el.dataset.i, 10);
       if (PORTS[i]) load({ key: 'p' + i, name: PORTS[i][0], lat: PORTS[i][1], lon: PORTS[i][2] });
@@ -132,5 +151,5 @@
     if (el && el.id === 'tidePlace') A.actions.tidePick(el);
     if (el && el.id === 'tideSurgeChk') { showSurge = !!el.checked; try { localStorage.setItem(SKEY, showSurge ? '1' : '0'); } catch (e) { /* ignore */ } A.render(); }
   });
-  A.tide = { load, PORTS, state: T };
+  A.tide = { load, refBlock, PORTS, state: T };
 })();
