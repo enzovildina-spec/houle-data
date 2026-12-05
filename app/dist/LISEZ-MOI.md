@@ -154,3 +154,12 @@ En affichage simple, quand on survole ou touche un de mes spots sur la carte, la
 - **J'ai surfé** : au-dessus de la frise, « Marée ce jour-là : pleine mer vers … · basse mer vers … » ; à chaque heure, « ↗ monte », « ↘ descend », « pleine mer » ou « basse mer ». Heures approchées (modèle mondial).
 - **Petits téléphones** : le haut de l'écran dépassait (le bouton « ? » était coupé sous environ 400 px de large). Corrigé ; le badge « Sur cet appareil » est masqué sur téléphone.
 - Testé en simulation (faux services, navigateur de test) seulement : à vérifier sur un vrai téléphone, et les heures de marée à comparer avec marée.info.
+
+## 5/12 — Une webcam par spot
+- Dans la fiche d'un de tes spots, « Modifier » puis « Webcam du spot (lien) » : colle l'adresse de la page de la webcam. Un bouton « 📹 Voir la webcam » apparaît en haut de la fiche et ouvre le site. Le nom du site est écrit à côté.
+- Sur la carte, un petit 📹 marque les spots qui ont une webcam : touche le spot, puis le bouton. Quand une alerte concerne aujourd'hui, un lien « Vérifier à la webcam » est proposé.
+- Pas de lien ? « Chercher une webcam » ouvre une recherche sur internet (DuckDuckGo) avec le nom du spot. Houle ne choisit aucune webcam et ne copie aucune image.
+- La webcam suit le spot dans la sauvegarde et le partage entre amis, mais pas dans le « Lien » de partage sans compte.
+- Testé en simulation (faux liens) seulement : à vérifier sur un vrai téléphone, avec une vraie webcam, surtout depuis l'appli installée sur l'écran d'accueil.
+- Bouées en direct : pas encore dans l'appli. Pour les bouées françaises (CEREMA, réseau Candhis), il faut leur écrire pour obtenir une clé d'accès et le droit de réafficher les données.
+

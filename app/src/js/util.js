@@ -14,6 +14,20 @@
     }
   };
 
+  /* webcam d'un spot : un simple lien choisi à la main. Accepte « www.site.fr/cam » ; refuse tout ce qui n'est pas une adresse web. */
+  const webcam = (raw) => {
+    let t = String(raw || '').trim();
+    if (!t || t.length > 500 || /\s/.test(t)) return null;
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(t)) t = 'https://' + t;
+    const url = safeUrl(t);
+    if (!url) return null;
+    const x = new URL(url);
+    if (x.username || x.password || x.hostname.indexOf('.') < 1) return null;
+    return { url, host: x.hostname.replace(/^www\./, '') };
+  };
+  /* recherche sur internet : Houle ne choisit aucune webcam et ne copie aucune image */
+  const webcamSearchUrl = (name) => 'https://duckduckgo.com/?q=' + encodeURIComponent('webcam surf ' + String(name || '').trim());
+
   const safeImg = (u) => (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u || '') ? u : '');
 
   const uid = () => {
@@ -114,5 +128,5 @@
     return { dx: (free.left + free.right) / 2 - (mapR.left + mapR.right) / 2, dy: (free.top + free.bottom) / 2 - (mapR.top + mapR.bottom) / 2 };
   };
 
-  H.util = { visibleShift, esc, safeUrl, safeImg, uid, num, compass, circMean, ymd, daysBetween, dayDate, fmtDay, weekdayShort, leadLabel, parseCoords, fmtCoords, compressImage, loadScript };
+  H.util = { visibleShift, webcam, webcamSearchUrl, esc, safeUrl, safeImg, uid, num, compass, circMean, ymd, daysBetween, dayDate, fmtDay, weekdayShort, leadLabel, parseCoords, fmtCoords, compressImage, loadScript };
 })();

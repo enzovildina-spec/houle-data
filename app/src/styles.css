@@ -145,6 +145,10 @@ a { color: var(--sea); }
 .notes { padding: 8px 10px; border-radius: 6px; background: var(--paper); white-space: normal; overflow-wrap: anywhere; }
 .photos { display: flex; gap: 6px; overflow-x: auto; margin: 8px 0; }
 .photos img { height: 110px; width: auto; border-radius: 4px; flex: none; }
+.cam { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 8px 0; }
+.cam .fine { margin: 0; overflow-wrap: anywhere; }
+a.cam-link { text-decoration: none; color: inherit; }
+.pin-cam { position: absolute; left: 21px; top: -5px; font-size: 11px; line-height: 1; pointer-events: none; }
 .links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; }
 .links a { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; }
 

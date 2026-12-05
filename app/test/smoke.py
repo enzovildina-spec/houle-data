@@ -592,6 +592,31 @@ with sync_playwright() as p:
     pa.evaluate("const a = document.getElementById('tg_min'); a.value = '2'; a.dispatchEvent(new Event('input', { bubbles: true })); const b = document.getElementById('tg_max'); b.value = '5.5'; b.dispatchEvent(new Event('input', { bubbles: true }))")
     check(pa.input_value("#f_waterMin") == "2" and pa.input_value("#f_waterMax") == "5.5" and pa.input_value("#f_waterRef") == "4.14", "hauteur d'eau : curseurs -> mètres d'eau et niveau moyen du port (%s, %s, %s)" % (pa.input_value("#f_waterMin"), pa.input_value("#f_waterMax"), pa.input_value("#f_waterRef")))
     pa.evaluate("Houle.app.dialog.close()")
+    # webcam d'un spot : saisie, refus d'un faux lien, bouton dans la fiche, repère sur la carte, alerte du jour
+    pa.evaluate("Houle.app.openSpotDialog(null, { lat: 47.84, lon: -4.35, name: 'Spot webcam' })")
+    pa.wait_for_selector("#f_webcam")
+    pa.fill("#f_webcam", "javascript:alert(1)")
+    pa.evaluate("document.getElementById('spotForm').requestSubmit()")
+    check("Webcam" in pa.inner_text("#spotErr"), "webcam : un lien qui n'est pas une adresse web est refusé")
+    pa.fill("#f_webcam", "www.exemple.fr/cam-torche")
+    pa.evaluate("document.getElementById('spotForm').requestSubmit()")
+    pa.wait_for_selector(".spot.is-selected .cam-link", timeout=5000)
+    check(pa.get_attribute(".spot.is-selected .cam-link", "href") == "https://www.exemple.fr/cam-torche" and pa.get_attribute(".spot.is-selected .cam-link", "target") == "_blank" and "exemple.fr" in pa.inner_text(".spot.is-selected .cam"), "webcam : bouton dans la fiche, ouvre le site dans un nouvel onglet")
+    check(pa.evaluate("window.__markers().some(m => m.title === 'Spot webcam' && m.cls.indexOf('pin-cam') >= 0)"), "webcam : repère 📹 sur la carte")
+    check("Chercher une webcam" not in pa.inner_text(".spot.is-selected"), "webcam : plus de recherche proposée quand le lien est là")
+    wid = pa.evaluate("Houle.app.S.selectedId")
+    pa.evaluate("id => Houle.app.openSpotDialog(Houle.app.S.spots.find(s => s.id === id))", wid)
+    check(pa.input_value("#f_webcam") == "https://www.exemple.fr/cam-torche", "webcam : lien retrouvé en modifiant le spot")
+    pa.fill("#f_webcam", "")
+    pa.evaluate("document.getElementById('spotForm').requestSubmit()")
+    pa.wait_for_selector("#spotForm", state="hidden", timeout=5000)
+    pa.wait_for_selector(".spot.is-selected .links >> text=Chercher une webcam", timeout=5000)
+    pa.wait_for_timeout(1500)   # la prévision du spot enregistré finit de se charger avant qu'on pose une fausse alerte
+    check(pa.locator(".spot.is-selected .cam-link").count() == 0, "webcam : effacer le champ retire le bouton et propose une recherche")
+    pa.evaluate("""id => { const A = Houle.app, s = A.S.spots.find(x => x.id === id); s.rules.webcam = 'https://exemple.fr/direct';
+      const day = { date: Houle.util.ymd(new Date()), status: 'good', window: { from: 10, to: 13 }, stats: { wave: 1.4, period: 11, wind: 10, windDir: 90, waveDir: 285 } };
+      A.S.fc[id] = { status: 'ok', days: [day] }; A.S.alerts = [{ spotId: id, spotName: s.name, date: day.date, lead: 0 }]; A.S.near = null; A.S.tab = 'alerts'; A.render(); }""", wid)
+    check(pa.locator("li.al .cam-link").count() == 1 and "Vérifier à la webcam" in pa.inner_text("li.al"), "webcam : lien sur l'alerte du jour")
     # petit téléphone : la page n'est jamais plus large que l'écran, même en « très gros texte »
     for w, big in ((320, False), (360, False), (390, False), (360, True)):
         ph = b.new_page(viewport={"width": w, "height": 740}, is_mobile=True, has_touch=True)

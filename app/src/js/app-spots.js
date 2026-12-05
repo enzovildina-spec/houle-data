@@ -97,9 +97,17 @@
     return '<div class="valid valid--todo"><b>À compléter pour être surveillé</b><p class="fine">Il manque : ' + esc(m.join(', ')) + '.</p><button class="btn btn-small btn-primary" data-act="edit" data-id="' + esc(s.id) + '">Compléter</button></div>';
   };
 
+  const camLink = (cam, label) => '<a class="btn btn-small cam-link" href="' + esc(cam.url) + '" target="_blank" rel="noopener noreferrer">📹 ' + label + '</a>';
+  const camOf = (s) => U.webcam(s && s.rules && s.rules.webcam);
+  const camBlock = (s) => {
+    const cam = camOf(s);
+    return cam ? '<div class="cam">' + camLink(cam, 'Voir la webcam') + '<span class="fine">Ouvre le site ' + esc(cam.host) + ' (lien choisi par toi).</span></div>' : '';
+  };
+
   function detail(s) {
     const f = S.fc[s.id];
     let out = '<div class="detail">';
+    out += camBlock(s);
     if (f && f.days) {
       if (S.simple) out += '<details class="nums"><summary>Voir les chiffres jour par jour</summary>';
       out += '<table class="days"><tbody>' + f.days.map((d) => {
@@ -121,6 +129,7 @@
     const own = U.safeUrl(s.linkUrl);
     if (own) links.push('<a href="' + esc(own) + '" target="_blank" rel="noopener noreferrer">' + A.icon('link') + 'Ma prévision</a>');
     links.push('<a href="' + esc(windyUrl(s)) + '" target="_blank" rel="noopener noreferrer">' + A.icon('link') + 'Windy sur ce point</a>');
+    if (!camOf(s)) links.push('<a href="' + esc(U.webcamSearchUrl(s.name)) + '" target="_blank" rel="noopener noreferrer">' + A.icon('link') + 'Chercher une webcam</a>');
     out += '<div class="links">' + links.join('') + '</div>';
     out += '<div class="actions">' +
       '<button class="btn btn-small" data-act="edit" data-id="' + esc(s.id) + '">' + A.icon('edit') + 'Modifier</button>' +
@@ -195,6 +204,7 @@
         const sp = S.spots.find((s) => s.id === a.spotId);
         const day = S.fc[a.spotId].days.find((d) => d.date === a.date);
         return '<li class="al al--lead' + Math.min(a.lead, 3) + (a.limit ? ' al--limit' : ' al--good') + '"><span class="al-tag ' + (a.limit ? 'al-tag--limit' : 'al-tag--good') + '">' + (a.limit ? '● Limite' : '● Parfait') + '</span> ' + sessionLine(a.spotName, day, a.lead) +
+          (a.lead === 0 && camOf(sp) ? camLink(camOf(sp), 'Vérifier à la webcam') : '') +
           (S.store.social && sp ? '<button class="btn btn-small" data-act="shareSession" data-id="' + esc(a.spotId) + '" data-date="' + esc(a.date) + '">' + A.icon('share') + 'Partager la session</button>' : '') + '</li>';
       }).join('') + '</ul>';
     } else {
@@ -312,6 +322,7 @@
       '<label class="fld">Notes<textarea id="f_notes" rows="3" maxlength="4000" placeholder="Accès, type de vague, marée, dangers…">' + esc(spot ? spot.notes : (coords && coords.notes) || '') + '</textarea></label>' +
       '<div class="fld"><span class="lbl">Photos</span><div class="thumbs" id="photoList">' + photosHtml() + '</div><input id="f_photos" type="file" accept="image/*" multiple><small>Réduites automatiquement. 6 photos maximum.</small></div>' +
       '<label class="fld">Lien de prévision (Windguru, Windy, Ifremer…)<input id="f_link" type="url" inputmode="url" value="' + esc(spot ? spot.linkUrl : '') + '" placeholder="https://"></label>' +
+      '<label class="fld">Webcam du spot (lien)<input id="f_webcam" type="url" inputmode="url" maxlength="500" value="' + esc((rawRules && rawRules.webcam) || '') + '" placeholder="https://"><small>Colle l\'adresse de la page de la webcam. Sans idée : enregistre, puis « Chercher une webcam » dans la fiche. Houle ouvre seulement le site, sans copier les images.</small></label>' +
       '<fieldset class="grp"><legend>Discipline(s) sur ce spot</legend><div class="chks">' + H.spotclass.DISCS.map((d) => '<label class="chk"><input type="checkbox" name="disc" value="' + d.k + '"' + (discSel.indexOf(d.k) !== -1 ? ' checked' : '') + '> ' + d.label + '</label>').join('') + '</div><small>Plusieurs possibles. Laisse tout décoché si tu ne sais pas encore : le spot restera « à classer ».</small></fieldset>' +
       '<label class="fld">Marée qui marche bien<select id="f_tide"><option value="">Non précisée</option>' + Object.keys(TIDE).map((k) => '<option value="' + k + '"' + (R.tide === k ? ' selected' : '') + '>' + TIDE[k][0].toUpperCase() + TIDE[k].slice(1) + '</option>').join('') + '</select><span class="fine">Pour mémoire : elle s\'affiche sur la fiche du spot. « Je ne sais pas » valide quand même le spot, sans limiter la marée ; tu pourras préciser plus tard.</span></label>' +
       accessFieldset(R.access) +
@@ -385,6 +396,8 @@
     const linkRaw = $('#f_link').value.trim();
     const link = linkRaw ? U.safeUrl(linkRaw) : '';
     if (linkRaw && !link) return showErr('Le lien doit commencer par https://');
+    const camRaw = $('#f_webcam').value.trim(), cam = U.webcam(camRaw);
+    if (camRaw && !cam) return showErr('Webcam : colle une adresse web, par exemple https://…');
     const waveMin = num($('#f_waveMin').value, 0), waveMax = num($('#f_waveMax').value, 99);
     if (waveMin > waveMax) return showErr('La houle minimale doit être inférieure à la houle maximale.');
     const pMin = num($('#f_period').value, 0), pMax = num($('#f_periodMax').value, 0);
@@ -403,6 +416,7 @@
       alertLimit: !!($('#f_alertLimit') && $('#f_alertLimit').checked),
       leads: Array.from(document.querySelectorAll('input[name="lead"]:checked')).map((i) => parseInt(i.value, 10)),
     };
+    if (cam) rules.webcam = cam.url;
     const discs = Array.from(document.querySelectorAll('input[name="disc"]:checked')).map((i) => i.value);
     if (discs.length) Object.assign(rules, H.spotclass.classify({}, discs)); else rules.unclassified = true;
     if (tMin !== null) { rules.tideMin = tMin; rules.tideMax = tMax; }

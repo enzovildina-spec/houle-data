@@ -48,8 +48,8 @@
     osm.addTo(map);
     el.dataset.layer = 'osm';
 
-    const pinIcon = (cls, selected, emoji, current) =>
-      L.divIcon({ className: 'pin-wrap', html: '<div class="pin ' + cls + (selected ? ' is-selected' : '') + (current ? ' is-current' : '') + '"></div>' + (emoji ? '<span class="pin-emoji">' + emoji + '</span>' : ''), iconSize: [28, 36], iconAnchor: [14, 34] });
+    const pinIcon = (cls, selected, emoji, current, cam) =>
+      L.divIcon({ className: 'pin-wrap', html: '<div class="pin ' + cls + (selected ? ' is-selected' : '') + (current ? ' is-current' : '') + '"></div>' + (emoji ? '<span class="pin-emoji">' + emoji + '</span>' : '') + (cam ? '<span class="pin-cam" aria-hidden="true">📹</span>' : ''), iconSize: [28, 36], iconAnchor: [14, 34] });
 
     let markers = {}, pinInfo = {}, currentId = null, sharedMarkers = [], temp = null, knownLayer = null, knownOn = true;
 
@@ -111,8 +111,8 @@
       Object.keys(markers).forEach((id) => map.removeLayer(markers[id]));
       markers = {}; pinInfo = {};
       spots.forEach((s) => {
-        pinInfo[s.id] = { cls: 'pin--' + (stateOf(s.id) || 'idle'), sel: s.id === selectedId, emoji: emojiOf ? emojiOf(s.id) : '' };
-        const m = L.marker([s.lat, s.lon], { icon: pinIcon(pinInfo[s.id].cls, pinInfo[s.id].sel, pinInfo[s.id].emoji, s.id === currentId), title: s.name, keyboard: true });
+        pinInfo[s.id] = { cls: 'pin--' + (stateOf(s.id) || 'idle'), sel: s.id === selectedId, emoji: emojiOf ? emojiOf(s.id) : '', cam: !!H.util.webcam(s.rules && s.rules.webcam) };
+        const m = L.marker([s.lat, s.lon], { icon: pinIcon(pinInfo[s.id].cls, pinInfo[s.id].sel, pinInfo[s.id].emoji, s.id === currentId, pinInfo[s.id].cam), title: s.name, keyboard: true });
         const tp = tipOf ? tipOf(s) : null;
         let tipContent = s.name;
         if (tp && tp.detail) {
@@ -135,7 +135,7 @@
       currentId = id || null;
       [old, currentId].forEach((k) => {
         const m = k && markers[k], i = k && pinInfo[k];
-        if (m && i && m.setIcon) m.setIcon(pinIcon(i.cls, i.sel, i.emoji, k === currentId));
+        if (m && i && m.setIcon) m.setIcon(pinIcon(i.cls, i.sel, i.emoji, k === currentId, i.cam));
       });
     }
 

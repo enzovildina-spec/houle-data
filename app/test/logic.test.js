@@ -856,3 +856,17 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
   assert.strictEqual(SE.tideTrend([], 3), null);
   console.log('ok  J\'ai surfé : la marée monte / descend, heures du jour');
 }
+
+// webcam d'un spot : un lien choisi à la main, jamais autre chose qu'une adresse web
+{
+  const assert = require('assert');
+  require('../src/js/util.js'); require('../src/js/spotclass.js');
+  const U = globalThis.Houle.util;
+  assert.deepStrictEqual(U.webcam(' https://www.exemple.fr/cam?id=3 '), { url: 'https://www.exemple.fr/cam?id=3', host: 'exemple.fr' });
+  assert.strictEqual(U.webcam('www.exemple.fr/plage').url, 'https://www.exemple.fr/plage', 'adresse sans https:// complétée');
+  assert.strictEqual(U.webcam('http://exemple.fr/cam').url, 'http://exemple.fr/cam');
+  ['', null, 'javascript:alert(1)', 'data:text/html,x', 'file:///etc/passwd', 'la plage', 'webcam', 'https://moi:secret@exemple.fr/', 'https://exemple.fr/' + 'a'.repeat(600)].forEach((bad) => assert.strictEqual(U.webcam(bad), null, String(bad).slice(0, 40)));
+  assert.strictEqual(U.webcamSearchUrl('La Torche & co'), 'https://duckduckgo.com/?q=webcam%20surf%20La%20Torche%20%26%20co');
+  assert.strictEqual(globalThis.Houle.spotclass.classify({ webcam: 'https://exemple.fr/' }, ['s']).webcam, 'https://exemple.fr/', 'classer un spot garde sa webcam');
+  console.log('ok  webcam : lien accepté ou refusé, recherche, gardée au classement');
+}

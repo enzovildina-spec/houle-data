@@ -15,7 +15,7 @@
       '<p>Les <b>pastilles</b> sont des <b>spots connus</b> déjà placés pour toi (France pour l\'instant) : <span class="sw sw--s"></span> rond bleu = surf, <span class="sw sw--b"></span> losange rose = bodyboard, <span class="sw sw--l"></span> triangle jaune = longboard. Touche-en une pour voir ses conditions conseillées et la houle prévue, puis « Ajouter à mes spots ». Les boutons en bas de la carte filtrent par discipline, et le bouton à 4 points masque tout. Leur position est à confirmer sur satellite.</p>' +
       '<p>Le bouton en forme de couches change la carte en <b>vue satellite</b> : pratique pour repérer les bancs de sable.</p>' },
     { t: '2. Remplir la fiche du spot', b: () =>
-      '<p>Tu peux ajouter des <b>notes</b> (parking, marée, danger…), jusqu\'à 6 <b>photos</b> et ton lien préféré (Windguru, Windy, Ifremer…).</p>' +
+      '<p>Tu peux ajouter des <b>notes</b> (parking, marée, danger…), jusqu\'à 6 <b>photos</b> et ton lien préféré (Windguru, Windy, Ifremer…). Tu peux aussi coller le lien d\'une <b>webcam</b> : un bouton 📹 l\'ouvre depuis la fiche du spot (et depuis l\'alerte du jour).</p>' +
       '<p>Surtout, règle tes <b>conditions idéales</b> : houle minimum et maximum, période, vent maximum, direction du vent, heures où tu peux surfer. Les valeurs proposées sont un bon point de départ.</p>' },
     { t: '3. Lire les prévisions', b: () =>
       '<p>Chaque spot affiche <b>8 jours</b> de prévisions sous forme de cases :</p>' +
