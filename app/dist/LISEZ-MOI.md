@@ -163,3 +163,9 @@ En affichage simple, quand on survole ou touche un de mes spots sur la carte, la
 - Testé en simulation (faux liens) seulement : à vérifier sur un vrai téléphone, avec une vraie webcam, surtout depuis l'appli installée sur l'écran d'accueil.
 - Bouées en direct : pas encore dans l'appli. Pour les bouées françaises (CEREMA, réseau Candhis), il faut leur écrire pour obtenir une clé d'accès et le droit de réafficher les données.
 
+
+## 6/12 — Une bouée de référence par spot
+- Dans « Modifier » un de tes spots, nouveau champ « Bouée de référence (lien) » : colle l'adresse de la page d'une bouée proche qui mesure la houle en direct.
+- Un bouton « 🛟 Voir la bouée de référence » apparaît en haut de la fiche et ouvre ce site (lien choisi par toi) : tu compares la mesure avec la prévision.
+- Pas de lien ? « Chercher une bouée » lance une recherche internet avec le nom du spot. Houle ne copie aucune mesure.
+- Testé en simulation (faux liens) seulement : à vérifier sur un vrai téléphone avec une vraie page de bouée.

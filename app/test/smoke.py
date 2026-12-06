@@ -617,6 +617,18 @@ with sync_playwright() as p:
       const day = { date: Houle.util.ymd(new Date()), status: 'good', window: { from: 10, to: 13 }, stats: { wave: 1.4, period: 11, wind: 10, windDir: 90, waveDir: 285 } };
       A.S.fc[id] = { status: 'ok', days: [day] }; A.S.alerts = [{ spotId: id, spotName: s.name, date: day.date, lead: 0 }]; A.S.near = null; A.S.tab = 'alerts'; A.render(); }""", wid)
     check(pa.locator("li.al .cam-link").count() == 1 and "Vérifier à la webcam" in pa.inner_text("li.al"), "webcam : lien sur l'alerte du jour")
+    # bouée de référence : refus d'un faux lien, bouton dans la fiche, lien retrouvé en modifiant
+    pa.evaluate("id => Houle.app.openSpotDialog(Houle.app.S.spots.find(s => s.id === id))", wid)
+    pa.fill("#f_buoy", "javascript:alert(1)")
+    pa.evaluate("document.getElementById('spotForm').requestSubmit()")
+    check("Bouée" in pa.inner_text("#spotErr"), "bouée : un lien qui n'est pas une adresse web est refusé")
+    pa.fill("#f_buoy", "www.exemple.fr/bouee-1")
+    pa.evaluate("document.getElementById('spotForm').requestSubmit()")
+    pa.wait_for_selector(".spot.is-selected .buoy-link", timeout=5000)
+    check(pa.get_attribute(".spot.is-selected .buoy-link", "href") == "https://www.exemple.fr/bouee-1" and "Chercher une bouée" not in pa.inner_text(".spot.is-selected"), "bouée : bouton dans la fiche, plus de recherche proposée")
+    pa.evaluate("id => Houle.app.openSpotDialog(Houle.app.S.spots.find(s => s.id === id))", wid)
+    check(pa.input_value("#f_buoy") == "https://www.exemple.fr/bouee-1", "bouée : lien retrouvé en modifiant le spot")
+    pa.evaluate("Houle.app.dialog.close()")
     # petit téléphone : la page n'est jamais plus large que l'écran, même en « très gros texte »
     for w, big in ((320, False), (360, False), (390, False), (360, True)):
         ph = b.new_page(viewport={"width": w, "height": 740}, is_mobile=True, has_touch=True)

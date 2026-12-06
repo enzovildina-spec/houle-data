@@ -104,10 +104,17 @@
     return cam ? '<div class="cam">' + camLink(cam, 'Voir la webcam') + '<span class="fine">Ouvre le site ' + esc(cam.host) + ' (lien choisi par toi).</span></div>' : '';
   };
 
+  const buoyOf = (s) => U.buoy(s && s.rules && s.rules.buoy);
+  const buoyBlock = (s) => {
+    const b = buoyOf(s);
+    return b ? '<div class="cam"><a class="btn btn-small buoy-link" href="' + esc(b.url) + '" target="_blank" rel="noopener noreferrer">🛟 Voir la bouée de référence</a><span class="fine">Mesure en direct sur ' + esc(b.host) + ' (lien choisi par toi) : compare avec la prévision.</span></div>' : '';
+  };
+
   function detail(s) {
     const f = S.fc[s.id];
     let out = '<div class="detail">';
     out += camBlock(s);
+    out += buoyBlock(s);
     if (f && f.days) {
       if (S.simple) out += '<details class="nums"><summary>Voir les chiffres jour par jour</summary>';
       out += '<table class="days"><tbody>' + f.days.map((d) => {
@@ -130,6 +137,7 @@
     if (own) links.push('<a href="' + esc(own) + '" target="_blank" rel="noopener noreferrer">' + A.icon('link') + 'Ma prévision</a>');
     links.push('<a href="' + esc(windyUrl(s)) + '" target="_blank" rel="noopener noreferrer">' + A.icon('link') + 'Windy sur ce point</a>');
     if (!camOf(s)) links.push('<a href="' + esc(U.webcamSearchUrl(s.name)) + '" target="_blank" rel="noopener noreferrer">' + A.icon('link') + 'Chercher une webcam</a>');
+    if (!buoyOf(s)) links.push('<a href="' + esc(U.buoySearchUrl(s.name)) + '" target="_blank" rel="noopener noreferrer">' + A.icon('link') + 'Chercher une bouée</a>');
     out += '<div class="links">' + links.join('') + '</div>';
     out += '<div class="actions">' +
       '<button class="btn btn-small" data-act="edit" data-id="' + esc(s.id) + '">' + A.icon('edit') + 'Modifier</button>' +
@@ -323,6 +331,7 @@
       '<div class="fld"><span class="lbl">Photos</span><div class="thumbs" id="photoList">' + photosHtml() + '</div><input id="f_photos" type="file" accept="image/*" multiple><small>Réduites automatiquement. 6 photos maximum.</small></div>' +
       '<label class="fld">Lien de prévision (Windguru, Windy, Ifremer…)<input id="f_link" type="url" inputmode="url" value="' + esc(spot ? spot.linkUrl : '') + '" placeholder="https://"></label>' +
       '<label class="fld">Webcam du spot (lien)<input id="f_webcam" type="url" inputmode="url" maxlength="500" value="' + esc((rawRules && rawRules.webcam) || '') + '" placeholder="https://"><small>Colle l\'adresse de la page de la webcam. Sans idée : enregistre, puis « Chercher une webcam » dans la fiche. Houle ouvre seulement le site, sans copier les images.</small></label>' +
+      '<label class="fld">Bouée de référence (lien)<input id="f_buoy" type="url" inputmode="url" maxlength="500" value="' + esc((rawRules && rawRules.buoy) || '') + '" placeholder="https://"><small>Page d\'une bouée proche qui mesure la houle en direct. Houle ouvre seulement le site, sans copier les mesures.</small></label>' +
       '<fieldset class="grp"><legend>Discipline(s) sur ce spot</legend><div class="chks">' + H.spotclass.DISCS.map((d) => '<label class="chk"><input type="checkbox" name="disc" value="' + d.k + '"' + (discSel.indexOf(d.k) !== -1 ? ' checked' : '') + '> ' + d.label + '</label>').join('') + '</div><small>Plusieurs possibles. Laisse tout décoché si tu ne sais pas encore : le spot restera « à classer ».</small></fieldset>' +
       '<label class="fld">Marée qui marche bien<select id="f_tide"><option value="">Non précisée</option>' + Object.keys(TIDE).map((k) => '<option value="' + k + '"' + (R.tide === k ? ' selected' : '') + '>' + TIDE[k][0].toUpperCase() + TIDE[k].slice(1) + '</option>').join('') + '</select><span class="fine">Pour mémoire : elle s\'affiche sur la fiche du spot. « Je ne sais pas » valide quand même le spot, sans limiter la marée ; tu pourras préciser plus tard.</span></label>' +
       accessFieldset(R.access) +
@@ -398,6 +407,8 @@
     if (linkRaw && !link) return showErr('Le lien doit commencer par https://');
     const camRaw = $('#f_webcam').value.trim(), cam = U.webcam(camRaw);
     if (camRaw && !cam) return showErr('Webcam : colle une adresse web, par exemple https://…');
+    const buoyRaw = $('#f_buoy').value.trim(), buoy = U.buoy(buoyRaw);
+    if (buoyRaw && !buoy) return showErr('Bouée : colle une adresse web, par exemple https://…');
     const waveMin = num($('#f_waveMin').value, 0), waveMax = num($('#f_waveMax').value, 99);
     if (waveMin > waveMax) return showErr('La houle minimale doit être inférieure à la houle maximale.');
     const pMin = num($('#f_period').value, 0), pMax = num($('#f_periodMax').value, 0);
@@ -417,6 +428,7 @@
       leads: Array.from(document.querySelectorAll('input[name="lead"]:checked')).map((i) => parseInt(i.value, 10)),
     };
     if (cam) rules.webcam = cam.url;
+    if (buoy) rules.buoy = buoy.url;
     const discs = Array.from(document.querySelectorAll('input[name="disc"]:checked')).map((i) => i.value);
     if (discs.length) Object.assign(rules, H.spotclass.classify({}, discs)); else rules.unclassified = true;
     if (tMin !== null) { rules.tideMin = tMin; rules.tideMax = tMax; }

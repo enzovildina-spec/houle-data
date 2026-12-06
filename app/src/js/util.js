@@ -26,6 +26,9 @@
     return { url, host: x.hostname.replace(/^www\./, '') };
   };
   /* recherche sur internet : Houle ne choisit aucune webcam et ne copie aucune image */
+  /* bouée de référence d'un spot : même principe, un lien choisi à la main (Houle ne copie aucune mesure) */
+  const buoy = (raw) => webcam(raw);
+  const buoySearchUrl = (name) => 'https://duckduckgo.com/?q=' + encodeURIComponent('bouée houle temps réel ' + String(name || '').trim());
   const webcamSearchUrl = (name) => 'https://duckduckgo.com/?q=' + encodeURIComponent('webcam surf ' + String(name || '').trim());
 
   const safeImg = (u) => (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u || '') ? u : '');
@@ -128,5 +131,5 @@
     return { dx: (free.left + free.right) / 2 - (mapR.left + mapR.right) / 2, dy: (free.top + free.bottom) / 2 - (mapR.top + mapR.bottom) / 2 };
   };
 
-  H.util = { visibleShift, webcam, webcamSearchUrl, esc, safeUrl, safeImg, uid, num, compass, circMean, ymd, daysBetween, dayDate, fmtDay, weekdayShort, leadLabel, parseCoords, fmtCoords, compressImage, loadScript };
+  H.util = { visibleShift, webcam, webcamSearchUrl, buoy, buoySearchUrl, esc, safeUrl, safeImg, uid, num, compass, circMean, ymd, daysBetween, dayDate, fmtDay, weekdayShort, leadLabel, parseCoords, fmtCoords, compressImage, loadScript };
 })();

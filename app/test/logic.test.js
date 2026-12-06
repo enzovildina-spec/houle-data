@@ -857,6 +857,14 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
   console.log('ok  J\'ai surfé : la marée monte / descend, heures du jour');
 }
 
+// bouée de référence : même règle que la webcam
+{
+  const U = globalThis.Houle.util;
+  assert.deepStrictEqual(U.buoy(' www.exemple.fr/bouee '), { url: 'https://www.exemple.fr/bouee', host: 'exemple.fr' });
+  ['', null, 'javascript:alert(1)', 'une bouée', 'https://moi:x@exemple.fr/'].forEach((v) => assert.strictEqual(U.buoy(v), null, String(v)));
+  assert.strictEqual(U.buoySearchUrl('La Torche & co'), 'https://duckduckgo.com/?q=bou%C3%A9e%20houle%20temps%20r%C3%A9el%20La%20Torche%20%26%20co');
+  console.log('ok  bouée de référence : lien accepté ou refusé, recherche');
+}
 // webcam d'un spot : un lien choisi à la main, jamais autre chose qu'une adresse web
 {
   const assert = require('assert');

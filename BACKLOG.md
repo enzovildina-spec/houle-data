@@ -227,6 +227,10 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 
 ## Idées ajoutées le 5/12
 - [ ] Téléphone, carte + liste : les boutons ronds de la carte (position, satellite, spots connus) remontent par-dessus l'en-tête et cachent en partie « ? » (vu sur un écran simulé 360×740) ; les ranger autrement et ajouter un contrôle dans smoke.py
-- [ ] Bouées sans copier de données, en attendant la clé Candhis : sur chaque spot, un lien « bouée de référence » choisi à la main, comme la webcam
+- [x] Bouées sans copier de données, en attendant la clé Candhis : sur chaque spot, un lien « bouée de référence » choisi à la main, comme la webcam (fait le 6/12, testé en simulation, À VÉRIFIER sur téléphone)
 - [ ] Webcam aussi pour les spots connus (lien gardé sur l'appareil, sans devoir les ajouter à mes spots) et dans le lien de partage d'un spot (aujourd'hui elle n'y est pas)
 
+## Idées ajoutées le 6/12
+- [ ] Bouée de référence : l'afficher aussi sur la carte (repère 🛟) et dans l'alerte du jour, comme la webcam
+- [ ] Bouée et webcam : les inclure dans le « Lien » de partage sans compte
+- [ ] Bouée : proposer une liste de pages de bouées publiques déjà vérifiées à la main (après contrôle de la licence), à choisir d'un geste
