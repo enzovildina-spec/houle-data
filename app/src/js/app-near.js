@@ -40,9 +40,10 @@
   /* ---------- spots à classer ---------- */
   const C = { ids: [], i: 0, sel: [], done: 0, alerted: 0 };
   A.classBanner = () => {
-    const n = SC.toClassify(S.spots).length;
-    if (!n) return '';
-    return '<div class="notice notice--class"><span><b>' + n + ' spot' + (n > 1 ? 's' : '') + ' à classer</b> : surf, bodyboard, longboard ou autre (plusieurs possibles).</span><button class="btn btn-small btn-primary" data-act="classStart">Classer</button></div>';
+    const n = SC.toClassify(S.spots, A.inNear).length, aside = SC.postponed(S.spots).length;
+    const back = aside ? '<p class="fine">' + aside + ' spot' + (aside > 1 ? 's' : '') + ' mis de côté. <button type="button" class="btn btn-small" data-act="classRestore">Les reprendre</button></p>' : '';
+    if (!n) return back;
+    return '<div class="notice notice--class"><span><b>' + n + ' spot' + (n > 1 ? 's' : '') + ' à classer' + (N.on ? ' dans ' + N.radius + ' km' : '') + '</b> : surf, bodyboard, longboard ou autre (plusieurs possibles).</span><button class="btn btn-small btn-primary" data-act="classStart">Classer</button></div>' + back;
   };
 
   A.validBanner = () => {
@@ -85,7 +86,7 @@
     while (C.i < C.ids.length && !S.spots.find((s) => s.id === C.ids[C.i] && SC.needsClass(s))) C.i++;
     if (C.i >= C.ids.length) {
       closeSheet();
-      const left = SC.toClassify(S.spots).length;
+      const left = SC.toClassify(S.spots, A.inNear).length;
       A.dialog.open('<div class="dlg"><h2>' + (left ? 'Pause' : 'Tout est classé') + '</h2><p>' + C.done + ' spot(s) classé(s)' + (C.alerted ? ', dont ' + C.alerted + ' surveillé(s) : Houle te prévient quand leurs conditions arrivent' : '') + (left ? ' ; ' + left + ' restent à classer (tu peux reprendre quand tu veux).' : '. Merci !') + '</p><div class="dlg-actions"><span class="sp"></span><button class="btn btn-primary" data-act="classEnd">OK</button></div></div>');
       return;
     }
@@ -108,7 +109,7 @@
       '<label class="fld">Marée<select id="cl_tide">' + optHtml(TIDES, CFG.tide) + '</select></label>' +
       '<details id="clsWater" class="cal"><summary>Hauteur d\'eau et coefficient (comme marée.info)</summary><div id="tideGauge"></div>' +
       '<input id="f_coords" type="hidden" value="' + esc(U.fmtCoords(s.lat, s.lon)) + '"><input id="f_waterMin" type="hidden"><input id="f_waterMax" type="hidden"><input id="f_waterRef" type="hidden"><input id="f_tideK" type="hidden"><input id="f_coefMin" type="hidden"><input id="f_coefMax" type="hidden"><input id="f_coefScale" type="hidden"></details></div>' +
-      '<div class="dlg-actions"><button class="btn" data-act="clsSkip">Passer</button><span class="sp"></span><button class="btn btn-primary" id="clsOk" data-act="clsSave" disabled>Valider et suivant</button></div>';
+      '<div class="dlg-actions"><button class="btn" data-act="clsSkip">Passer</button><button class="btn" data-act="clsLater" title="Range ce spot hors de la liste ; tu pourras le reprendre">Plus tard</button><span class="sp"></span><button class="btn btn-primary" id="clsOk" data-act="clsSave" disabled>Valider et suivant</button></div>';
     showOnMap(s);
     if (A.sec) A.sec.detach();
     const on = A.sec && A.sec.attach(s.lat, s.lon);
@@ -123,7 +124,7 @@
   document.addEventListener('change', (ev) => { if (ev.target && ev.target.id === 'cl_alerts') { CFG.alerts = !!ev.target.checked; const c = document.getElementById('clsCond'); if (c) c.hidden = !CFG.alerts; } });
 
   Object.assign(A.actions, {
-    classStart() { C.ids = SC.toClassify(S.spots).map((s) => s.id); C.i = 0; C.done = 0; C.alerted = 0; closeSheet(); step(); },
+    classStart() { C.ids = SC.toClassify(S.spots, A.inNear).map((s) => s.id); C.i = 0; C.done = 0; C.alerted = 0; closeSheet(); step(); },
     clsToggle(el) {
       const k = el.dataset.k, i = C.sel.indexOf(k);
       if (i === -1) C.sel.push(k); else C.sel.splice(i, 1);
@@ -132,6 +133,22 @@
     },
     clsSat() { if (S.mapObj && S.mapObj.toggleSatellite) S.mapObj.toggleSatellite(); },
     clsSkip() { next(); },
+    async clsLater() {
+      const s = S.spots.find((x) => x.id === C.ids[C.i]);
+      if (!s) return;
+      const saved = await S.store.saveSpot(Object.assign({}, s, { rules: SC.setLater(s.rules, true) }));
+      const j = S.spots.findIndex((x) => x.id === saved.id);
+      if (j >= 0) S.spots[j] = Object.assign({}, S.spots[j], saved);
+      next();
+    },
+    async classRestore() {
+      for (const s of SC.postponed(S.spots)) {
+        const saved = await S.store.saveSpot(Object.assign({}, s, { rules: SC.setLater(s.rules, false) }));
+        const j = S.spots.findIndex((x) => x.id === saved.id);
+        if (j >= 0) S.spots[j] = Object.assign({}, S.spots[j], saved);
+      }
+      A.render(); A.syncMap();
+    },
     async clsSave() {
       const s = S.spots.find((x) => x.id === C.ids[C.i]);
       if (!s || !C.sel.length) return;

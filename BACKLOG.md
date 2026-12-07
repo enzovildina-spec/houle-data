@@ -38,7 +38,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [x] **E3. Webcams de spots** (5/12 : lien choisi à la main par spot ; bouton dans la fiche, repère 📹 sur la carte (on touche le spot puis le bouton), lien sur l'alerte du jour, « Chercher une webcam » ; aucune image copiée ; testé en simulation, À VÉRIFIER sur téléphone. Pas fait : proposer toute seule une webcam proche) : lien ou image de webcams gratuites près du spot, cliquables depuis la fiche et la carte. À vérifier d'abord : conditions d'utilisation de chaque site (ne pas copier les images ni contourner un blocage ; un simple lien qui ouvre le site de la webcam est le plus sûr). Webcam « de référence » par spot, choisie à la main.
 - [ ] **E4. Tout ce qui rend les données plus claires et plus sûres** : pour chaque chiffre, la source, l'heure et la distance ; un indicateur de confiance simple (mesure en direct / modèle côtier / modèle mondial) ; code couleur identique partout.
 - [ ] **E5. « Autour de moi » avec mes spots** : le rayon s'applique aussi à mes spots et au classement, trié du plus proche au plus loin (ou choix du tri) ; rayon aussi sur les pastilles de la carte.
-- [ ] **E6. Spots « à classer » : pouvoir les mettre de côté** : bouton « Passer / plus tard » qui les range hors de la liste principale (ex. les spots d'Indonésie), filtre ou groupe par pays/région, « Classer ceux d'autour de moi d'abord » ; le bandeau « N spots à classer » ne compte que ceux du rayon choisi.
+- [~] **E6. Spots « à classer » : pouvoir les mettre de côté** (7/12 : bouton « Plus tard » dans « Classer », bandeau « N spots mis de côté · Les reprendre », bandeau et « Classer » limités au rayon « Autour de moi » ; testé en simulation, À VÉRIFIER sur téléphone, surtout les 3 boutons en bas de la fiche sur petit écran. Reste : groupe/filtre par pays, « Classer ceux d'autour de moi d'abord ») : bouton « Passer / plus tard » qui les range hors de la liste principale (ex. les spots d'Indonésie), filtre ou groupe par pays/région, « Classer ceux d'autour de moi d'abord » ; le bandeau « N spots à classer » ne compte que ceux du rayon choisi.
 - [x] **E7. Onglet Week-end : DÉCIDÉ le 21/11 avec Enzo, on l'oublie.** À faire : le masquer de la barre d'onglets (sans supprimer le code ni les tests, au cas où), et ne plus le mentionner dans l'accueil. Ne rien investir de plus dessus.
 - [ ] **E8. Suite de la demande d'Enzo (message coupé après « Ce que j'aimerais bien aussi, ça serait que… ») : à redemander.**
 
@@ -234,3 +234,8 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [ ] Bouée de référence : l'afficher aussi sur la carte (repère 🛟) et dans l'alerte du jour, comme la webcam
 - [ ] Bouée et webcam : les inclure dans le « Lien » de partage sans compte
 - [ ] Bouée : proposer une liste de pages de bouées publiques déjà vérifiées à la main (après contrôle de la licence), à choisir d'un geste
+
+## Idées ajoutées le 7/12
+- [ ] Spots mis de côté : les masquer aussi de la carte (ou les griser) et afficher leur pays pour les reprendre par groupe (« Indonésie »)
+- [ ] E5 : trier Mes spots du plus proche au plus loin quand « Autour de moi » est actif, avec la distance affichée sur chaque ligne
+- [ ] Fiche « Classer » : vérifier sur petit téléphone en gros texte que « Passer / Plus tard / Valider » ne dépassent pas (ajouter le contrôle dans smoke.py)

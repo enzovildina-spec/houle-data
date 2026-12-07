@@ -30,10 +30,19 @@
     const list = VALID.filter((k) => (discs || []).indexOf(k) !== -1);
     if (!list.length) throw new Error('Choisis au moins une discipline');
     const out = Object.assign({}, rules || {}, { discs: list, disc: list[0] });
-    delete out.unclassified;
+    delete out.unclassified; delete out.later;
     return out;
   }
-  const toClassify = (spots) => (spots || []).filter(needsClass);
+  /* « plus tard » : le spot reste à classer mais est rangé hors de la liste principale (ex. les spots d'Indonésie) */
+  const isLater = (spot) => needsClass(spot) && !!(spot.rules && spot.rules.later === true);
+  function setLater(rules, on) {
+    const out = Object.assign({}, rules || {});
+    if (on) out.later = true; else delete out.later;
+    return out;
+  }
+  /* à classer maintenant : sans ceux mis de côté ; « keep » (facultatif) filtre, par exemple sur le rayon autour de moi */
+  const toClassify = (spots, keep) => (spots || []).filter((s) => needsClass(s) && !isLater(s) && (!keep || keep(s)));
+  const postponed = (spots) => (spots || []).filter(isLater);
 
   /* ---------- spot « validé » ----------
      Un spot est validé quand il a un nom, au moins une discipline, et ses conditions renseignées pour de bon
@@ -65,5 +74,5 @@
   }
   const inRadius = (center, radius, p) => !center || !radius || distKm(center, p) <= radius;
 
-  H.spotclass = { missing, isValidated, isFollowed, DISCS, VALID, label, discsOf, needsClass, classify, toClassify, distKm, inRadius };
+  H.spotclass = { missing, isValidated, isFollowed, DISCS, VALID, label, discsOf, needsClass, classify, toClassify, isLater, setLater, postponed, distKm, inRadius };
 })();

@@ -313,6 +313,16 @@ with sync_playwright() as p:
     page.wait_for_selector("text=restent à classer")
     page.click('#dlg [data-act="classEnd"]')
     check("1 spot à classer" in page.inner_text("#panelBody"), "classer : le spot passé reste à classer")
+    # « Plus tard » : le spot est rangé hors de la liste, et on peut le reprendre
+    page.click('[data-act="classStart"]')
+    page.wait_for_selector("#clsSheet")
+    page.click('[data-act="clsLater"]')
+    page.wait_for_selector('#dlg [data-act="classEnd"]')
+    page.click('#dlg [data-act="classEnd"]')
+    check("à classer" not in page.inner_text("#panelBody").replace("mis de côté", "") and "1 spot mis de côté" in page.inner_text("#panelBody"), "plus tard : plus de bandeau « à classer », mais « 1 spot mis de côté »")
+    page.click('[data-act="classRestore"]')
+    page.wait_for_selector('[data-act="classStart"]')
+    check("1 spot à classer" in page.inner_text("#panelBody"), "plus tard : « Les reprendre » remet le spot dans la liste à classer")
     # classer + alertes en même temps : le 2e spot devient validé (surveillé) d'un coup
     page.click('[data-act="classStart"]')
     page.wait_for_selector("#clsSheet")

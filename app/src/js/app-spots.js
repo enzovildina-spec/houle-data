@@ -203,7 +203,7 @@
     const farAlerts = S.alerts.length - alertsShown.length;
     out += A.nearBlock(S.spots.length, S.spots.filter(A.inNear).length, 'spots');
     {
-      const fol = S.spots.filter((x) => H.spotclass.isFollowed(x)).length, cls = H.spotclass.toClassify(S.spots).length;
+      const fol = S.spots.filter((x) => H.spotclass.isFollowed(x)).length, cls = H.spotclass.toClassify(S.spots, A.inNear).length;
       out += '<p class="fine valid-sum"><b>' + fol + ' spot' + (fol > 1 ? 's' : '') + ' en alerte</b> sur ' + S.spots.length + (cls ? ' · ' + cls + ' à classer et régler : <button type="button" class="btn btn-small btn-primary" data-act="classStart">Classer et régler les alertes</button>' : '') + '.</p>';
     }
     out += verdictList() + '<h3>À ne pas rater</h3>';

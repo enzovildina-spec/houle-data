@@ -165,6 +165,22 @@ t('classement des spots : disciplines multiples, à classer', () => {
   assert.strictEqual(SC.toClassify([{ batch: 'a', rules: {} }, { rules: { disc: 's' } }]).length, 1);
 });
 
+t('spots à classer : mettre de côté (plus tard) et filtre par rayon', () => {
+  const a = { id: 1, lat: 48, lon: -4, batch: 'x', rules: {} }, b = { id: 2, lat: -8, lon: 115, batch: 'x', rules: {} }, c = { id: 3, rules: { disc: 's' } };
+  assert.strictEqual(SC.toClassify([a, b, c]).length, 2);
+  const b2 = Object.assign({}, b, { rules: SC.setLater(b.rules, true) });
+  assert.strictEqual(SC.isLater(b2), true);
+  assert.strictEqual(SC.needsClass(b2), true, 'un spot mis de côté reste à classer pour la validation');
+  assert.deepStrictEqual(SC.toClassify([a, b2, c]).map((s) => s.id), [1], 'mis de côté : hors de la liste à classer');
+  assert.deepStrictEqual(SC.postponed([a, b2, c]).map((s) => s.id), [2]);
+  assert.deepStrictEqual(SC.toClassify([a, b], (s) => SC.inRadius({ lat: 48.1, lon: -4.1 }, 50, s)).map((s) => s.id), [1], 'le rayon ne compte que les spots proches');
+  assert.strictEqual(SC.isLater(c), false, 'un spot déjà classé n\'est jamais « de côté »');
+  assert.strictEqual(SC.setLater(b2.rules, false).later, undefined);
+  const cl = SC.classify(b2.rules, ['s']);
+  assert.strictEqual(cl.later, undefined, 'classer un spot enlève « plus tard »');
+  assert.strictEqual(SC.needsClass(Object.assign({}, b2, { rules: cl })), false);
+});
+
 t('rayon autour de moi', () => {
   const brest = { lat: 48.39, lon: -4.49 }, quimper = { lat: 47.99, lon: -4.1 }, bali = { lat: -8.7, lon: 115.1 };
   const d = SC.distKm(brest, quimper);
