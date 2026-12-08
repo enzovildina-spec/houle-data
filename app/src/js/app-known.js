@@ -69,7 +69,8 @@
     const v = S.simple ? H.simple.verdict(f.days) : null;
     const vline = v ? '<p class="vd vd--' + v.level + '"><b>' + esc(v.title) + '</b>' + (v.detail ? '<span>' + esc(v.detail) + '</span>' : '') + '</p>' : '';
     return vline + '<p class="kfc-head"><span class="swe big">' + e.emoji + '</span> <b>' + e.label + '</b> dans les 3 prochains jours (jusqu\'à ' + U.num(e.wave) + ' m)</p><div class="strip">' + cells + '</div>' +
-      '<p class="fine">Vert : conditions réunies d\'après les réglages conseillés pour ce spot. Houle du modèle Open-Meteo, au large' + (kex ? ', réduite quand elle vient d\'une direction masquée par la côte (estimation simple)' : '') + '.</p>';
+      '<p class="fine">Vert : conditions réunies d\'après les réglages conseillés pour ce spot.' + (kex ? ' La houle est réduite quand elle vient d\'une direction masquée par la côte (estimation simple).' : '') + '</p>' +
+      H.sources.block({ lat: KNOWN[i].lat, lon: KNOWN[i].lon, src: f.src, fetchedAt: f.fetchedAt });
   }
 
   A.showKnown = (i, fly) => {
@@ -109,7 +110,7 @@
     if (box()) box().innerHTML = fcBlock(i);
     try {
       const data = await F.getForecast(k.lat, k.lon);
-      kfc[i] = { status: 'ok', days: F.evaluateSpot(k.ex ? Object.assign({}, data, { hours: H.exposure.attenuate(data.hours, k.ex) }) : data, rulesFor(k)) };
+      kfc[i] = { status: 'ok', src: data.src, fetchedAt: data.fetchedAt, days: F.evaluateSpot(k.ex ? Object.assign({}, data, { hours: H.exposure.attenuate(data.hours, k.ex) }) : data, rulesFor(k)) };
       S.mapObj.setKnownEmoji(i, F.swellEmoji(kfc[i].days).emoji);
     } catch (e) { kfc[i] = { status: 'error', error: e.message }; }
     if (box()) box().innerHTML = fcBlock(i);

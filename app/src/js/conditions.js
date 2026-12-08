@@ -186,6 +186,8 @@
     };
     const near = mj && num(mj.latitude) != null && Math.hypot(mj.latitude - lat, normLon(mj.longitude - lon)) <= 0.35;
     d.sea = !!near && d.h.some((v) => v != null);
+    d.src = H.sources ? { wave: H.sources.gridPoint(mj), wind: H.sources.gridPoint(wj) } : null;
+    d.fetchedAt = Date.now();
     // houle principale : la houle de fond si le modèle la fournit, sinon la hauteur totale
     d.main = t.map((_, i) => (d.sh[i] != null ? { h: d.sh[i], t: d.sp[i], d: d.sd[i] } : { h: d.h[i], t: d.per[i], d: d.dir[i] }));
     d.power = d.main.map((x) => power(x.h, x.t));

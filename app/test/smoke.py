@@ -49,6 +49,9 @@ def handle(route):
         t = [f"{(date.today() + timedelta(d)).isoformat()}T{h:02d}:00" for d in range(8) for h in range(24)]
         if "marine" in u: body = {"hourly": {"time": t, "wave_height": [1.4] * len(t), "wave_period": [11.0] * len(t), "wave_direction": [285] * len(t)}}
         else: body = {"hourly": {"time": t, "wind_speed_10m": [10.0] * len(t), "wind_direction_10m": [90] * len(t)}}
+        la, lo = u.split("latitude=")[1].split("&")[0], u.split("longitude=")[1].split("&")[0]
+        if "," not in la and "%2C" not in la:   # comme le vrai service : position du point calculé (ici 0,2° à l'ouest pour la houle)
+            body["latitude"], body["longitude"] = float(la), float(lo) - (0.2 if "marine" in u else 0.01)
         return route.fulfill(status=200, content_type="application/json", body=json.dumps(body))
     return route.fulfill(status=404, body="")   # tout le reste : réseau coupé
 
@@ -82,6 +85,7 @@ with sync_playwright() as p:
     page.wait_for_selector("table.wgt", timeout=5000)
     txt = page.inner_text("table.wgt")
     check("(mètres)" in txt and "(secondes)" in txt, "tableau : unités en toutes lettres")
+    check("pas une mesure" in page.inner_text("#dlg .srcs summary"), "Conditions : source de la prévision écrite dans le détail d'un point")
     check("en mots simples" in page.inner_text("#wgBody") and "Houle moyenne (1,5 m à 12 s)" in page.inner_text("#wgBody"), "Conditions : phrase en mots simples pour le jour affiché")
     page.click('[data-act="wgDef"][data-k="s2"]')
     check("mers croisées" in page.inner_text("#wgDef").lower() or "mer croisée" in page.inner_text("#wgDef").lower(), "définition de la 2e houle au toucher")
@@ -638,6 +642,22 @@ with sync_playwright() as p:
     check(pa.get_attribute(".spot.is-selected .buoy-link", "href") == "https://www.exemple.fr/bouee-1" and "Chercher une bouée" not in pa.inner_text(".spot.is-selected"), "bouée : bouton dans la fiche, plus de recherche proposée")
     pa.evaluate("id => Houle.app.openSpotDialog(Houle.app.S.spots.find(s => s.id === id))", wid)
     check(pa.input_value("#f_buoy") == "https://www.exemple.fr/bouee-1", "bouée : lien retrouvé en modifiant le spot")
+    pa.evaluate("Houle.app.dialog.close()")
+    # d'où vient la prévision : fiche d'un spot (ligne visible, détail au toucher, mise en garde), spot connu
+    pa.evaluate("id => { const A = Houle.app; A.S.tab = 'spots'; A.S.selectedId = id; A.render(); return A.refreshForecasts(true, A.S.spots.find(s => s.id === id)); }", wid)
+    pa.wait_for_selector(".spot.is-selected .srcs summary", timeout=5000)
+    summ = pa.inner_text(".spot.is-selected .srcs summary")
+    check("pas une mesure" in summ and "point de houle à 15 km" in summ and "téléchargée à" in summ, "sources : ligne visible avec distance et heure (%s)" % summ)
+    check("ordre de grandeur" in pa.inner_text(".spot.is-selected .srcs-warn"), "sources : mise en garde quand le point calculé est loin")
+    check(not pa.is_visible(".spot.is-selected .srcs ul"), "sources : détail replié au départ")
+    pa.click(".spot.is-selected .srcs summary")
+    det = pa.inner_text(".spot.is-selected .srcs ul")
+    check("Houle : modèle Open-Meteo" in det and "Vent : modèle Open-Meteo" in det and "bouée de référence" in det, "sources : détail houle, vent et bouée au toucher")
+    check(pa.evaluate("document.documentElement.scrollWidth") <= 390, "sources : le détail ne dépasse pas sur téléphone")
+    pa.evaluate("Houle.app.showKnown(Houle.app.known.findIndex(k => k.name === 'La Torche' || k.lat > 47.7), false)")
+    pa.click('#dlg [data-act="knownFc"]')
+    pa.wait_for_selector("#dlg .srcs summary", timeout=5000)
+    check("pas une mesure" in pa.inner_text("#dlg .srcs summary"), "sources : aussi sur un spot connu")
     pa.evaluate("Houle.app.dialog.close()")
     # petit téléphone : la page n'est jamais plus large que l'écran, même en « très gros texte »
     for w, big in ((320, False), (360, False), (390, False), (360, True)):

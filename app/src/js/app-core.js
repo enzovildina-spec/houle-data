@@ -107,7 +107,7 @@
     A.scheduleRender();
     try {
       const data = await F.getForecast(spot.lat, spot.lon, { force: !!force });
-      S.fc[spot.id] = { status: 'ok', days: F.evaluateSpot(data, spot.rules), fetchedAt: data.fetchedAt };
+      S.fc[spot.id] = { status: 'ok', days: F.evaluateSpot(data, spot.rules), src: data.src, fetchedAt: data.fetchedAt };
     } catch (e) {
       S.fc[spot.id] = { status: 'error', error: e.message };
     }

@@ -47,7 +47,9 @@
         wind: j == null ? null : wh.wind_speed_10m[j], windDir: j == null ? null : wh.wind_direction_10m[j],
       };
     });
-    return { hours, fetchedAt: Date.now() };
+    // point réellement calculé par chaque modèle (affiché dans « d'où vient la prévision »)
+    const src = H.sources ? { wave: H.sources.gridPoint(marine), wind: H.sources.gridPoint(wind) } : null;
+    return { hours, src, fetchedAt: Date.now() };
   }
 
   const CACHE_MS = 45 * 60 * 1000;

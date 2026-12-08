@@ -29,7 +29,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [ ] **C5. Alertes / carnet** : utiliser la bouée pour vérifier qu'une houle annoncée arrive vraiment.
 
 ### D. Précision par point
-- [ ] **D1. Hiérarchie des sources, affichée à l'écran** : bouée proche (mesure) > modèle côtier > modèle mondial ; toujours écrire la source et la distance.
+- [~] **D1. Hiérarchie des sources, affichée à l'écran** (8/12 : source, distance du point calculé et heure du téléchargement écrits dans la fiche d'un spot, d'un spot connu et d'un point de la carte Conditions ; mise en garde si le point de houle est à plus de 10 km ou la prévision vieille de plus de 3 h ; testé en simulation, À VÉRIFIER sur téléphone avec le vrai service Open-Meteo. Reste : la même chose dans Alertes et « J'ai surfé » ; niveau « mesure » quand les bouées existeront (C1) ; « modèle côtier / mondial » non affiché car l'appli ne sait pas quel modèle Open-Meteo a utilisé) : bouée proche (mesure) > modèle côtier > modèle mondial ; toujours écrire la source et la distance.
 - [ ] **D2. Fiche d'un point : « Mes sources »** : port de marée, bouée, modèle utilisé, avec possibilité de les changer.
 
 ### E. Demandes d'Enzo du 21/11 (suite)
@@ -239,3 +239,9 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [ ] Spots mis de côté : les masquer aussi de la carte (ou les griser) et afficher leur pays pour les reprendre par groupe (« Indonésie »)
 - [ ] E5 : trier Mes spots du plus proche au plus loin quand « Autour de moi » est actif, avec la distance affichée sur chaque ligne
 - [ ] Fiche « Classer » : vérifier sur petit téléphone en gros texte que « Passer / Plus tard / Valider » ne dépassent pas (ajouter le contrôle dans smoke.py)
+
+## Idées ajoutées le 8/12
+- [ ] Hors connexion ou service en panne : montrer la dernière prévision gardée sur l'appareil, avec « prévision d'hier à 18 h » bien visible, au lieu du seul message d'erreur
+- [ ] Alertes : une ligne « d'après une prévision téléchargée à … » et l'avertissement « point de houle loin » sur le spot concerné
+- [ ] Après essai réel : vérifier sur 10 spots à quelle distance tombe le point de houle, régler le seuil de 10 km, et signaler les spots abrités où ce point est de l'autre côté d'un cap ou d'une île
+

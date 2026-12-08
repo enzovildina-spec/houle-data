@@ -894,3 +894,41 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
   assert.strictEqual(globalThis.Houle.spotclass.classify({ webcam: 'https://exemple.fr/' }, ['s']).webcam, 'https://exemple.fr/', 'classer un spot garde sa webcam');
   console.log('ok  webcam : lien accepté ou refusé, recherche, gardée au classement');
 }
+
+// d'où vient la prévision (D1) : point calculé, distance, heure, mises en garde
+(async () => {
+  require('../src/js/ports.js'); require('../src/js/sources.js');
+  const SR = globalThis.Houle.sources, F = globalThis.Houle.forecast;
+  assert.deepStrictEqual(SR.gridPoint({ latitude: 47.8, longitude: -4.4 }), { lat: 47.8, lon: -4.4 });
+  [null, {}, { latitude: '47', longitude: -4 }, { latitude: 120, longitude: 0 }, { latitude: NaN, longitude: 0 }].forEach((j) => assert.strictEqual(SR.gridPoint(j), null, JSON.stringify(j)));
+  const o = SR.offset(47.84, -4.35, { lat: 47.84, lon: -4.5 });
+  assert.ok(o.km > 10 && o.km < 12.5 && o.dir === 'O', JSON.stringify(o));
+  assert.ok(SR.offset(0, 179.95, { lat: 0, lon: -179.95 }).km < 12, 'de part et d\'autre de la ligne de date');
+  assert.strictEqual(SR.offset(47, -4, null), null);
+
+  const now = new Date(2026, 11, 8, 18, 30).getTime(), at = new Date(2026, 11, 8, 18, 5).getTime();
+  const near = SR.describe({ lat: 47.84, lon: -4.35, src: { wave: { lat: 47.84, lon: -4.39 }, wind: { lat: 47.84, lon: -4.352 } }, fetchedAt: at, now });
+  assert.strictEqual(near.summary, 'Prévision calculée, pas une mesure · point de houle à 3 km · téléchargée à 18 h 05');
+  assert.ok(/Houle : .*à 3 km \(direction O\)/.test(near.lines[0]) && /Vent : .*à moins de 1 km/.test(near.lines[1]), near.lines.join('|'));
+  assert.deepStrictEqual(near.warn, []);
+  // point lointain et prévision ancienne : prévenu
+  const bad = SR.describe({ lat: 47.84, lon: -4.35, src: { wave: { lat: 47.84, lon: -4.6 } }, fetchedAt: at - 24 * 3600000, now });
+  assert.strictEqual(bad.warn.length, 2);
+  assert.ok(/ordre de grandeur/.test(bad.warn[0]) && /24 h/.test(bad.warn[1]) && /le 7\/12 à 18 h 05/.test(bad.summary), JSON.stringify(bad));
+  // rien d'inventé : ancienne prévision gardée sans position, ou point à terre
+  const none = SR.describe({ lat: 47.84, lon: -4.35, now });
+  assert.strictEqual(none.summary, 'Prévision calculée, pas une mesure');
+  assert.ok(/distance non connue/.test(none.lines[0]) && none.warn.length === 0);
+  assert.ok(/pas de donnée/.test(SR.describe({ lat: 47, lon: -4, noWave: true, src: { wave: { lat: 47, lon: -4 } }, now }).lines[0]));
+  assert.ok(SR.block({ lat: 47, lon: -4 }, ['<img>']).indexOf('<img>') === -1, 'texte échappé');
+
+  // la prévision garde le point calculé par chaque service
+  const t = ['2026-12-08T00:00'];
+  const fake = async (url) => ({ ok: true, json: async () => (url.indexOf('marine') >= 0
+    ? { latitude: 47.8, longitude: -4.4, hourly: { time: t, wave_height: [1] } }
+    : { latitude: 47.85, longitude: -4.36, hourly: { time: t, wind_speed_10m: [5], wind_direction_10m: [90] } }) });
+  const fc = await F.fetchForecast(47.84, -4.35, { fetch: fake });
+  assert.deepStrictEqual(fc.src, { wave: { lat: 47.8, lon: -4.4 }, wind: { lat: 47.85, lon: -4.36 } });
+  console.log('ok  sources de la prévision : point calculé, distance, heure, mises en garde');
+})().catch((e) => { console.error(e); process.exit(1); });
+

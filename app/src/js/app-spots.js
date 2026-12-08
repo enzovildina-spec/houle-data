@@ -123,7 +123,9 @@
         return '<tr class="d--' + d.status + '"><th scope="row">' + lab + '</th><td class="win">' + esc(F.windowText(d.window)) + '</td><td>' + U.num(d.stats.wave) + ' m · ' + U.num(d.stats.period, 0) + ' s' + (d.stats.waveDir != null ? ' <small>' + esc(U.compass(d.stats.waveDir)) + ' ' + Math.round(d.stats.waveDir) + '°</small>' : '') + '</td><td class="wnd">' + A.windArrow(d.stats.windDir) + U.num(d.stats.wind, 0) + ' km/h ' + esc(U.compass(d.stats.windDir)) + (d.stats.windDir != null ? ' ' + Math.round(d.stats.windDir) + '°' : '') + '</td></tr>';
       }).join('') + '</tbody></table>';
       if (S.simple) out += '</details>';
-      out += '<p class="fine">Houle du modèle Open-Meteo (large, pas sur le pic). Les vagues réelles dépendent aussi de la marée et de l\'exposition du spot.</p>';
+      const extra = ['Les vagues réelles dépendent aussi de la marée et de l\'exposition du spot.'];
+      if (buoyOf(s)) extra.push('Pour une mesure en direct : bouton « Voir la bouée de référence » en haut de la fiche.');
+      out += H.sources.block({ lat: s.lat, lon: s.lon, src: f.src, fetchedAt: f.fetchedAt }, extra);
     }
     out += A.tide.refBlock(s.lat, s.lon, s.name);
     out += validBlock(s);

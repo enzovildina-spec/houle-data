@@ -169,3 +169,12 @@ En affichage simple, quand on survole ou touche un de mes spots sur la carte, la
 - Un bouton « 🛟 Voir la bouée de référence » apparaît en haut de la fiche et ouvre ce site (lien choisi par toi) : tu compares la mesure avec la prévision.
 - Pas de lien ? « Chercher une bouée » lance une recherche internet avec le nom du spot. Houle ne copie aucune mesure.
 - Testé en simulation (faux liens) seulement : à vérifier sur un vrai téléphone avec une vraie page de bouée.
+
+## 8/12 — D'où vient la prévision
+- Dans la fiche d'un de tes spots, d'un spot connu (après « Voir la houle prévue ») et d'un point de la carte « Conditions », une ligne indique : « Prévision calculée, pas une mesure · point de houle à N km · téléchargée à … ».
+- Touche cette ligne pour le détail : distance et direction du point calculé pour la houle et pour le vent.
+- Un avertissement orange apparaît si le point de houle est à plus de 10 km (prends alors les chiffres comme un ordre de grandeur) ou si la prévision a plus de 3 heures.
+- Juste après la mise à jour, une prévision déjà gardée sur l'appareil peut ne pas avoir de distance : elle apparaît après « Actualiser » (ou au bout de 45 minutes).
+- La distance dit où le calcul a été fait, pas si la prévision est juste : un point proche peut quand même se tromper près d'un cap, d'une île ou dans une baie.
+- Testé avec de fausses réponses seulement. À vérifier sur un vrai téléphone, avec le vrai service Open-Meteo : que les distances affichées sont plausibles.
+

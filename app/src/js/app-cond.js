@@ -673,6 +673,7 @@
       '<div class="dlg wg"><h2>Prévisions · ' + esc(U.fmtCoords(lat, lon)) + '</h2>' +
       '<p class="fine">' + (d.sea ? 'En mer ou près de la côte' : 'À terre') + ' · l\'heure choisie sur la carte est encadrée dans le tableau</p>' +
       A.tide.refBlock(lat, lon, 'Point de la carte (' + U.fmtCoords(lat, lon) + ')') +
+      H.sources.block({ lat, lon, src: d.src, fetchedAt: d.fetchedAt, noWave: !d.sea }) +
       '<div id="wgBody"></div>' +
       '<div class="dlg-actions"><button class="btn" data-act="closeDlg">Fermer</button><span class="sp"></span><button class="btn btn-primary" data-act="condAdd" data-lat="' + lat + '" data-lon="' + lon + '">Ajouter un spot ici</button></div></div>';
     renderDetail();
