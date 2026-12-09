@@ -178,3 +178,8 @@ En affichage simple, quand on survole ou touche un de mes spots sur la carte, la
 - La distance dit où le calcul a été fait, pas si la prévision est juste : un point proche peut quand même se tromper près d'un cap, d'une île ou dans une baie.
 - Testé avec de fausses réponses seulement. À vérifier sur un vrai téléphone, avec le vrai service Open-Meteo : que les distances affichées sont plausibles.
 
+
+## 9/12 — Mes spots du plus proche au plus loin
+- Quand « Autour de moi » est actif, Mes spots passe en ordre de distance (le plus proche en haut) et chaque ligne commence par la distance à toi : « 350 m », « 4,2 km », « 38 km ».
+- Si tu as choisi « Tri : ça vaut le coup d'abord », ce tri reste prioritaire. « Tout afficher » rétablit l'ordre habituel et enlève les distances.
+- Testé avec de fausses positions seulement. À vérifier sur un vrai téléphone : que la position donnée par le téléphone donne des distances plausibles, et que la ligne ne déborde pas sur petit écran.

@@ -37,7 +37,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [ ] **E2. Anémomètres / stations de vent en direct** près du spot (stations météo, sémaphores, bouées avec vent) : vent mesuré, rafales, heure du relevé, à côté de la prévision ; même logique que les bouées (source libre, la plus proche, distance affichée).
 - [x] **E3. Webcams de spots** (5/12 : lien choisi à la main par spot ; bouton dans la fiche, repère 📹 sur la carte (on touche le spot puis le bouton), lien sur l'alerte du jour, « Chercher une webcam » ; aucune image copiée ; testé en simulation, À VÉRIFIER sur téléphone. Pas fait : proposer toute seule une webcam proche) : lien ou image de webcams gratuites près du spot, cliquables depuis la fiche et la carte. À vérifier d'abord : conditions d'utilisation de chaque site (ne pas copier les images ni contourner un blocage ; un simple lien qui ouvre le site de la webcam est le plus sûr). Webcam « de référence » par spot, choisie à la main.
 - [ ] **E4. Tout ce qui rend les données plus claires et plus sûres** : pour chaque chiffre, la source, l'heure et la distance ; un indicateur de confiance simple (mesure en direct / modèle côtier / modèle mondial) ; code couleur identique partout.
-- [ ] **E5. « Autour de moi » avec mes spots** : le rayon s'applique aussi à mes spots et au classement, trié du plus proche au plus loin (ou choix du tri) ; rayon aussi sur les pastilles de la carte.
+- [~] **E5. « Autour de moi » avec mes spots** (9/12 : tri du plus proche au plus loin et distance sur chaque ligne de Mes spots, testé en simulation, À VÉRIFIER sur téléphone ; reste : rayon sur les pastilles de la carte, choix du tri) : le rayon s'applique aussi à mes spots et au classement, trié du plus proche au plus loin (ou choix du tri) ; rayon aussi sur les pastilles de la carte.
 - [~] **E6. Spots « à classer » : pouvoir les mettre de côté** (7/12 : bouton « Plus tard » dans « Classer », bandeau « N spots mis de côté · Les reprendre », bandeau et « Classer » limités au rayon « Autour de moi » ; testé en simulation, À VÉRIFIER sur téléphone, surtout les 3 boutons en bas de la fiche sur petit écran. Reste : groupe/filtre par pays, « Classer ceux d'autour de moi d'abord ») : bouton « Passer / plus tard » qui les range hors de la liste principale (ex. les spots d'Indonésie), filtre ou groupe par pays/région, « Classer ceux d'autour de moi d'abord » ; le bandeau « N spots à classer » ne compte que ceux du rayon choisi.
 - [x] **E7. Onglet Week-end : DÉCIDÉ le 21/11 avec Enzo, on l'oublie.** À faire : le masquer de la barre d'onglets (sans supprimer le code ni les tests, au cas où), et ne plus le mentionner dans l'accueil. Ne rien investir de plus dessus.
 - [ ] **E8. Suite de la demande d'Enzo (message coupé après « Ce que j'aimerais bien aussi, ça serait que… ») : à redemander.**
@@ -237,7 +237,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 
 ## Idées ajoutées le 7/12
 - [ ] Spots mis de côté : les masquer aussi de la carte (ou les griser) et afficher leur pays pour les reprendre par groupe (« Indonésie »)
-- [ ] E5 : trier Mes spots du plus proche au plus loin quand « Autour de moi » est actif, avec la distance affichée sur chaque ligne
+- [x] E5 : trier Mes spots du plus proche au plus loin quand « Autour de moi » est actif, avec la distance affichée sur chaque ligne (fait le 9/12, testé en simulation, À VÉRIFIER sur téléphone)
 - [ ] Fiche « Classer » : vérifier sur petit téléphone en gros texte que « Passer / Plus tard / Valider » ne dépassent pas (ajouter le contrôle dans smoke.py)
 
 ## Idées ajoutées le 8/12
@@ -245,3 +245,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [ ] Alertes : une ligne « d'après une prévision téléchargée à … » et l'avertissement « point de houle loin » sur le spot concerné
 - [ ] Après essai réel : vérifier sur 10 spots à quelle distance tombe le point de houle, régler le seuil de 10 km, et signaler les spots abrités où ce point est de l'autre côté d'un cap ou d'une île
 
+## Idées ajoutées le 9/12
+- [ ] Carte : griser ou masquer les pastilles de mes spots hors du rayon « Autour de moi » (fin de E5)
+- [ ] Alertes : même tri par distance et même distance affichée quand « Autour de moi » est actif
+- [ ] Bouton « Tri : distance » à part (utilisable aussi sans activer le rayon, avec demande de position)

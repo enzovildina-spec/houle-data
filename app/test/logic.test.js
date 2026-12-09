@@ -153,6 +153,16 @@ t('accessibilité : lecture des données OpenStreetMap', () => {
 
 t('classement des spots : disciplines multiples, à classer', () => {
   assert.deepStrictEqual(SC.discsOf({ disc: 'b' }), ['b']);
+  {
+    const c = { lat: 48.0, lon: -4.0 }, a = { id: 'a', lat: 48.5, lon: -4.0 }, b = { id: 'b', lat: 48.01, lon: -4.0 }, d = { id: 'd', lat: 47.0, lon: -4.0 };
+    const src = [a, d, b];
+    assert.deepStrictEqual(SC.sortByDistance(src, c).map((x) => x.id), ['b', 'a', 'd'], 'du plus proche au plus loin');
+    assert.deepStrictEqual(src.map((x) => x.id), ['a', 'd', 'b'], 'liste d\'origine intacte');
+    assert.deepStrictEqual(SC.sortByDistance(src, null).map((x) => x.id), ['a', 'd', 'b'], 'sans position : ordre inchangé');
+    assert.deepStrictEqual(SC.sortByDistance([{ id: 'x', lat: 48, lon: -4.1 }, { id: 'y', lat: 48, lon: -4.1 }], c).map((x) => x.id), ['x', 'y'], 'égalité : ordre stable');
+    assert.strictEqual(SC.fmtKm(0.35), '350 m'); assert.strictEqual(SC.fmtKm(0.001), '10 m');
+    assert.strictEqual(SC.fmtKm(4.24), '4,2 km'); assert.strictEqual(SC.fmtKm(38.4), '38 km'); assert.strictEqual(SC.fmtKm(NaN), '');
+  }
   assert.deepStrictEqual(SC.discsOf({ discs: ['l', 's', 'x'] }), ['s', 'l']);
   assert.deepStrictEqual(SC.discsOf({}), []);
   assert.strictEqual(SC.needsClass({ batch: 'imp-1', rules: { disc: 's' } }), true, 'importé, jamais classé : à classer même avec l\'ancien disc par défaut');

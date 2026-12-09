@@ -165,6 +165,7 @@
     }
     let shown = S.spots.filter(A.inNear).filter((s) => !S.accessOnly || AC.level(s.rules && s.rules.access) === 'ok');
     if (S.simple && S.sortVerdict) shown = H.simple.sortByVerdict(shown, daysOfSpot);
+    else if (A.near.on && A.near.center) shown = H.spotclass.sortByDistance(shown, A.near.center);
     if (S.spots.length && !shown.length && !S.accessOnly) out += '<div class="empty"><p>Aucun de tes spots dans ce rayon. Agrandis le rayon ou touche « Tout afficher ».</p></div>';
     if (S.accessOnly && !shown.length && S.spots.length) out += '<div class="empty"><p>Aucun de tes spots n\'est marqué « accessible » (parking, sable et chemin tous à « oui »). Complète la fiche avec « Modifier », ou désactive le filtre.</p></div>';
     shown.forEach((s) => {
@@ -174,7 +175,7 @@
         S.store.getPhotos(s.id).then((p) => { photoCache[s.id] = p; }).catch(() => { photoCache[s.id] = []; }).then(() => { photoLoading[s.id] = false; A.scheduleRender(); });
       }
       out += '<article class="spot' + (sel ? ' is-selected' : '') + '" data-spot="' + esc(s.id) + '">' +
-        '<button class="spot-main" data-act="select" data-id="' + esc(s.id) + '" aria-expanded="' + sel + '"><span class="spot-name">' + discChip(s) + esc(s.name) + emojiOf(s) + '</span><span class="spot-coords">' + esc(U.fmtCoords(s.lat, s.lon) + tideTxt(s)) + '</span></button>' +
+        '<button class="spot-main" data-act="select" data-id="' + esc(s.id) + '" aria-expanded="' + sel + '"><span class="spot-name">' + discChip(s) + esc(s.name) + emojiOf(s) + '</span><span class="spot-coords">' + esc((A.near.on && A.near.center ? H.spotclass.fmtKm(H.spotclass.distKm(A.near.center, s)) + ' · ' : '') + U.fmtCoords(s.lat, s.lon) + tideTxt(s)) + '</span></button>' +
         verdictLine(s) + strip(s) + (sel ? detail(s) : '') + '</article>';
     });
     out += '<div class="foot"><p class="fine">' + (S.mode === 'local' ? 'Tes spots sont enregistrés sur cet appareil, dans ce navigateur. Exporte une sauvegarde de temps en temps.' : 'Tes spots sont privés : toi seul peux les voir.') + '</p>' +

@@ -74,5 +74,10 @@
   }
   const inRadius = (center, radius, p) => !center || !radius || distKm(center, p) <= radius;
 
-  H.spotclass = { missing, isValidated, isFollowed, DISCS, VALID, label, discsOf, needsClass, classify, toClassify, isLater, setLater, postponed, distKm, inRadius };
+  /* tri du plus proche au plus loin (liste d'origine non modifiée ; sans centre : ordre inchangé) */
+  const sortByDistance = (items, center) => (center ? items.map((x, i) => ({ x, i, d: distKm(center, x) })).sort((a, b) => a.d - b.d || a.i - b.i).map((o) => o.x) : items.slice());
+  /* distance lisible : « 350 m », « 4,2 km », « 38 km » */
+  const fmtKm = (km) => (!isFinite(km) ? '' : km < 1 ? Math.max(10, Math.round(km * 100) * 10) + ' m' : km < 10 ? (Math.round(km * 10) / 10).toString().replace('.', ',') + ' km' : Math.round(km) + ' km');
+
+  H.spotclass = { sortByDistance, fmtKm, missing, isValidated, isFollowed, DISCS, VALID, label, discsOf, needsClass, classify, toClassify, isLater, setLater, postponed, distKm, inRadius };
 })();
