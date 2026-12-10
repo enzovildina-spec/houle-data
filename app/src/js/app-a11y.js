@@ -95,7 +95,7 @@
       if (!document.getElementById('dlg').open) setTimeout(() => { let seen = false; try { seen = !!localStorage.getItem('houle.tour.v1'); } catch (e) { /* ignoré */ } if (!seen) afterFirst(); }, 80);
     },
     speakSpot(el) { speakSpot(el.dataset.id); },
-    speakAlerts() { AX.speak(AX.alertsSpeech(S.alerts.filter((a) => { const sp = S.spots.find((s) => s.id === a.spotId); return !sp || A.inNear(sp); }))); },
+    speakAlerts() { AX.speak(AX.alertsSpeech(S.alerts.filter((a) => { const sp = S.spots.find((s) => s.id === a.spotId); return !sp || A.inNear(sp); })) + (A.sourcesWarnings ? A.sourcesWarnings().map((w) => ' ' + w).join('') : '')); },
     speakStop() { AX.stop(); },
   });
 

@@ -196,6 +196,22 @@
     '<span class="al-name">' + esc(spotName) + '</span><span class="al-when">' + esc(U.fmtDay(day.date)) + ' · ' + esc(U.leadLabel(lead)) + '</span>' +
     '<span class="al-data"><b>' + esc(F.windowText(day.window)) + '</b> · ' + U.num(day.stats.wave) + ' m à ' + U.num(day.stats.period, 0) + ' s · vent ' + U.num(day.stats.wind, 0) + ' km/h ' + esc(U.compass(day.stats.windDir)) + '</span>';
 
+  /* origine des prévisions (D1) : une ligne en tête, une étiquette sur la session concernée */
+  const sourcesOverview = () => {
+    const fol = S.spots.filter((x) => H.spotclass.isFollowed(x) && A.inNear(x) && S.fc[x.id]);
+    return H.sources.overview(fol.filter((x) => S.fc[x.id].days).map((x) => S.fc[x.id].fetchedAt), fol.filter((x) => S.fc[x.id].status === 'error').map((x) => x.name), Date.now());
+  };
+  A.sourcesWarnings = () => sourcesOverview().warn;
+  const sourcesHead = () => {
+    const o = sourcesOverview();
+    return (o.line ? '<p class="fine al-sources">' + esc(o.line) + '</p>' : '') + o.warn.map((w) => '<p class="srcs-warn al-warn" role="status">⚠️ ' + esc(w) + '</p>').join('');
+  };
+  const sourceTag = (sp) => {
+    const f = sp && S.fc[sp.id];
+    const t = f ? H.sources.tag({ lat: sp.lat, lon: sp.lon, src: f.src, fetchedAt: f.fetchedAt }) : '';
+    return t ? '<span class="al-src">⚠️ ' + esc(t) + '</span>' : '';
+  };
+
   A.renderers.alerts = () => {
     let out = '<div class="head"><h2>Alertes</h2><span class="actions"><button class="btn btn-small" data-act="refreshAll">Actualiser</button>' + A.voiceButtons('alerts') + '</span></div>' + notifBlock();
     if (!S.spots.length) return out + '<div class="empty"><p>Ajoute un spot et ses conditions idéales : les alertes apparaîtront ici.</p></div>';
@@ -209,17 +225,17 @@
       const fol = S.spots.filter((x) => H.spotclass.isFollowed(x)).length, cls = H.spotclass.toClassify(S.spots, A.inNear).length;
       out += '<p class="fine valid-sum"><b>' + fol + ' spot' + (fol > 1 ? 's' : '') + ' en alerte</b> sur ' + S.spots.length + (cls ? ' · ' + cls + ' à classer et régler : <button type="button" class="btn btn-small btn-primary" data-act="classStart">Classer et régler les alertes</button>' : '') + '.</p>';
     }
-    out += verdictList() + '<h3>À ne pas rater</h3>';
+    out += sourcesHead() + verdictList() + '<h3>À ne pas rater</h3>';
     if (alertsShown.length) {
       out += '<ul class="alist">' + alertsShown.map((a) => {
         const sp = S.spots.find((s) => s.id === a.spotId);
         const day = S.fc[a.spotId].days.find((d) => d.date === a.date);
-        return '<li class="al al--lead' + Math.min(a.lead, 3) + (a.limit ? ' al--limit' : ' al--good') + '"><span class="al-tag ' + (a.limit ? 'al-tag--limit' : 'al-tag--good') + '">' + (a.limit ? '● Limite' : '● Parfait') + '</span> ' + sessionLine(a.spotName, day, a.lead) +
+        return '<li class="al al--lead' + Math.min(a.lead, 3) + (a.limit ? ' al--limit' : ' al--good') + '"><span class="al-tag ' + (a.limit ? 'al-tag--limit' : 'al-tag--good') + '">' + (a.limit ? '● Limite' : '● Parfait') + '</span> ' + sessionLine(a.spotName, day, a.lead) + sourceTag(sp) +
           (a.lead === 0 && camOf(sp) ? camLink(camOf(sp), 'Vérifier à la webcam') : '') +
           (S.store.social && sp ? '<button class="btn btn-small" data-act="shareSession" data-id="' + esc(a.spotId) + '" data-date="' + esc(a.date) + '">' + A.icon('share') + 'Partager la session</button>' : '') + '</li>';
       }).join('') + '</ul>';
     } else {
-      out += '<p class="muted">' + (loading ? 'Calcul en cours…' : N_ON() ? 'Aucune alerte dans ce rayon.' : 'Aucune alerte aujourd\'hui. Elles se déclenchent selon les délais choisis pour chaque spot (7 jours, 3 jours, la veille, le matin même).') + '</p>';
+      out += '<p class="muted">' + (loading ? 'Calcul en cours…' : S.spots.some((x) => H.spotclass.isFollowed(x) && A.inNear(x) && S.fc[x.id] && S.fc[x.id].status === 'error') ? 'Aucune alerte parmi les prévisions reçues. Il en manque : voir plus haut.' : N_ON() ? 'Aucune alerte dans ce rayon.' : 'Aucune alerte aujourd\'hui. Elles se déclenchent selon les délais choisis pour chaque spot (7 jours, 3 jours, la veille, le matin même).') + '</p>';
     }
     if (farAlerts) out += '<p class="fine far">+ ' + farAlerts + ' alerte' + (farAlerts > 1 ? 's' : '') + ' plus loin, hors de ton rayon. <button type="button" class="btn btn-small" data-act="nearOff">Tout afficher</button></p>';
     const shown = new Set(S.alerts.map((a) => a.spotId + '|' + a.date));
@@ -228,7 +244,7 @@
     out += '<h3>' + (S.alerts.length ? 'Autres sessions à venir' : 'Prochaines bonnes sessions') + '</h3>';
     if (others.length) {
       out += '<ul class="alist">' + others.map((u) =>
-        '<li class="al">' + sessionLine(u.spot.name, u.day, u.lead) +
+        '<li class="al">' + sessionLine(u.spot.name, u.day, u.lead) + sourceTag(u.spot) +
         (S.store.social ? '<button class="btn btn-small" data-act="shareSession" data-id="' + esc(u.spot.id) + '" data-date="' + esc(u.day.date) + '">' + A.icon('share') + 'Partager la session</button>' : '') + '</li>').join('') + '</ul>';
     } else {
       out += '<p class="muted">' + (loading ? 'Calcul en cours…' : S.alerts.length ? 'Pas d\'autre session sur les 8 prochains jours.' : 'Aucune session ne correspond à tes critères sur les 8 prochains jours. Tu peux élargir les seuils dans la fiche de chaque spot.') + '</p>';

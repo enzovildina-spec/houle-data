@@ -36,7 +36,7 @@
     if (!mh.time || !mh.wave_height || mh.wave_height.every((v) => v == null)) throw new Error('Pas de données de houle pour ce lieu et ce jour.');
     const wIndex = {};
     (wh.time || []).forEach((t, i) => { wIndex[t] = i; });
-    return mh.time.map((t, i) => {
+    const hours = mh.time.map((t, i) => {
       const j = wIndex[t];
       return {
         t, date: t.slice(0, 10), h: parseInt(t.slice(11, 13), 10),
@@ -45,6 +45,10 @@
         wind: j == null ? null : wh.wind_speed_10m[j], windDir: j == null ? null : wh.wind_direction_10m[j],
       };
     });
+    // origine des chiffres (D1), portée par le tableau des heures
+    const gp = H.sources && H.sources.gridPoint;
+    hours.origin = { lat, lon, src: gp ? { wave: gp(marine), wind: gp(wind) } : null, fetchedAt: Date.now(), recent: !(ageDays > 7) };
+    return hours;
   }
 
   /* heures de la session : de `from` (incluse) à `to` (exclue), 0–24 */

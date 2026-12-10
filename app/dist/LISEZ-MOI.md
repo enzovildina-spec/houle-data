@@ -183,3 +183,11 @@ En affichage simple, quand on survole ou touche un de mes spots sur la carte, la
 - Quand « Autour de moi » est actif, Mes spots passe en ordre de distance (le plus proche en haut) et chaque ligne commence par la distance à toi : « 350 m », « 4,2 km », « 38 km ».
 - Si tu as choisi « Tri : ça vaut le coup d'abord », ce tri reste prioritaire. « Tout afficher » rétablit l'ordre habituel et enlève les distances.
 - Testé avec de fausses positions seulement. À vérifier sur un vrai téléphone : que la position donnée par le téléphone donne des distances plausibles, et que la ligne ne déborde pas sur petit écran.
+
+## 10/12 — D'où viennent les alertes et « J'ai surfé »
+- **Alertes** : une ligne dit que les prévisions sont calculées (modèle Open-Meteo, pas des mesures) et à quelle heure elles ont été téléchargées. Sur une session annoncée, « ⚠️ houle calculée à 15 km d'ici » ou « prévision vieille de 5 h » s'affiche quand c'est le cas.
+- **Prévision manquante** : si le service ne répond pas pour un spot, l'onglet le dit (« Pas de prévision pour… »), au lieu d'afficher seulement « aucune alerte ». La lecture à voix haute le dit aussi.
+- **J'ai surfé** : au-dessus des heures, la source, la distance du point calculé et l'heure du téléchargement ; le détail au toucher. Si des heures choisies ne sont pas encore passées, c'est écrit. Le carnet signale « houle calculée à N km d'ici » quand le point est à plus de 10 km (sessions enregistrées à partir d'aujourd'hui).
+- **Très gros texte** : les onglets du bas passent à la ligne au lieu de se chevaucher.
+- Testé avec un faux service et des écrans simulés seulement. À vérifier sur un vrai téléphone, avec le vrai Open-Meteo.
+

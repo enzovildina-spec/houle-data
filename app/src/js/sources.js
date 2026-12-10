@@ -25,13 +25,17 @@
   const distText = (o) => (!o ? 'distance non connue' : o.km < 1 ? 'à moins de 1 km' : 'à ' + Math.round(o.km) + ' km (direction ' + o.dir + ')');
   const shortDist = (o) => (o.km < 1 ? 'moins de 1 km' : Math.round(o.km) + ' km');
 
-  /* « téléchargée à 18 h 05 », avec le jour si ce n'est pas aujourd'hui ; '' si l'heure est inconnue */
-  function whenText(at, now) {
+  /* « à 18 h 05 », avec le jour si ce n'est pas aujourd'hui ; '' si l'heure est inconnue */
+  function atText(at, now) {
     if (!Number.isFinite(at)) return '';
     const d = new Date(at), n = new Date(now);
     const hm = d.getHours() + ' h ' + String(d.getMinutes()).padStart(2, '0');
-    return 'téléchargée ' + (d.toDateString() === n.toDateString() ? '' : 'le ' + d.getDate() + '/' + (d.getMonth() + 1) + ' ') + 'à ' + hm;
+    return (d.toDateString() === n.toDateString() ? '' : 'le ' + d.getDate() + '/' + (d.getMonth() + 1) + ' ') + 'à ' + hm;
   }
+  const whenText = (at, now) => { const t = atText(at, now); return t && 'téléchargée ' + t; };
+  const ageText = (ms) => Math.floor(ms / 3600000) + ' h';
+  const isFar = (km) => Number.isFinite(km) && km > FAR_KM;
+  const isOld = (at, now) => Number.isFinite(at) && now - at > OLD_MS;
 
   /* info = { lat, lon (du lieu), src: { wave, wind }, fetchedAt, now, noWave }
      -> { summary, lines: [texte], warn: [texte] } */
@@ -47,18 +51,60 @@
     lines.push('Vent : modèle Open-Meteo, point calculé ' + distText(wind) + '.');
     lines.push('Une mesure en direct (bouée, station de vent) est plus sûre qu\'une prévision. Houle n\'en recopie aucune pour l\'instant.');
     const warn = [];
-    if (wave && wave.km > FAR_KM) warn.push('Le point de houle est loin d\'ici : prends les chiffres comme un ordre de grandeur.');
-    if (Number.isFinite(info.fetchedAt) && now - info.fetchedAt > OLD_MS) warn.push('Prévision vieille de ' + Math.floor((now - info.fetchedAt) / 3600000) + ' h : actualise-la avant de partir.');
+    if (wave && isFar(wave.km)) warn.push(FAR_WARN);
+    if (isOld(info.fetchedAt, now)) warn.push('Prévision vieille de ' + ageText(now - info.fetchedAt) + ' : actualise-la avant de partir.');
     return { summary: parts.join(' · '), lines, warn };
+  }
+  const FAR_WARN = 'Le point de houle est loin d\'ici : prends les chiffres comme un ordre de grandeur.';
+
+  /* conditions d'un jour passé (« J'ai surfé ») ; info = { lat, lon, src, fetchedAt, now, recent (7 jours ou moins), unfinished (heures pas encore passées) } */
+  function describePast(info) {
+    const now = info.now || Date.now(), src = info.src || {};
+    const wave = offset(info.lat, info.lon, src.wave), wind = offset(info.lat, info.lon, src.wind);
+    const when = atText(info.fetchedAt, now);
+    const parts = ['Calculé par un modèle, pas une mesure'];
+    if (wave) parts.push('point de houle à ' + shortDist(wave));
+    if (when) parts.push('téléchargé ' + when);
+    const lines = [
+      'Houle et marée : modèle Open-Meteo, point de houle ' + distText(wave) + '. C\'est la houle au large, pas sur le pic.',
+      'Vent : ' + (info.recent ? 'service de prévision Open-Meteo (jour récent)' : 'archive météo Open-Meteo') + ', point calculé ' + distText(wind) + '.',
+      'Si tu as senti autre chose sur place, c\'est toi qui as raison : colorie d\'après ta session.',
+    ];
+    const warn = [];
+    if (wave && isFar(wave.km)) warn.push(FAR_WARN);
+    if (info.unfinished) warn.push('Certaines de ces heures ne sont pas encore passées : pour elles, c\'est une prévision.');
+    return { summary: parts.join(' · '), lines, warn };
+  }
+
+  /* Alertes : étiquette courte sur une session annoncée, '' si rien à signaler */
+  function tag(info) {
+    const now = info.now || Date.now(), wave = offset(info.lat, info.lon, (info.src || {}).wave), out = [];
+    if (wave && isFar(wave.km)) out.push('houle calculée à ' + shortDist(wave) + ' d\'ici');
+    if (isOld(info.fetchedAt, now)) out.push('prévision vieille de ' + ageText(now - info.fetchedAt));
+    return out.join(' · ');
+  }
+
+  /* Alertes : d'où viennent toutes les prévisions affichées. times = heures de téléchargement, failed = noms des spots sans prévision */
+  function overview(times, failed, now) {
+    const t = (times || []).filter(Number.isFinite), warn = [];
+    let line = '';
+    if (t.length) {
+      const first = Math.min.apply(null, t), last = Math.max.apply(null, t);
+      line = 'Prévisions calculées (modèle Open-Meteo), pas des mesures · ' + (last - first > 10 * 60000 ? 'la plus ancienne téléchargée ' : 'téléchargées ') + atText(first, now) + '.';
+      if (isOld(first, now)) warn.push('Prévision vieille de ' + ageText(now - first) + ' : touche « Actualiser » avant de partir.');
+    }
+    const f = failed || [];
+    if (f.length) warn.push('Pas de prévision pour ' + f.slice(0, 5).join(', ') + (f.length > 5 ? ' et ' + (f.length - 5) + ' autres' : '') + ' : aucune alerte possible tant qu\'elle manque. Touche « Actualiser ».');
+    return { line, warn };
   }
 
   /* bloc affiché : une ligne toujours visible, le détail au toucher, les mises en garde jamais cachées */
   function block(info, extra) {
-    const d = describe(info), esc = H.util.esc;
+    const d = info.past ? describePast(info) : describe(info), esc = H.util.esc;
     return '<div class="srcs"><details><summary>' + esc(d.summary) + '</summary><ul>' +
       d.lines.concat(extra || []).map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul></details>' +
       d.warn.map((w) => '<p class="srcs-warn">⚠️ ' + esc(w) + '</p>').join('') + '</div>';
   }
 
-  H.sources = { FAR_KM, OLD_MS, gridPoint, offset, whenText, describe, block };
+  H.sources = { FAR_KM, OLD_MS, isFar, gridPoint, offset, whenText, describe, describePast, tag, overview, block };
 })();

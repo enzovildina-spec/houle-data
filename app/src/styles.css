@@ -162,6 +162,7 @@ a.cam-link { text-decoration: none; color: inherit; }
 .al-name { font-family: var(--display); font-stretch: 108%; font-weight: 700; font-size: 16px; }
 .al-when { font-size: 13px; color: var(--ink-2); }
 .al-data { font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.al-src { font-size: 12.5px; color: var(--ink-2); overflow-wrap: anywhere; }
 .al .btn { justify-self: start; margin-top: 6px; }
 .al--lead0, .al--lead1 { border-color: var(--good); background: color-mix(in srgb, var(--good-bg) 55%, var(--card)); }
 
@@ -428,7 +429,7 @@ html.a11y-t1 .panel, html.a11y-t1 #dlg, html.a11y-t1 .top { zoom: 1.2; }
 html.a11y-t2 .panel, html.a11y-t2 #dlg, html.a11y-t2 .top { zoom: 1.45; }
 html.a11y-hc, html.a11y-hc:root { --ink: #000; --ink-2: #1a1a1a; --paper: #fff; --card: #fff; --line: #000; --shoal: #eef2f4; color-scheme: light; }
 html.a11y-hc .btn, html.a11y-hc .kf, html.a11y-hc .spot, html.a11y-hc .tab { border-color: #000; }
-html.a11y-hc .srcs, html.a11y-hc .fine, html.a11y-hc .muted, html.a11y-hc small { color: #1a1a1a; }
+html.a11y-hc .srcs, html.a11y-hc .al-src, html.a11y-hc .fine, html.a11y-hc .muted, html.a11y-hc small { color: #1a1a1a; }
 html.a11y-rm *, html.a11y-rm *::before, html.a11y-rm *::after { animation: none !important; transition: none !important; }
 html.a11y-big .btn, html.a11y-big .kf, html.a11y-big .tab, html.a11y-big .mapbtns button { min-height: 52px; min-width: 52px; }
 html.a11y-big .btn-small { min-height: 48px; padding: 8px 14px; font-size: 14px; }
@@ -470,7 +471,9 @@ details.cal { margin: 6px 0; }
 .ses .dlg-actions { position: sticky; bottom: 0; background: var(--card); padding: 10px 0 4px; z-index: 1; }
 
 /* bouton principal « + J'ai surfé » toujours visible dans la barre d'onglets (A1, 21/11) */
-.tabs { overflow-x: auto; }
+.tabs { overflow-x: auto; flex-wrap: wrap; }
+.tabs .tab { flex: 1 0 auto; } /* gros texte : on passe à la ligne au lieu de superposer les onglets */
+.tabs .tab-surf { margin-left: auto; margin-right: auto; }
 .tab-surf small { display: block; font-size: 11px; font-weight: 500; opacity: .9; line-height: 1.1; }
 .tab-surf { flex: none; min-height: 44px; margin: 4px 6px; padding: 6px 14px; border: 0; border-radius: 22px; background: var(--signal); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap; }
 

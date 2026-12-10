@@ -28,6 +28,8 @@ def handle(route):
         t = [f"{d}T{h:02d}:00" for h in range(24)]
         if "marine" in u: body = {"hourly": {"time": t, "wave_height": [1.2 if h < 15 else 2.0 for h in range(24)], "wave_period": [11.0] * 24, "wave_direction": [285] * 24, "sea_level_height_msl": [0.5 * (h % 6) - 1 for h in range(24)]}}
         else: body = {"hourly": {"time": t, "wind_speed_10m": [8.0 if h < 15 else 30.0 for h in range(24)], "wind_direction_10m": [90] * 24}}
+        la, lo = float(u.split("latitude=")[1].split("&")[0]), float(u.split("longitude=")[1].split("&")[0])
+        body["latitude"], body["longitude"] = la, lo - (0.2 if "marine" in u else 0.01)
         return route.fulfill(status=200, content_type="application/json", body=json.dumps(body))
     if "open-meteo.com" in u: calls['om'] += 1
     if "open-meteo.com" in u and "pressure_msl" in u and "unixtime" in u:   # pression : 20 hPa sous la normale (surcote ≈ +20 cm)
@@ -521,6 +523,8 @@ with sync_playwright() as p:
     check(pa.locator(".se-row").count() == 3, "carnet : 3 heures (13 h, 14 h, 15 h) avec les conditions du jour")
     check("Port de" in pa.inner_text("#seTideSrc") and "Open-Meteo" in pa.inner_text("#seTideSrc"), "carnet : port de marée le plus proche indiqué avec sa source")
     check("1,2 m" in pa.inner_text("#seFrise") and "2,0 m" in pa.inner_text("#seFrise"), "carnet : houle réelle de ce moment affichée")
+    summ = pa.inner_text("#dlg .srcs summary")
+    check("pas une mesure" in summ and "point de houle à 16 km" in summ and "ordre de grandeur" in pa.inner_text("#dlg .srcs-warn"), "J'ai surfé : origine, distance et mise en garde (%s)" % summ)
     check("eau " in pa.inner_text("#seFrise") and "port de Boucau-Bayonne" in pa.inner_text("#seWater") and "Coefficient estimé" in pa.inner_text("#seWater"), "carnet : hauteur d'eau calée sur le port et coefficient (%s)" % pa.inner_text("#seWater")[:90])
     pa.select_option("#se_to", "17"); pa.evaluate("document.querySelector('[data-act=seSave]').click()")
     pa.wait_for_timeout(300)
@@ -543,6 +547,7 @@ with sync_playwright() as p:
     check(len(sess) == 1 and sess[0]["marks"]["13"] == "green" and sess[0]["marks"]["15"] == "red" and len(sess[0]["hours"]) == 3, "carnet : session enregistrée avec ses heures et ses couleurs")
     check(sess[0].get("port") and sess[0]["port"]["name"] == "Biarritz", "carnet : port de marée gardé dans la session")
     check("Port de Biarritz" in pa.inner_text("#dlg"), "carnet : port de marée affiché sur la ligne de la session")
+    check(sess[0]["waveKm"] > 10 and "houle calculée à 16 km" in pa.inner_text("#dlg"), "carnet : point de houle lointain gardé et signalé")
     check(sess[0]["water"]["port"] == "Boucau-Bayonne" and isinstance(sess[0]["hours"][0]["water"], (int, float)), "carnet : hauteur d'eau gardée dans la session")
     check("eau " in pa.inner_text("#dlg") and "coef ≈" in pa.inner_text("#dlg"), "carnet : hauteur d'eau et coefficient sur la ligne de la session")
     last = pa.evaluate("Houle.sessions.lastChoice.load()")
@@ -665,6 +670,21 @@ with sync_playwright() as p:
     pa.wait_for_selector("#dlg .srcs summary", timeout=5000)
     check("pas une mesure" in pa.inner_text("#dlg .srcs summary"), "sources : aussi sur un spot connu")
     pa.evaluate("Houle.app.dialog.close()")
+    # Alertes : d'où viennent les prévisions, étiquette sur la session, prévision manquante signalée
+    pa.evaluate("""id => { const A = Houle.app, s = A.S.spots.find(x => x.id === id), at = Date.now() - 5 * 3600000;
+      s.quiet = false; s.rules.follow = true;
+      const day = { date: Houle.util.ymd(new Date()), status: 'good', window: { from: 10, to: 13 }, stats: { wave: 1.4, period: 11, wind: 10, windDir: 90, waveDir: 285 } };
+      A.S.fc = { [id]: { status: 'ok', days: [day], fetchedAt: at, src: { wave: { lat: s.lat, lon: s.lon - 0.2 } } } };
+      A.S.alerts = [{ spotId: id, spotName: s.name, date: day.date, lead: 0 }]; A.S.upcoming = []; A.S.near = { on: false }; A.S.tab = 'alerts'; A.render(); }""", wid)
+    check(pa.is_visible(".al-sources") and "pas des mesures" in pa.inner_text(".al-sources"), "alertes : origine et heure des prévisions écrites")
+    check("houle calculée à" in pa.inner_text("li.al .al-src") and "vieille de 5 h" in pa.inner_text("li.al .al-src"), "alertes : la session signale point lointain et prévision ancienne")
+    check("Actualiser" in pa.inner_text(".al-warn"), "alertes : conseil d'actualiser")
+    pa.evaluate("""id => { const A = Houle.app, s = A.S.spots.find(x => x.id === id); s.quiet = false;
+      Houle.spotclass.isFollowed = () => true;
+      A.S.fc = { [id]: { status: 'error', error: 'panne' } }; A.S.alerts = []; A.render(); }""", wid)
+    check("aucune alerte possible" in pa.inner_text(".al-warn"), "alertes : prévision manquante signalée")
+    check("Il en manque" in pa.content(), "alertes : « aucune alerte » ne cache pas une panne")
+    check(pa.evaluate("document.documentElement.scrollWidth") <= 390, "alertes : rien ne dépasse sur téléphone")
     # petit téléphone : la page n'est jamais plus large que l'écran, même en « très gros texte »
     for w, big in ((320, False), (360, False), (390, False), (360, True)):
         ph = b.new_page(viewport={"width": w, "height": 740}, is_mobile=True, has_touch=True)
@@ -673,7 +693,13 @@ with sync_playwright() as p:
         ph.route("**/*", handle)
         ph.goto(HTML)
         ph.wait_for_selector("#tabs", timeout=15000, state="attached")
-        if big: ph.evaluate("document.documentElement.classList.add('a11y-t2')")
+        if big:
+            ph.evaluate("document.documentElement.classList.add('a11y-t2', 'a11y-big'); Houle.app.render()")
+            ph.click("#panelGrip")
+            ph.wait_for_selector("#tabs .tab-surf", state="visible")
+            bad = ph.evaluate("""(() => { const r = [...document.querySelectorAll('#tabs button')].map(e => ({ b: e.getBoundingClientRect(), e }));
+              return r.filter(x => x.b.right > innerWidth + 1 || x.b.left < -1 || x.e.scrollWidth > x.e.clientWidth + 1 || r.some(y => y !== x && y.b.left < x.b.right - 1 && y.b.right > x.b.left + 1 && y.b.top < x.b.bottom - 1 && y.b.bottom > x.b.top + 1)).map(x => x.e.innerText); })()""")
+            check(not bad, "téléphone très gros texte : onglets entiers et sans superposition %s" % bad)
         sw = ph.evaluate("document.documentElement.scrollWidth")
         right = ph.evaluate("Math.max(...[...document.querySelectorAll('.top button')].map(e => e.getBoundingClientRect().right))")
         check(sw <= w and right <= w, "téléphone %d px%s : rien ne dépasse de l'écran (%d, %d)" % (w, " très gros texte" if big else "", sw, round(right)))

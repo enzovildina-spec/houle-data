@@ -45,6 +45,17 @@
   const TREND = { up: '↗ monte', down: '↘ descend', high: 'pleine mer', low: 'basse mer' };
   const trendCell = (x) => { const t = SE.tideTrend(ST.day, x.h); return t ? ' <small class="se-trend">' + TREND[t] + '</small>' : ''; };
   const dayTideLine = () => { const t = SE.dayTidesText(ST.day); return t ? '<p class="fine" id="seDayTides"><b>Marée ce jour-là :</b> ' + esc(t) + '. Heures approchées (modèle mondial, pas les horaires du port).</p>' : ''; };
+  /* d'où viennent les conditions affichées (D1) */
+  const originBlock = () => {
+    const o = ST.day && ST.day.origin;
+    if (!o) return '';
+    const end = new Date(ST.fetched.split('|')[0] + 'T00:00:00').getTime() + (+ST.fetched.split('|')[2]) * 3600000;
+    return H.sources.block(Object.assign({ past: true, unfinished: end > Date.now() }, o));
+  };
+  const waveKm = () => {
+    const o = ST.day && ST.day.origin, d = o && o.src && H.sources.offset(o.lat, o.lon, o.src.wave);
+    return d ? Math.round(d.km * 10) / 10 : null;
+  };
   /* ce qui a été demandé au service : si le jour ou les heures changent ensuite, les conditions affichées ne vont plus */
   const asked = () => ST.date + '|' + ST.from + '|' + ST.to;
 
@@ -93,7 +104,7 @@
     let out = '<h3>Comment c\'était, heure par heure ?</h3><p class="fine">Choisis une couleur, puis touche (ou glisse sur) les heures. <b>Vert</b> = parfait, <b>orange</b> = moyen, <b>rouge</b> = mauvais.</p>' +
       '<div class="se-brushes">' + br('green') + br('orange') + br('red') + '</div>' +
       '<div class="se-tools"><button class="btn btn-small" data-act="seAuto">Pré-remplir d\'après les réglages du spot</button><button class="btn btn-small" data-act="seAll" data-b="green">Tout en vert</button></div>' +
-      dayTideLine() + waterNote() +
+      originBlock() + dayTideLine() + waterNote() +
       '<div class="se-frise" id="seFrise" role="group" aria-label="Heures de la session">';
     ST.hours.forEach((x) => {
       const m = ST.marks[x.h] || '';
@@ -155,6 +166,7 @@
         out += '<li><b>' + esc(U.fmtDay(s.date)) + '</b> ' + s.from + 'h–' + s.to + 'h <span class="se-mini">' + bar + '</span>' + (s.note ? ' <small>' + esc(s.note) + '</small>' : '') +
           (s.port && H.ports && H.ports.summaryLabel(s.port) ? ' <small class="se-port">' + esc(H.ports.summaryLabel(s.port)) + '</small>' : '') +
           (SE.waterSummary(s) ? ' <small class="se-water">' + esc(SE.waterSummary(s)) + '</small>' : '') +
+          (H.sources.isFar(s.waveKm) ? ' <small class="se-far">⚠️ houle calculée à ' + Math.round(s.waveKm) + ' km d\'ici</small>' : '') +
           ' <button class="btn btn-small" data-act="seDel" data-id="' + esc(s.id) + '">Supprimer</button></li>';
       });
       out += '</ul>' + (sp && green ? '<button class="btn btn-small btn-primary" data-act="seSuggest" data-id="' + esc(id) + '">Proposer des réglages pour ce spot</button>' : '') + '</section>';
@@ -263,6 +275,7 @@
         id: U.uid(), spotId: sp.id || '', spotName: sp.name, lat: sp.lat, lon: sp.lon, date: ST.date, from: ST.from, to: ST.to, marks, note: ST.note.trim(),
         port: H.ports ? H.ports.summary(H.ports.choose(sp.lat, sp.lon, ST.port)) : null,
         water: ST.cal,
+        waveKm: waveKm(),
         hours: ST.hours.map((x) => ({ h: x.h, wave: x.wave, period: x.period, waveDir: x.waveDir, wind: x.wind, windDir: x.windDir, tide: x.tide, water: x.water })),
       });
       if (SE.lastChoice) SE.lastChoice.save({ spotId: sp.id || '', place: sp.id ? null : { name: sp.name, lat: sp.lat, lon: sp.lon }, from: ST.from, to: ST.to });

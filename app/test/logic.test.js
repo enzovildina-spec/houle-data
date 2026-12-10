@@ -587,6 +587,7 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
     const urls = [];
     const fake = async (u) => { urls.push(u); const h = u.includes('marine') ? { time: ['2026-09-19T13:00', '2026-09-19T14:00'], wave_height: [1.2, 1.4], wave_period: [11, 12], wave_direction: [280, 290], sea_level_height_msl: [0.1, -0.4] } : { time: ['2026-09-19T13:00', '2026-09-19T14:00'], wind_speed_10m: [8, 12], wind_direction_10m: [80, 100] }; return { ok: true, json: async () => ({ hourly: h }) }; };
     const hrs = await SE.fetchPast(43.5, -1.5, '2026-09-19', { fetch: fake, today: '2026-11-19' });
+    assert.deepStrictEqual([hrs.origin.lat, hrs.origin.lon, hrs.origin.recent], [43.5, -1.5, false]);
     assert.strictEqual(hrs.length, 2); assert.strictEqual(hrs[0].h, 13); assert.strictEqual(hrs[1].tide, -0.4); assert.strictEqual(hrs[1].windDir, 100);
     assert.ok(urls.some((u) => u.includes('archive-api') && u.includes('start_date=2026-09-19')), 'jour ancien : archive');
     urls.length = 0; await SE.fetchPast(43.5, -1.5, '2026-11-17', { fetch: fake, today: '2026-11-19' });
@@ -940,5 +941,24 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
   const fc = await F.fetchForecast(47.84, -4.35, { fetch: fake });
   assert.deepStrictEqual(fc.src, { wave: { lat: 47.8, lon: -4.4 }, wind: { lat: 47.85, lon: -4.36 } });
   console.log('ok  sources de la prévision : point calculé, distance, heure, mises en garde');
+
+  // Alertes : étiquette sur la session et ligne d'ensemble
+  const farSrc = { wave: { lat: 47.84, lon: -4.6 } };
+  assert.strictEqual(SR.tag({ lat: 47.84, lon: -4.35, src: { wave: { lat: 47.84, lon: -4.36 } }, fetchedAt: at, now }), '');
+  assert.strictEqual(SR.tag({ lat: 47.84, lon: -4.35, src: farSrc, fetchedAt: at - 5 * 3600000, now }), 'houle calculée à 19 km d\'ici · prévision vieille de 5 h');
+  assert.strictEqual(SR.tag({ lat: 47.84, lon: -4.35, now }), '', 'rien d\'inventé sans position');
+  const ov = SR.overview([at, at + 60000], [], now);
+  assert.ok(/pas des mesures · téléchargées à 18 h 05\.$/.test(ov.line) && !ov.warn.length, ov.line);
+  const ov2 = SR.overview([at, at - 6 * 3600000], ['A', 'B', 'C', 'D', 'E', 'F', 'G'], now);
+  assert.ok(/la plus ancienne téléchargée à 12 h 05/.test(ov2.line) && /6 h/.test(ov2.warn[0]) && /A, B, C, D, E et 2 autres/.test(ov2.warn[1]), JSON.stringify(ov2));
+  assert.deepStrictEqual(SR.overview([], [], now), { line: '', warn: [] });
+
+  // « J'ai surfé » : conditions passées, origine dite
+  const past = SR.describePast({ lat: 47.84, lon: -4.35, src: farSrc, fetchedAt: at, now, recent: true, unfinished: true });
+  assert.strictEqual(past.summary, 'Calculé par un modèle, pas une mesure · point de houle à 19 km · téléchargé à 18 h 05');
+  assert.ok(/service de prévision/.test(past.lines[1]) && past.warn.length === 2 && /prévision/.test(past.warn[1]), JSON.stringify(past));
+  const old = SR.describePast({ lat: 47.84, lon: -4.35, fetchedAt: at - 48 * 3600000, now, recent: false });
+  assert.ok(/archive/.test(old.lines[1]) && !old.warn.length, 'des conditions passées ne « vieillissent » pas');
+  console.log('ok  sources : alertes et « J\'ai surfé »');
 })().catch((e) => { console.error(e); process.exit(1); });
 
