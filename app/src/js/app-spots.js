@@ -127,7 +127,7 @@
       if (buoyOf(s)) extra.push('Pour une mesure en direct : bouton « Voir la bouée de référence » en haut de la fiche.');
       out += H.sources.block({ lat: s.lat, lon: s.lon, src: f.src, fetchedAt: f.fetchedAt }, extra);
     }
-    out += A.tide.refBlock(s.lat, s.lon, s.name);
+    out += A.mySources(s);
     out += validBlock(s);
     out += A.accessBlock(s.rules && s.rules.access);
     if (s.notes) out += '<p class="notes">' + esc(s.notes).replace(/\n/g, '<br>') + '</p>';
@@ -360,7 +360,7 @@
       '<label class="fld">Surf à partir de (h)<input id="f_hFrom" type="number" step="1" min="0" max="23" value="' + R.hourFrom + '"></label><label class="fld">jusqu\'à (h)<input id="f_hTo" type="number" step="1" min="1" max="24" value="' + R.hourTo + '"></label></div>' +
       '<div class="grid2"><label class="fld">Marée : hauteur min (m)<input id="f_tideMin" type="number" step="0.1" value="' + (typeof R.tideMin === 'number' ? R.tideMin : '') + '" placeholder="ex. -1"></label><label class="fld">Marée : hauteur max (m)<input id="f_tideMax" type="number" step="0.1" value="' + (typeof R.tideMax === 'number' ? R.tideMax : '') + '" placeholder="ex. 1,5"></label></div>' +
       '<small>Niveau de la mer d\'après le modèle mondial : 0 = niveau moyen, positif = marée haute, négatif = basse. Ordre de grandeur, pas les annuaires officiels.</small>' +
-      '<fieldset class="grp"><legend>Hauteur d\'eau (comme marée.info)</legend><div id="tideGauge"></div><input id="f_tideK" type="hidden" value="' + (typeof R.tideK === 'number' ? R.tideK : '') + '"><input id="f_coefMin" type="hidden" value="' + (typeof R.coefMin === 'number' ? R.coefMin : '') + '"><input id="f_coefMax" type="hidden" value="' + (typeof R.coefMax === 'number' ? R.coefMax : '') + '"><input id="f_coefScale" type="hidden" value="' + (typeof R.coefScale === 'number' ? R.coefScale : '') + '"></fieldset>' +
+      '<fieldset class="grp"><legend>Hauteur d\'eau (comme marée.info)</legend><div id="tideGauge"></div><input id="f_tidePort" type="hidden" value="' + esc((rawRules && rawRules.tidePort) || '') + '"><input id="f_tideK" type="hidden" value="' + (typeof R.tideK === 'number' ? R.tideK : '') + '"><input id="f_coefMin" type="hidden" value="' + (typeof R.coefMin === 'number' ? R.coefMin : '') + '"><input id="f_coefMax" type="hidden" value="' + (typeof R.coefMax === 'number' ? R.coefMax : '') + '"><input id="f_coefScale" type="hidden" value="' + (typeof R.coefScale === 'number' ? R.coefScale : '') + '"></fieldset>' +
       '<div class="grid2"><label class="fld">Mètres d\'eau min<input id="f_waterMin" type="number" step="0.1" min="0" value="' + (typeof R.waterMin === 'number' ? R.waterMin : '') + '" placeholder="ex. 2"></label><label class="fld">Mètres d\'eau max<input id="f_waterMax" type="number" step="0.1" min="0" value="' + (typeof R.waterMax === 'number' ? R.waterMax : '') + '" placeholder="ex. 4"></label>' +
       '<label class="fld">Eau au niveau moyen (m)<input id="f_waterRef" type="number" step="0.1" value="' + (typeof R.waterRef === 'number' ? R.waterRef : '') + '" placeholder="calage du spot"></label></div>' +
       '<details class="cal"><summary>Caler les mètres d\'eau du spot</summary><p class="fine">Un jour où tu y étais : à quelle heure et combien de mètres d\'eau il y avait (environ). Houle en déduit combien il y a d\'eau sur ce spot au niveau moyen de la mer.</p><div class="grid2"><label class="fld">Jour<input id="cal_date" type="date"></label><label class="fld">Heure<input id="cal_hour" type="number" min="0" max="23" step="1" placeholder="ex. 15"></label><label class="fld">Mètres d\'eau ce jour-là<input id="cal_m" type="number" step="0.1" min="0" placeholder="ex. 3"></label></div><button type="button" class="btn btn-small" data-act="calWater">Caler</button> <span class="fine" id="calMsg" aria-live="polite"></span></details>' +
@@ -448,6 +448,8 @@
     };
     if (cam) rules.webcam = cam.url;
     if (buoy) rules.buoy = buoy.url;
+    const tidePort = $('#f_tidePort') && $('#f_tidePort').value;   // choisi dans « Mes sources », à ne pas perdre en modifiant
+    if (tidePort) rules.tidePort = tidePort;
     const discs = Array.from(document.querySelectorAll('input[name="disc"]:checked')).map((i) => i.value);
     if (discs.length) Object.assign(rules, H.spotclass.classify({}, discs)); else rules.unclassified = true;
     if (tMin !== null) { rules.tideMin = tMin; rules.tideMax = tMax; }

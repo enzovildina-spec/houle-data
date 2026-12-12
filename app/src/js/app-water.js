@@ -22,8 +22,9 @@
     if (!box) return;
     const c = U.parseCoords((document.getElementById('f_coords') || {}).value || '');
     if (!c) { box.innerHTML = '<p class="fine">Place d\'abord le spot : Houle trouvera le port de marée le plus proche.</p>'; return; }
-    const p = TL.nearest(c.lat, c.lon);
-    if (!p) { box.innerHTML = '<p class="fine">Aucun port de marée connu à moins de ' + TL.MAX_KM + ' km : saisis les mètres d\'eau à la main ci-dessous.</p>'; return; }
+    const chosen = H.ports.indexByName((document.getElementById('f_tidePort') || {}).value);
+    const p = H.sessions.levelsPort(c.lat, c.lon, chosen);
+    if (!p) { box.innerHTML = '<p class="fine">' + (chosen === '' ? 'Aucun port de marée connu à moins de ' + TL.MAX_KM + ' km' : 'Pas de niveaux SHOM pour le port choisi dans « Mes sources »') + ' : saisis les mètres d\'eau à la main ci-dessous.</p>'; return; }
     const d = p.km < 1 ? 'moins de 1 km' : Math.round(p.km) + ' km';
     let lo = num('f_waterMin'), hi = num('f_waterMax');
     if (lo == null) lo = p.pbma; if (hi == null) hi = p.phma;

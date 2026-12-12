@@ -30,7 +30,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 
 ### D. Précision par point
 - [~] **D1. Hiérarchie des sources, affichée à l'écran** (10/12 : fait aussi dans Alertes (heure des prévisions, avertissement sur la session, spot sans prévision signalé) et dans « J'ai surfé » (source, distance, heure, gardé dans le carnet si le point est loin), testé en simulation, À VÉRIFIER sur téléphone ; 8/12 : source, distance du point calculé et heure du téléchargement écrits dans la fiche d'un spot, d'un spot connu et d'un point de la carte Conditions ; mise en garde si le point de houle est à plus de 10 km ou la prévision vieille de plus de 3 h ; testé en simulation, À VÉRIFIER sur téléphone avec le vrai service Open-Meteo. Reste : niveau « mesure » quand les bouées existeront (C1) ; « modèle côtier / mondial » non affiché car l'appli ne sait pas quel modèle Open-Meteo a utilisé) : bouée proche (mesure) > modèle côtier > modèle mondial ; toujours écrire la source et la distance.
-- [ ] **D2. Fiche d'un point : « Mes sources »** : port de marée, bouée, modèle utilisé, avec possibilité de les changer.
+- [~] **D2. Fiche d'un point : « Mes sources »** (12/12 : fait pour mes spots — port de marée au choix (gardé avec le spot et repris par Marées, « J'ai surfé » et les curseurs de hauteur d'eau), lien de bouée, modèle affiché ; testé en simulation, À VÉRIFIER sur téléphone. Reste : spots connus et points de la carte ; le modèle n'est pas modifiable, il n'y en a qu'un) : port de marée, bouée, modèle utilisé, avec possibilité de les changer.
 
 ### E. Demandes d'Enzo du 21/11 (suite)
 - [~] **E1. Marée exacte : surcote et décote** (24/11 : case + courbe pointillée + « ? » dans Marées, estimation par la pression seule ; reste : effet du vent, validation REFMAR, surcote dans J'ai surfé et les spots)  : corriger la marée prévue avec la pression atmosphérique (environ 1 hPa en moins = 1 cm d'eau en plus) et le vent (poussée vers la côte), à partir des prévisions météo ; afficher « marée prévue + surcote/décote = hauteur attendue » avec un petit point « ? » qui explique en français simple ce que sont la surcote (l'eau monte plus haut que prévu : basse pression, vent vers la côte) et la décote (l'inverse). À valider contre les relevés de marégraphes (REFMAR en France, si accès libre) ; dire que c'est une estimation.
@@ -255,3 +255,9 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [ ] Notifications : ajouter « houle calculée à N km » au message quand le point calculé est loin
 - [ ] Alertes : actualiser tout seul les prévisions de plus de 3 h quand on revient sur l'appli (retour au premier plan)
 - [ ] J'ai surfé : prévenir aussi quand l'heure est celle d'un autre fuseau (session notée depuis la France pour un spot lointain)
+
+## Idées ajoutées le 12/12
+- [ ] « Mes sources » : après avoir changé de port, proposer un bouton « Recaler mes mètres d'eau sur ce port » (avec confirmation, jamais tout seul)
+- [ ] Lien de partage d'un spot : y joindre le port de marée choisi
+- [ ] Lire à voix haute le port de marée du spot avec le bouton « Écouter »
+

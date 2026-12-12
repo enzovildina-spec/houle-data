@@ -108,7 +108,7 @@
       '<div class="grid2">' + num('cl_per', 'Période min (s)', CFG.periodMin, 1, 0) + num('cl_perMax', 'Période max (s), 0 = sans limite', CFG.periodMax, 1, 0) + '</div><div class="grid2">' + num('cl_wind', 'Vent max (km/h)', CFG.windMax, 1, 0) + '<span></span></div>' +
       '<label class="fld">Marée<select id="cl_tide">' + optHtml(TIDES, CFG.tide) + '</select></label>' +
       '<details id="clsWater" class="cal"><summary>Hauteur d\'eau et coefficient (comme marée.info)</summary><div id="tideGauge"></div>' +
-      '<input id="f_coords" type="hidden" value="' + esc(U.fmtCoords(s.lat, s.lon)) + '"><input id="f_waterMin" type="hidden"><input id="f_waterMax" type="hidden"><input id="f_waterRef" type="hidden"><input id="f_tideK" type="hidden"><input id="f_coefMin" type="hidden"><input id="f_coefMax" type="hidden"><input id="f_coefScale" type="hidden"></details></div>' +
+      '<input id="f_coords" type="hidden" value="' + esc(U.fmtCoords(s.lat, s.lon)) + '"><input id="f_tidePort" type="hidden" value="' + esc((s.rules && s.rules.tidePort) || '') + '"><input id="f_waterMin" type="hidden"><input id="f_waterMax" type="hidden"><input id="f_waterRef" type="hidden"><input id="f_tideK" type="hidden"><input id="f_coefMin" type="hidden"><input id="f_coefMax" type="hidden"><input id="f_coefScale" type="hidden"></details></div>' +
       '<div class="dlg-actions"><button class="btn" data-act="clsSkip">Passer</button><button class="btn" data-act="clsLater" title="Range ce spot hors de la liste ; tu pourras le reprendre">Plus tard</button><span class="sp"></span><button class="btn btn-primary" id="clsOk" data-act="clsSave" disabled>Valider et suivant</button></div>';
     showOnMap(s);
     if (A.sec) A.sec.detach();

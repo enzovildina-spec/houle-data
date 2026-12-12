@@ -148,6 +148,10 @@ a { color: var(--sea); }
 .srcs { margin: 8px 0; font-size: 12.5px; color: var(--ink-2); overflow-wrap: anywhere; }
 .srcs summary { cursor: pointer; padding: 6px 0; }
 .srcs ul { margin: 2px 0 6px; padding-left: 18px; }
+.mysrc { margin: 8px 0; }
+.mysrc summary { cursor: pointer; padding: 8px 0; font-size: 13px; }
+.mysrc select { max-width: 100%; }
+.mysrc .srcs-warn { font-size: 12.5px; }
 .srcs-warn { margin: 4px 0; padding: 6px 10px; border-left: 4px solid #e08a1e; border-radius: 6px; background: rgba(224,138,30,.12); }
 .cam { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 8px 0; }
 .cam .fine { margin: 0; overflow-wrap: anywhere; }

@@ -962,3 +962,22 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
   console.log('ok  sources : alertes et « J\'ai surfé »');
 })().catch((e) => { console.error(e); process.exit(1); });
 
+// Mes sources (D2) : port préféré d'un spot
+{
+  require('../src/js/ports.js');
+  const P = globalThis.Houle.ports;
+  const brest = P.indexByName('Brest');
+  assert.strictEqual(P.LIST[+brest][0], 'Brest');
+  assert.strictEqual(P.indexByName('Atlantide'), '');
+  assert.strictEqual(P.indexByName(undefined), '');
+  assert.strictEqual(P.prefIndex(null), '');
+  assert.strictEqual(P.prefIndex({ tidePort: 'Brest' }), brest);
+  assert.strictEqual(P.choose(48.36, -4.7, P.prefIndex({})).name, 'Camaret-sur-Mer', 'sans choix : le plus proche');
+  const man = P.choose(48.36, -4.7, P.prefIndex({ tidePort: 'Brest' }));
+  assert.ok(man.name === 'Brest' && man.manual && man.km > 10);
+  const by = P.byDistance(48.36, -4.7);
+  assert.strictEqual(by.length, P.LIST.length);
+  assert.ok(by[0].name === 'Camaret-sur-Mer' && by.every((p, i) => !i || p.km >= by[i - 1].km));
+  console.log('ok  mes sources : port préféré du spot');
+}
+

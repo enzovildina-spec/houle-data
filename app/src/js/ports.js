@@ -47,5 +47,10 @@
     if (!sum || typeof sum.name !== 'string' || !sum.name) return '';
     return 'Port de ' + sum.name + (sum.manual ? ' (choisi)' : Number.isFinite(sum.km) ? ' (' + (sum.km < 1 ? '< 1' : sum.km) + ' km)' : '');
   }
-  H.ports = { LIST, MAX_KM, km, nearest, pick, choose, label, summary, summaryLabel };
+  /* port préféré d'un spot (rules.tidePort = son nom, pour survivre à un changement de la liste) -> index en texte, '' si automatique */
+  const indexByName = (name) => { const i = LIST.findIndex((p) => p[0] === name); return i < 0 ? '' : String(i); };
+  const prefIndex = (rules) => indexByName(rules && rules.tidePort);
+  /* tous les ports, du plus proche au plus loin */
+  const byDistance = (lat, lon) => LIST.map((p, i) => ({ index: i, name: p[0], km: km(lat, lon, p[1], p[2]) })).sort((a, b) => a.km - b.km);
+  H.ports = { LIST, MAX_KM, km, nearest, pick, choose, label, summary, summaryLabel, indexByName, prefIndex, byDistance };
 })();

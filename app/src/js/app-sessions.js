@@ -24,17 +24,20 @@
     if (ST.spotId && ST.spotId !== OTHER) { const sp = spotOf(ST.spotId); return sp ? { id: sp.id, name: sp.name, lat: sp.lat, lon: sp.lon, rules: sp.rules, spot: sp } : null; }
     return ST.place ? { id: '', name: ST.place.name, lat: ST.place.lat, lon: ST.place.lon, rules: null, spot: null } : null;
   };
-  const tideLine = (w) => (w && H.ports ? 'Marée : ' + H.ports.label(H.ports.choose(w.lat, w.lon, ST.port)) + '. Heures de marée : modèle Open-Meteo au point choisi (pas les horaires du port).' : '');
+  /* port retenu : celui choisi dans cet écran, sinon le port préféré du spot (« Mes sources »), sinon automatique */
+  const prefPort = (w) => (H.ports ? H.ports.prefIndex(w && w.rules) : '');
+  const portOf = (w) => (ST.port !== '' ? ST.port : prefPort(w));
+  const tideLine = (w) => (w && H.ports ? 'Marée : ' + H.ports.label(H.ports.choose(w.lat, w.lon, portOf(w))) + '. Heures de marée : modèle Open-Meteo au point choisi (pas les horaires du port).' : '');
   /* calage de la hauteur d'eau pour le lieu et le port actuellement choisis */
   const applyWater = () => {
     const w = where();
-    ST.cal = w && ST.model ? SE.waterCalib(SE.levelsPort(w.lat, w.lon, ST.port), ST.model, ST.day) : null;
+    ST.cal = w && ST.model ? SE.waterCalib(SE.levelsPort(w.lat, w.lon, portOf(w)), ST.model, ST.day) : null;
     if (ST.hours) ST.hours = SE.withWater(ST.hours, ST.cal);
   };
   const waterNote = () => {
     const c = ST.cal;
     if (!c) {
-      const w = where(), p = w && SE.levelsPort(w.lat, w.lon, ST.port);
+      const w = where(), p = w && SE.levelsPort(w.lat, w.lon, portOf(w));
       return '<p class="fine" id="seWater">Hauteur d\'eau indisponible (' + (p ? 'la correction par le port n\'a pas pu être calculée' : 'pas de port connu assez près') + '). « Marée » = niveau du modèle mondial : 0 = niveau moyen, positif = plutôt haute, négatif = plutôt basse.</p>';
     }
     const pc = Math.round((c.k - 1) * 100);
@@ -90,7 +93,7 @@
       const edit = H.ports && !(ST.portEdit || ST.port !== '');
       out += '<p class="fine"><span id="seTideSrc">' + esc(tideLine(w)) + '</span>' + (edit ? ' <button type="button" class="btn btn-small" data-act="sePortEdit">Changer de port</button>' : '') + '</p>';
       if (H.ports) {
-        if (ST.portEdit || ST.port !== '') out += '<label class="fld">Port de marée<select id="se_port"><option value="">Le plus proche (automatique)</option>' + H.ports.LIST.map((p, i) => '<option value="' + i + '"' + (String(i) === String(ST.port) ? ' selected' : '') + '>' + esc(p[0]) + '</option>').join('') + '</select></label>';
+        if (ST.portEdit || ST.port !== '') out += '<label class="fld">Port de marée<select id="se_port"><option value="' + (prefPort(w) === '' ? '' : 'auto') + '">Le plus proche (automatique)</option>' + H.ports.LIST.map((p, i) => '<option value="' + i + '"' + (String(i) === String(portOf(w)) ? ' selected' : '') + '>' + esc(p[0]) + '</option>').join('') + '</select></label>';
       }
     }
     if (ST.error) out += '<p class="knote" role="alert">' + esc(ST.error) + '</p>';
@@ -145,7 +148,7 @@
   function openForm(spotId) {
     ST.spotId = spotId || ''; ST.place = null;
     if (!ST.date) ST.date = U.ymd(new Date(Date.now() - 86400000));
-    ST.hours = null; ST.marks = {}; ST.error = ''; ST.editId = ''; ST.note = ''; ST.found = []; ST.searchMsg = ''; ST.showSearch = false; ST.port = '';
+    ST.hours = null; ST.marks = {}; ST.error = ''; ST.editId = ''; ST.note = ''; ST.found = []; ST.searchMsg = ''; ST.showSearch = false; ST.port = ''; ST.portEdit = false;
     if (spotId) A.dialog.open(formHtml(), mountFrise);
     else A.actions.sePickMap();   // « J'ai surfé » : on va direct sur la carte pour dire où
   }
@@ -207,7 +210,7 @@
       const key = asked();
       try {
         // la marée sur 2 mois ne sert qu'à caler le port : si elle manque ou tarde, on garde la marée du modèle
-        const model = H.tidelevels && SE.levelsPort(sp.lat, sp.lon, ST.port) ? Promise.race([H.tidelevels.fetchModel(sp.lat, sp.lon).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), 12000))]) : null;
+        const model = H.tidelevels && SE.levelsPort(sp.lat, sp.lon, portOf(sp)) ? Promise.race([H.tidelevels.fetchModel(sp.lat, sp.lon).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), 12000))]) : null;
         const [all, md] = await Promise.all([SE.fetchPast(sp.lat, sp.lon, ST.date), model]);
         const hrs = SE.sessionHours(all, ST.from, ST.to);
         if (!hrs.length) throw new Error('Pas de données pour ces heures.');
@@ -273,7 +276,7 @@
       ST.hours.forEach((x) => { if (ST.marks[x.h]) marks[x.h] = ST.marks[x.h]; });
       await SE.book.save({
         id: U.uid(), spotId: sp.id || '', spotName: sp.name, lat: sp.lat, lon: sp.lon, date: ST.date, from: ST.from, to: ST.to, marks, note: ST.note.trim(),
-        port: H.ports ? H.ports.summary(H.ports.choose(sp.lat, sp.lon, ST.port)) : null,
+        port: H.ports ? H.ports.summary(H.ports.choose(sp.lat, sp.lon, portOf(sp))) : null,
         water: ST.cal,
         waveKm: waveKm(),
         hours: ST.hours.map((x) => ({ h: x.h, wave: x.wave, period: x.period, waveDir: x.waveDir, wind: x.wind, windDir: x.windDir, tide: x.tide, water: x.water })),

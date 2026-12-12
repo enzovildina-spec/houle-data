@@ -94,9 +94,9 @@
   }
 
   /* pour n'importe quel point (spot, spot connu, point de la carte) : port le plus proche et bouton vers la marée de ce point */
-  function refBlock(lat, lon, name) {
+  function refBlock(lat, lon, name, portIndex) {
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return '';
-    const near = H.ports.nearest(lat, lon);
+    const near = H.ports.choose(lat, lon, portIndex);
     return '<p class="fine pt-tide">Marée : ' + esc(near ? H.ports.label(near) : H.ports.label(null)) + '. <button type="button" class="btn btn-small" data-act="tidePoint" data-lat="' + lat + '" data-lon="' + lon + '" data-name="' + esc(name || 'Point de la carte') + '">🌙 Voir la marée ici</button></p>';
   }
 
@@ -111,7 +111,7 @@
     if (T.status === 'loading') out += '<p class="fine" aria-live="polite">Chargement de la marée…</p>';
     if (T.status === 'error') out += '<p class="cp-warn" role="note">' + esc(T.error) + '</p>';
     if (T.status === 'ok' && T.data) {
-      const isPort = T.place.key && T.place.key[0] === 'p', near = isPort ? null : H.ports.nearest(T.place.lat, T.place.lon);
+      const isPort = T.place.key && T.place.key[0] === 'p', mine = !isPort && T.place.key && T.place.key[0] === 's' ? S.spots[+T.place.key.slice(1)] : null, near = isPort ? null : H.ports.choose(T.place.lat, T.place.lon, H.ports.prefIndex(mine && mine.rules));
       out += '<p class="fine"><b>' + esc(T.place.name) + '</b> · heures locales du lieu</p>' +
         (isPort ? '' : '<p class="fine tide-near" id="tideNear">Marée de référence : ' + esc(H.ports.label(near)) + '. ' + (near ? '<button class="btn btn-small" data-act="tidePort" data-i="' + near.index + '">Voir ce port</button> ' : '') + 'Les heures ci-dessous viennent du modèle mondial Open-Meteo au point choisi, pas des horaires du port.</p>') + surgeBlock(T.data) + curve(T.data) + '<ul class="tide-list">' + days(T.data) + '</ul>' +
         '<p class="fine">Hauteurs par rapport au niveau moyen de la mer (pas au zéro des cartes marines). Modèle mondial d\'Open-Meteo : c\'est un ordre de grandeur, les heures peuvent varier de 15 à 30 minutes et les hauteurs davantage près des côtes (estuaires, baies). Pour l\'horaire officiel : <a href="https://maree.shom.fr/" target="_blank" rel="noopener">annuaire des marées du SHOM</a>.</p>';
