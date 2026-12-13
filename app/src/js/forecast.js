@@ -20,8 +20,18 @@
   /* ---------- récupération ---------- */
   const qs = (o) => Object.keys(o).map((k) => k + '=' + encodeURIComponent(o[k])).join('&');
 
+  const TIMEOUT_MS = 20 * 1000; // réseau faible sur la plage : on n'attend pas sans fin
+  const NO_NET = 'Pas de réseau, ou service de prévision injoignable.';
+
   async function fetchJson(f, url) {
-    const res = await f(url);
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctl && setTimeout(() => ctl.abort(), TIMEOUT_MS);
+    try { return await readJson(f, url, ctl); } finally { clearTimeout(timer); }
+  }
+
+  async function readJson(f, url, ctl) {
+    let res;
+    try { res = await f(url, ctl ? { signal: ctl.signal } : undefined); } catch (e) { throw new Error(NO_NET); }
     let body = null;
     try { body = await res.json(); } catch (e) { /* ignore */ }
     if (!res.ok) throw new Error((body && body.reason) || 'Service de prévision indisponible (' + res.status + ')');
@@ -49,20 +59,37 @@
     });
     // point réellement calculé par chaque modèle (affiché dans « d'où vient la prévision »)
     const src = H.sources ? { wave: H.sources.gridPoint(marine), wind: H.sources.gridPoint(wind) } : null;
-    return { hours, src, fetchedAt: Date.now() };
+    const out = { hours, src, fetchedAt: Date.now() };
+    if (typeof marine.utc_offset_seconds === 'number') out.utcOffset = marine.utc_offset_seconds; // pour savoir quel jour on est sur le spot
+    return out;
   }
 
   const CACHE_MS = 45 * 60 * 1000;
+  const KEEP_MS = 48 * 60 * 60 * 1000; // au-delà, une prévision gardée n'est plus montrée
+
+  /* une prévision gardée de la veille commence hier : on retire les jours passés (date du lieu), sinon « demain » serait faux */
+  function fromToday(data, now) {
+    if (!data || !Array.isArray(data.hours)) return null;
+    const today = typeof data.utcOffset === 'number' ? new Date(now + data.utcOffset * 1000).toISOString().slice(0, 10) : U.ymd(new Date(now));
+    const hours = data.hours.filter((x) => x.date >= today);
+    return hours.length ? Object.assign({}, data, { hours }) : null;
+  }
+
+  /* prévision récente gardée sur l'appareil, sinon téléchargement ; si le téléchargement échoue,
+     la dernière prévision gardée est rendue avec stale: true (l'écran doit le dire) */
   async function getForecast(lat, lon, opts) {
     const key = 'houle.fc.2.' + lat.toFixed(2) + ',' + lon.toFixed(2);
-    const force = opts && opts.force;
-    if (!force) {
-      try {
-        const c = JSON.parse(localStorage.getItem(key) || 'null');
-        if (c && Date.now() - c.fetchedAt < CACHE_MS) return c;
-      } catch (e) { /* cache indisponible */ }
+    const force = opts && opts.force, now = (opts && opts.now) || Date.now();
+    let kept = null;
+    try { kept = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { /* cache indisponible */ }
+    if (kept && !(now - kept.fetchedAt < KEEP_MS)) kept = null;
+    const usable = fromToday(kept, now);
+    if (!force && usable && now - usable.fetchedAt < CACHE_MS) return usable;
+    let data;
+    try { data = await fetchForecast(lat, lon, opts); } catch (e) {
+      if (!usable) throw e;
+      return Object.assign({}, usable, { stale: true });
     }
-    const data = await fetchForecast(lat, lon, opts);
     try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) { /* plein ou bloqué */ }
     return data;
   }

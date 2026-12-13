@@ -62,7 +62,8 @@
     const f = S.fc[s.id];
     if (!f || f.status === 'loading' && !f.days) return '<div class="strip is-loading" aria-label="Chargement de la prévision">' + '<div class="cell"></div>'.repeat(8) + '</div>';
     if (f.status === 'error') return '<div class="fc-error"><span>' + esc(f.error) + '</span><button class="btn btn-small" data-act="retry" data-id="' + esc(s.id) + '">Réessayer</button></div>';
-    return '<div class="strip' + (f.status === 'loading' ? ' is-stale' : '') + '">' + f.days.map((d, i) => cell(d, f.days, i)).join('') + '</div>';
+    const old = f.stale ? '<div class="fc-old" role="status"><span>⚠️ ' + esc(H.sources.staleText(f.fetchedAt)) + '</span><button class="btn btn-small" data-act="retry" data-id="' + esc(s.id) + '">Réessayer</button></div>' : '';
+    return old + '<div class="strip' + (f.status === 'loading' ? ' is-stale' : '') + '">' + f.days.map((d, i) => cell(d, f.days, i)).join('') + '</div>';
   }
 
   const DISC = { s: ['Surf', 'surf'], b: ['Bodyboard', 'body'], l: ['Longboard', 'long'] };
@@ -199,7 +200,7 @@
   /* origine des prévisions (D1) : une ligne en tête, une étiquette sur la session concernée */
   const sourcesOverview = () => {
     const fol = S.spots.filter((x) => H.spotclass.isFollowed(x) && A.inNear(x) && S.fc[x.id]);
-    return H.sources.overview(fol.filter((x) => S.fc[x.id].days).map((x) => S.fc[x.id].fetchedAt), fol.filter((x) => S.fc[x.id].status === 'error').map((x) => x.name), Date.now());
+    return H.sources.overview(fol.filter((x) => S.fc[x.id].days).map((x) => S.fc[x.id].fetchedAt), fol.filter((x) => S.fc[x.id].status === 'error').map((x) => x.name), Date.now(), fol.filter((x) => S.fc[x.id].days && S.fc[x.id].stale).length);
   };
   A.sourcesWarnings = () => sourcesOverview().warn;
   const sourcesHead = () => {
@@ -208,7 +209,7 @@
   };
   const sourceTag = (sp) => {
     const f = sp && S.fc[sp.id];
-    const t = f ? H.sources.tag({ lat: sp.lat, lon: sp.lon, src: f.src, fetchedAt: f.fetchedAt }) : '';
+    const t = f ? H.sources.tag({ lat: sp.lat, lon: sp.lon, src: f.src, fetchedAt: f.fetchedAt, stale: f.stale }) : '';
     return t ? '<span class="al-src">⚠️ ' + esc(t) + '</span>' : '';
   };
 
@@ -268,7 +269,12 @@
     select(el) { const id = el.dataset.id; if (S.selectedId === id) { S.selectedId = null; A.render(); } else A.selectSpot(id, true); },
     edit(el) { A.openSpotDialog(S.spots.find((s) => s.id === el.dataset.id)); },
     async retry(el) { const s = S.spots.find((x) => x.id === el.dataset.id); if (s) { await A.refreshForecasts(true, s); } },
-    async refreshAll() { A.toast('Mise à jour des prévisions…'); await A.refreshForecasts(true); A.toast('Prévisions à jour'); },
+    async refreshAll() {
+      A.toast('Mise à jour des prévisions…');
+      await A.refreshForecasts(true);
+      const bad = S.spots.some((x) => H.spotclass.isFollowed(x) && S.fc[x.id] && (S.fc[x.id].stale || S.fc[x.id].status === 'error'));
+      A.toast(bad ? 'Certaines prévisions n\'ont pas pu être actualisées' : 'Prévisions à jour', bad ? 'error' : undefined);
+    },
     async notif() { const r = await Notification.requestPermission(); A.toast(r === 'granted' ? 'Notifications activées' : 'Notifications non activées'); A.render(); },
     async export() {
       const data = await S.store.exportAll();

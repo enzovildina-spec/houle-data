@@ -962,6 +962,49 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
   console.log('ok  sources : alertes et « J\'ai surfé »');
 })().catch((e) => { console.error(e); process.exit(1); });
 
+// Hors connexion : la dernière prévision gardée est rendue, signalée, sans les jours passés
+(async () => {
+  const F = globalThis.Houle.forecast, SR = globalThis.Houle.sources;
+  const mem = {}, before = globalThis.localStorage;
+  globalThis.localStorage = { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } };
+  const t0 = Date.parse('2026-12-10T17:00:00Z');
+  const times = [];
+  for (let d = 10; d < 18; d++) for (let h = 0; h < 24; h++) times.push('2026-12-' + d + 'T' + String(h).padStart(2, '0') + ':00');
+  const col = (v) => times.map(() => v);
+  let calls = 0;
+  const up = async (u) => { calls++; return { ok: true, json: async () => ({ latitude: 47.8, longitude: -4.4, utc_offset_seconds: 3600, hourly: u.indexOf('marine') !== -1 ? { time: times, wave_height: col(1.4), wave_period: col(11), wave_direction: col(285) } : { time: times, wind_speed_10m: col(10), wind_direction_10m: col(90) } }) }; };
+  const down = async () => { throw new TypeError('Failed to fetch'); };
+  const realNow = Date.now;
+  Date.now = () => t0;
+  const first = await F.getForecast(47.84, -4.35, { fetch: up, now: t0 });
+  Date.now = realNow;
+  assert.ok(!first.stale && first.utcOffset === 3600);
+  // moins de 45 min : gardée, sans nouvel appel ni mention
+  assert.ok(!(await F.getForecast(47.84, -4.35, { fetch: down, now: t0 + 10 * 60000 })).stale);
+  // le lendemain sans réseau : rendue, signalée, elle commence aujourd'hui
+  const old = await F.getForecast(47.84, -4.35, { fetch: down, now: t0 + 20 * 3600000 });
+  assert.ok(old.stale && old.fetchedAt === t0 && old.hours[0].date === '2026-12-11', JSON.stringify([old.stale, old.hours[0].date]));
+  assert.strictEqual(F.evaluateSpot(old, {})[0].date, '2026-12-11');
+  assert.ok(!JSON.parse(mem['houle.fc.2.47.84,-4.35']).stale, 'la mention n\'est pas enregistrée');
+  // jour du lieu, pas de l'appareil : 23 h 30 UTC = déjà le 11 sur le spot (+1 h)
+  const night = await F.getForecast(47.84, -4.35, { fetch: down, force: true, now: Date.parse('2026-12-10T23:30:00Z') });
+  assert.strictEqual(night.hours[0].date, '2026-12-11');
+  // plus de 48 h, ou jamais téléchargée : erreur en français, rien d'inventé
+  await assert.rejects(F.getForecast(47.84, -4.35, { fetch: down, now: t0 + 49 * 3600000 }), /Pas de réseau/);
+  await assert.rejects(F.getForecast(10, 10, { fetch: down, now: t0 }), /Pas de réseau/);
+  // service en panne (503) : même repli ; réseau revenu : plus de mention
+  assert.ok((await F.getForecast(47.84, -4.35, { fetch: async () => ({ ok: false, status: 503, json: async () => ({}) }), force: true, now: t0 + 3600000 })).stale);
+  assert.ok(!(await F.getForecast(47.84, -4.35, { fetch: up, force: true, now: t0 + 3600000 })).stale);
+  globalThis.localStorage = before;
+  // textes
+  const now = t0 + 20 * 3600000;
+  assert.ok(/prévision gardée sur cet appareil, téléchargée le 10\/12 à/.test(SR.staleText(t0, now)), SR.staleText(t0, now));
+  assert.ok(/Pas actualisée/.test(SR.describe({ lat: 47.84, lon: -4.35, fetchedAt: t0, now, stale: true }).warn[0]));
+  assert.strictEqual(SR.tag({ lat: 47.84, lon: -4.35, fetchedAt: now - 3600000, now, stale: true }), 'prévision pas actualisée');
+  assert.ok(/Actualisation impossible pour 2 spots/.test(SR.overview([now - 3600000], [], now, 2).warn[0]));
+  console.log('ok  hors connexion : dernière prévision gardée, datée, sans les jours passés');
+})().catch((e) => { console.error(e); process.exit(1); });
+
 // Mes sources (D2) : port préféré d'un spot
 {
   require('../src/js/ports.js');

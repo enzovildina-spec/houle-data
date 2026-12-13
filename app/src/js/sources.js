@@ -33,6 +33,8 @@
     return (d.toDateString() === n.toDateString() ? '' : 'le ' + d.getDate() + '/' + (d.getMonth() + 1) + ' ') + 'à ' + hm;
   }
   const whenText = (at, now) => { const t = atText(at, now); return t && 'téléchargée ' + t; };
+  /* actualisation impossible : on montre la prévision gardée et on le dit */
+  const staleText = (at, now) => 'Pas actualisée (réseau ou service en panne) : prévision gardée sur cet appareil' + (Number.isFinite(at) ? ', ' + whenText(at, now || Date.now()) : '') + '.';
   const ageText = (ms) => Math.floor(ms / 3600000) + ' h';
   const isFar = (km) => Number.isFinite(km) && km > FAR_KM;
   const isOld = (at, now) => Number.isFinite(at) && now - at > OLD_MS;
@@ -51,6 +53,7 @@
     lines.push('Vent : modèle Open-Meteo, point calculé ' + distText(wind) + '.');
     lines.push('Une mesure en direct (bouée, station de vent) est plus sûre qu\'une prévision. Houle n\'en recopie aucune pour l\'instant.');
     const warn = [];
+    if (info.stale) warn.push(staleText(info.fetchedAt, now));
     if (wave && isFar(wave.km)) warn.push(FAR_WARN);
     if (isOld(info.fetchedAt, now)) warn.push('Prévision vieille de ' + ageText(now - info.fetchedAt) + ' : actualise-la avant de partir.');
     return { summary: parts.join(' · '), lines, warn };
@@ -81,16 +84,18 @@
     const now = info.now || Date.now(), wave = offset(info.lat, info.lon, (info.src || {}).wave), out = [];
     if (wave && isFar(wave.km)) out.push('houle calculée à ' + shortDist(wave) + ' d\'ici');
     if (isOld(info.fetchedAt, now)) out.push('prévision vieille de ' + ageText(now - info.fetchedAt));
+    else if (info.stale) out.push('prévision pas actualisée');
     return out.join(' · ');
   }
 
   /* Alertes : d'où viennent toutes les prévisions affichées. times = heures de téléchargement, failed = noms des spots sans prévision */
-  function overview(times, failed, now) {
+  function overview(times, failed, now, stale) {
     const t = (times || []).filter(Number.isFinite), warn = [];
     let line = '';
     if (t.length) {
       const first = Math.min.apply(null, t), last = Math.max.apply(null, t);
       line = 'Prévisions calculées (modèle Open-Meteo), pas des mesures · ' + (last - first > 10 * 60000 ? 'la plus ancienne téléchargée ' : 'téléchargées ') + atText(first, now) + '.';
+      if (stale) warn.push('Actualisation impossible pour ' + stale + ' spot' + (stale > 1 ? 's' : '') + ' (réseau ou service en panne) : c\'est la prévision gardée sur cet appareil, sans nouvelle notification.');
       if (isOld(first, now)) warn.push('Prévision vieille de ' + ageText(now - first) + ' : touche « Actualiser » avant de partir.');
     }
     const f = failed || [];
@@ -106,5 +111,5 @@
       d.warn.map((w) => '<p class="srcs-warn">⚠️ ' + esc(w) + '</p>').join('') + '</div>';
   }
 
-  H.sources = { FAR_KM, OLD_MS, isFar, gridPoint, offset, whenText, describe, describePast, tag, overview, block };
+  H.sources = { FAR_KM, OLD_MS, isFar, isOld, gridPoint, offset, whenText, staleText, describe, describePast, tag, overview, block };
 })();

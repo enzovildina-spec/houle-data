@@ -36,7 +36,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [~] **E1. Marée exacte : surcote et décote** (24/11 : case + courbe pointillée + « ? » dans Marées, estimation par la pression seule ; reste : effet du vent, validation REFMAR, surcote dans J'ai surfé et les spots)  : corriger la marée prévue avec la pression atmosphérique (environ 1 hPa en moins = 1 cm d'eau en plus) et le vent (poussée vers la côte), à partir des prévisions météo ; afficher « marée prévue + surcote/décote = hauteur attendue » avec un petit point « ? » qui explique en français simple ce que sont la surcote (l'eau monte plus haut que prévu : basse pression, vent vers la côte) et la décote (l'inverse). À valider contre les relevés de marégraphes (REFMAR en France, si accès libre) ; dire que c'est une estimation.
 - [ ] **E2. Anémomètres / stations de vent en direct** près du spot (stations météo, sémaphores, bouées avec vent) : vent mesuré, rafales, heure du relevé, à côté de la prévision ; même logique que les bouées (source libre, la plus proche, distance affichée).
 - [x] **E3. Webcams de spots** (5/12 : lien choisi à la main par spot ; bouton dans la fiche, repère 📹 sur la carte (on touche le spot puis le bouton), lien sur l'alerte du jour, « Chercher une webcam » ; aucune image copiée ; testé en simulation, À VÉRIFIER sur téléphone. Pas fait : proposer toute seule une webcam proche) : lien ou image de webcams gratuites près du spot, cliquables depuis la fiche et la carte. À vérifier d'abord : conditions d'utilisation de chaque site (ne pas copier les images ni contourner un blocage ; un simple lien qui ouvre le site de la webcam est le plus sûr). Webcam « de référence » par spot, choisie à la main.
-- [ ] **E4. Tout ce qui rend les données plus claires et plus sûres** : pour chaque chiffre, la source, l'heure et la distance ; un indicateur de confiance simple (mesure en direct / modèle côtier / modèle mondial) ; code couleur identique partout.
+- [~] **E4. Tout ce qui rend les données plus claires et plus sûres** (13/12 : sans réseau ou service en panne, la dernière prévision gardée (48 h maximum) reste affichée avec son heure, sur le spot, dans Alertes et sur les spots connus ; pas de notification sur une prévision non actualisée ; actualisation toute seule au retour sur l'appli ou du réseau ; testé en simulation, À VÉRIFIER sur téléphone en mode avion. Reste : indicateur de confiance, code couleur commun, onglet Marées hors connexion) : pour chaque chiffre, la source, l'heure et la distance ; un indicateur de confiance simple (mesure en direct / modèle côtier / modèle mondial) ; code couleur identique partout.
 - [~] **E5. « Autour de moi » avec mes spots** (9/12 : tri du plus proche au plus loin et distance sur chaque ligne de Mes spots, testé en simulation, À VÉRIFIER sur téléphone ; reste : rayon sur les pastilles de la carte, choix du tri) : le rayon s'applique aussi à mes spots et au classement, trié du plus proche au plus loin (ou choix du tri) ; rayon aussi sur les pastilles de la carte.
 - [~] **E6. Spots « à classer » : pouvoir les mettre de côté** (7/12 : bouton « Plus tard » dans « Classer », bandeau « N spots mis de côté · Les reprendre », bandeau et « Classer » limités au rayon « Autour de moi » ; testé en simulation, À VÉRIFIER sur téléphone, surtout les 3 boutons en bas de la fiche sur petit écran. Reste : groupe/filtre par pays, « Classer ceux d'autour de moi d'abord ») : bouton « Passer / plus tard » qui les range hors de la liste principale (ex. les spots d'Indonésie), filtre ou groupe par pays/région, « Classer ceux d'autour de moi d'abord » ; le bandeau « N spots à classer » ne compte que ceux du rayon choisi.
 - [x] **E7. Onglet Week-end : DÉCIDÉ le 21/11 avec Enzo, on l'oublie.** À faire : le masquer de la barre d'onglets (sans supprimer le code ni les tests, au cas où), et ne plus le mentionner dans l'accueil. Ne rien investir de plus dessus.
@@ -241,7 +241,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [ ] Fiche « Classer » : vérifier sur petit téléphone en gros texte que « Passer / Plus tard / Valider » ne dépassent pas (ajouter le contrôle dans smoke.py)
 
 ## Idées ajoutées le 8/12
-- [ ] Hors connexion ou service en panne : montrer la dernière prévision gardée sur l'appareil, avec « prévision d'hier à 18 h » bien visible, au lieu du seul message d'erreur
+- [x] (fait le 13/12, voir E4) Hors connexion ou service en panne : montrer la dernière prévision gardée sur l'appareil, avec « prévision d'hier à 18 h » bien visible, au lieu du seul message d'erreur
 - [x] Alertes : une ligne « d'après une prévision téléchargée à … » et l'avertissement « point de houle loin » sur le spot concerné (fait le 10/12, testé en simulation, À VÉRIFIER sur téléphone)
 - [ ] Après essai réel : vérifier sur 10 spots à quelle distance tombe le point de houle, régler le seuil de 10 km, et signaler les spots abrités où ce point est de l'autre côté d'un cap ou d'une île
 
@@ -253,11 +253,16 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 ## Idées ajoutées le 10/12
 - [x] Très gros texte + grands boutons : les onglets se superposaient et « + J'ai surfé » sortait de l'écran (corrigé le 10/12 : ils passent à la ligne, À VÉRIFIER sur téléphone)
 - [ ] Notifications : ajouter « houle calculée à N km » au message quand le point calculé est loin
-- [ ] Alertes : actualiser tout seul les prévisions de plus de 3 h quand on revient sur l'appli (retour au premier plan)
+- [x] (fait le 13/12) Alertes : actualiser tout seul les prévisions de plus de 3 h quand on revient sur l'appli (retour au premier plan)
 - [ ] J'ai surfé : prévenir aussi quand l'heure est celle d'un autre fuseau (session notée depuis la France pour un spot lointain)
 
 ## Idées ajoutées le 12/12
 - [ ] « Mes sources » : après avoir changé de port, proposer un bouton « Recaler mes mètres d'eau sur ce port » (avec confirmation, jamais tout seul)
 - [ ] Lien de partage d'un spot : y joindre le port de marée choisi
 - [ ] Lire à voix haute le port de marée du spot avec le bouton « Écouter »
+
+## Idées ajoutées le 13/12
+- [ ] Marées hors connexion : garder la dernière courbe du port choisi et l'afficher avec sa date (aujourd'hui seules les prévisions de houle et de vent sont gardées)
+- [ ] Appli ouverte sans réseau : la carte et ses bibliothèques (Leaflet) ne sont pas dans la mémoire hors connexion ; les y mettre (ou les inclure dans l'appli) pour que tout s'ouvre en mode avion
+- [ ] Avant de partir : bouton « Garder les prévisions de mes spots » qui rafraîchit tout et confirme « prêt pour la plage sans réseau »
 

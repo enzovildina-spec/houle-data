@@ -77,7 +77,7 @@
     const sp = S.spots.find((x) => x.id === id);
     if (!sp) return;
     const f = S.fc[id];
-    AX.speak(AX.spotSpeech(sp, f && f.days));
+    AX.speak((f && f.stale ? H.sources.staleText(f.fetchedAt) + ' ' : '') + AX.spotSpeech(sp, f && f.days));
   };
 
   Object.assign(A.actions, {

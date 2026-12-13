@@ -96,6 +96,7 @@
     try { seen = JSON.parse(localStorage.getItem('houle.notified') || '[]'); } catch (e) { /* ignore */ }
     S.alerts.forEach((a) => {
       if (seen.indexOf(a.key) !== -1) return;
+      if (S.fc[a.spotId] && S.fc[a.spotId].stale) return; // pas de notification sur une prévision non actualisée
       try { new Notification('Houle', { body: F.alertText(a) }); } catch (e) { /* ignore */ }
       seen.push(a.key);
     });
@@ -107,7 +108,7 @@
     A.scheduleRender();
     try {
       const data = await F.getForecast(spot.lat, spot.lon, { force: !!force });
-      S.fc[spot.id] = { status: 'ok', days: F.evaluateSpot(data, spot.rules), src: data.src, fetchedAt: data.fetchedAt };
+      S.fc[spot.id] = { status: 'ok', days: F.evaluateSpot(data, spot.rules), src: data.src, fetchedAt: data.fetchedAt, stale: !!data.stale };
     } catch (e) {
       S.fc[spot.id] = { status: 'error', error: e.message };
     }
@@ -125,11 +126,33 @@
     A.scheduleRender();
   };
 
+  /* retour sur l'appli ou réseau retrouvé : on reprend ce qui est ancien, en panne ou manquant (au plus une fois par minute) */
+  let resumedAt = 0;
+  A.needsRefresh = (f, now) => !f || f.status === 'error' || (f.status === 'ok' && (f.stale || H.sources.isOld(f.fetchedAt, now)));
+  A.resume = async () => {
+    const now = Date.now();
+    if (document.hidden || !S.store || now - resumedAt < 60 * 1000) return;
+    const list = S.spots.filter((x) => H.spotclass.isFollowed(x) && A.needsRefresh(S.fc[x.id], now));
+    if (!list.length) return;
+    resumedAt = now;
+    let i = 0;
+    const worker = async () => { while (i < list.length) await loadForecast(list[i++], false); };
+    await Promise.all([worker(), worker(), worker()]);
+    computeAlerts();
+    notifyNew();
+    A.scheduleRender();
+  };
+
   /* ---------- carte ---------- */
   A.syncMap = () => {
     const m = S.mapObj;
     if (!m || !m.ready) return;
-    m.setSpots(S.spots, A.spotState, S.selectedId, A.emojiForSpot, (x) => (S.simple && S.fc[x.id] && S.fc[x.id].days ? H.simple.tip(x.name, S.fc[x.id].days) : null));
+    m.setSpots(S.spots, A.spotState, S.selectedId, A.emojiForSpot, (x) => {
+      const f = S.fc[x.id];
+      if (!S.simple || !f || !f.days) return null;
+      const t = H.simple.tip(x.name, f.days);
+      return f.stale ? Object.assign({}, t, { detail: t.detail + ' (ancienne prévision)' }) : t;
+    });
     const open = S.openMapId && S.mapSpots[S.openMapId];
     m.setShared(open ? open.map((x) => ({ key: x.id, name: x.snapshot.name || 'Spot', lat: x.snapshot.lat, lon: x.snapshot.lon })) : []);
   };
@@ -323,6 +346,8 @@
     setInterval(() => { if (!document.hidden && S.spots.length) A.refreshForecasts(false); }, 30 * 60 * 1000);
     setInterval(() => { if (!document.hidden && S.store && S.store.social && S.me) A.refreshSocial(); }, 60 * 1000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && S.store && S.store.social && S.me) A.refreshSocial(); });
+    document.addEventListener('visibilitychange', () => { A.resume().catch(A.fail); });
+    window.addEventListener('online', () => { resumedAt = 0; A.resume().catch(A.fail); });
     window.addEventListener('resize', () => S.mapObj && S.mapObj.invalidate());
   };
 })();

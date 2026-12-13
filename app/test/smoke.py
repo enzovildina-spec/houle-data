@@ -725,6 +725,23 @@ with sync_playwright() as p:
     check("aucune alerte possible" in pa.inner_text(".al-warn"), "alertes : prévision manquante signalée")
     check("Il en manque" in pa.content(), "alertes : « aucune alerte » ne cache pas une panne")
     check(pa.evaluate("document.documentElement.scrollWidth") <= 390, "alertes : rien ne dépasse sur téléphone")
+    # hors connexion : la dernière prévision gardée reste affichée, datée ; retour sur l'appli = nouvel essai
+    pa.evaluate("id => { const A = Houle.app; A.S.tab = 'spots'; A.S.selectedId = id; A.render(); return A.refreshForecasts(true, A.S.spots.find(s => s.id === id)); }", wid)
+    pa.route("**/*open-meteo.com/**", lambda r: r.abort())
+    pa.evaluate("id => Houle.app.refreshForecasts(true, Houle.app.S.spots.find(s => s.id === id))", wid)
+    pa.wait_for_selector(".spot.is-selected .fc-old", timeout=5000)
+    old = pa.inner_text(".spot.is-selected .fc-old")
+    check("prévision gardée sur cet appareil" in old and "téléchargée" in old and pa.locator(".spot.is-selected .strip .cell").count() >= 1, "hors connexion : prévision gardée affichée avec son heure (%s)" % old[:90])
+    check(pa.locator(".spot.is-selected .fc-error").count() == 0, "hors connexion : pas de simple message d'erreur")
+    check(pa.evaluate("document.documentElement.scrollWidth") <= 390, "hors connexion : rien ne dépasse sur téléphone")
+    pa.evaluate("Houle.app.S.tab = 'alerts'; Houle.app.render()")
+    check("Actualisation impossible" in pa.inner_text("#panelBody"), "hors connexion : signalé aussi dans Alertes")
+    pa.unroute("**/*open-meteo.com/**")
+    pa.evaluate("window.dispatchEvent(new Event('online'))")
+    pa.wait_for_function("id => Houle.app.S.fc[id] && Houle.app.S.fc[id].status === 'ok' && !Houle.app.S.fc[id].stale", arg=wid, timeout=8000)
+    check("Actualisation impossible" not in pa.inner_text("#panelBody"), "réseau retrouvé : prévision actualisée toute seule")
+    pa.evaluate("id => { const f = Houle.app.S.fc[id]; f.fetchedAt = Date.now() - 4 * 3600000; }", wid)
+    check(pa.evaluate("id => Houle.app.needsRefresh(Houle.app.S.fc[id], Date.now())", wid), "retour sur l'appli : une prévision de plus de 3 h est à reprendre")
     # petit téléphone : la page n'est jamais plus large que l'écran, même en « très gros texte »
     for w, big in ((320, False), (360, False), (390, False), (360, True)):
         ph = b.new_page(viewport={"width": w, "height": 740}, is_mobile=True, has_touch=True)
