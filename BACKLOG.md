@@ -12,7 +12,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 
 ### A. Simplifier l'appli (elle n'est pas claire quand on arrive dessus)
 - [~] **A1. Carnet « J'ai surfé » bien visible** (21/11 : bouton « + J'ai surfé » dans la barre d'onglets, fait et testé en simulation, À VÉRIFIER sur téléphone ; 24/11 : recherche par nom + point sur la carte + spots connus dans « J'ai surfé », fait et testé en simulation, À VÉRIFIER sur téléphone) : bouton principal toujours accessible (onglet ou gros bouton « + J'ai surfé » dans la barre du bas), pas caché dans Mes spots. Parcours en 3 gestes : où (spot ou point sur la carte) → quand → l'appli cherche les conditions toute seule.
-- [~] **A2. Écran d'accueil clair** (22/11 : menu ☰ avec une phrase par entrée et carte seule au départ sur téléphone, fait ; reste : regrouper les onglets, revoir les noms, retirer la barre d'onglets une fois le menu validé par Enzo) : 3 gros choix (Voir les conditions · Mes spots · J'ai surfé), une phrase d'explication chacun ; revoir les noms des onglets (Conditions, Marées, Week-end, Spots, Alertes…) et regrouper ce qui se ressemble.
+- [~] **A2. Écran d'accueil clair** (22/11 : menu ☰ avec une phrase par entrée et carte seule au départ sur téléphone, fait ; 14/12 : 3 gros choix en tête du menu, le reste rangé par famille, pastille des alertes dans le menu, onglet renommé « Mes spots », testé en simulation, À VÉRIFIER sur téléphone ; reste seulement : retirer la barre d'onglets une fois le menu validé par Enzo) : 3 gros choix (Voir les conditions · Mes spots · J'ai surfé), une phrase d'explication chacun ; revoir les noms des onglets (Conditions, Marées, Week-end, Spots, Alertes…) et regrouper ce qui se ressemble.
 - [~] **A3. Mode simple par défaut** (22/11 : fait dans Mes spots — phrase de verdict par spot, tableau replié, bascule simple/détaillé gardée sur l'appareil ; testé en simulation, À VÉRIFIER sur téléphone ; 24/11 : phrase aussi dans Alertes (« Tes spots en une phrase ») et pourquoi d'un « Pas la peine », testé en simulation ; 29/11 : phrase aussi dans la fiche d'un spot connu, et ligne « en mots simples » dans le détail Conditions, testé en simulation, À VÉRIFIER sur téléphone ; reste : la même chose dans la bulle rapide de la carte) : moins de chiffres, une phrase par spot (« ça vaut le coup / pas la peine »), détails sur demande.
 - [ ] **A4. Test avec Enzo sur téléphone** : refaire le parcours « je trouve où faire X » pour 5 actions (ajouter un spot, noter une session, voir la marée, voir une bouée, voir les alertes) et corriger ce qui bloque.
 
@@ -48,7 +48,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [ ] Marée : quand une source de hauteurs par port existe (B3), remplacer le modèle Open-Meteo par le port de référence dans la session et le critère marée des spots (B2)
 - [ ] Marée : si le point est à plus de 250 km d'un port de la liste (Bali, Maroc…), proposer d'ajouter un port à la main
 - [ ] Comparer sur Brest, Quiberon et Biarritz l'écart d'heure entre le modèle et le port de référence affiché, et l'écrire dans la fiche
-- [ ] Mettre « Spots » et « Alertes » avant « Marées » et renommer « Spots » en « Mes spots » (A2)
+- [x] Mettre « Spots » et « Alertes » avant « Marées » et renommer « Spots » en « Mes spots » (A2) (fait le 14/12, l'ordre était déjà le bon)
 
 ## Idées ajoutées le 22/11 (clarté et confiance)
 - [~] (Alertes : fait le 24/11) Phrase de verdict aussi dans la fiche d'un spot connu ; la lire à voix haute en mode voix (reprendre spotSpeech)
@@ -59,7 +59,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [x] Rendre stable le test vocal de smoke.py (échoue 1 fois sur 3 même avant le menu : attente de `__said`) (fait le 3/12 : le navigateur de test perdait sa mémoire avec un fichier local ; 12 lancements verts de suite)
 
 ## Idées ajoutées le 26/11
-- [ ] Gros texte (accessibilité « très gros ») : le bouton « Fermer » de la fenêtre « J'ai surfé » sort de l'écran sur petit téléphone (zoom 1,45 + hauteur de fenêtre) ; revoir la hauteur max / la barre collante
+- [x] Gros texte (accessibilité « très gros ») : le bouton « Fermer » de la fenêtre « J'ai surfé » sort de l'écran sur petit téléphone (zoom 1,45 + hauteur de fenêtre) ; revoir la hauteur max / la barre collante (fait le 14/12 pour toutes les fenêtres, en « plus gros » et « très gros », testé en simulation, À VÉRIFIER sur iPhone)
 - [x] Rendre stable le test smoke.py « réglages retrouvés au lancement suivant » (la classe d'accessibilité arrive parfois après l'attente ; échec ~2 fois sur 3 aujourd'hui, avant tout lien avec les ports) (fait le 3/12 : le navigateur de test perdait sa mémoire avec un fichier local ; 12 lancements verts de suite)
 - [x] Enregistrer le port de marée choisi dans la session du carnet (et l'afficher dans le carnet) (27/11 : fait et testé en simulation, À VÉRIFIER sur téléphone)
 
@@ -266,3 +266,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [ ] Appli ouverte sans réseau : la carte et ses bibliothèques (Leaflet) ne sont pas dans la mémoire hors connexion ; les y mettre (ou les inclure dans l'appli) pour que tout s'ouvre en mode avion
 - [ ] Avant de partir : bouton « Garder les prévisions de mes spots » qui rafraîchit tout et confirme « prêt pour la plage sans réseau »
 
+## Idées ajoutées le 14/12
+- [ ] Menu ☰ : sous « Mes spots », écrire le meilleur spot du moment (« La Torche : ça vaut le coup aujourd'hui ») pour avoir la réponse sans ouvrir la liste
+- [ ] Carte seule (téléphone) : une petite pastille sur le bouton ☰ quand un créneau tombe aujourd'hui ou demain (aujourd'hui il faut ouvrir le menu pour le voir)
+- [ ] Menu ☰ : afficher les heures de la prochaine pleine et basse mer du port le plus proche sous « Marées » (dites comme venant du modèle)

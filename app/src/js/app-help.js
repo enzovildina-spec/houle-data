@@ -10,7 +10,7 @@
       '<ol class="howto"><li>Tu ajoutes un spot sur la carte.</li><li>Tu dis ce que tu aimes (taille de houle, vent…).</li><li>Houle surveille les prévisions et te prévient.</li></ol>' +
       '<p class="muted">Pas besoin de compte pour commencer : tout reste sur cet appareil.</p>' },
     { t: '1. Ajouter un spot', b: () =>
-      '<p>Dans l\'onglet <b>Spots</b>, appuie sur le bouton orange <b>« Ajouter un spot »</b>, puis <b>touche la carte</b> à l\'endroit exact. Tu pourras ensuite déplacer le repère pour être précis.</p>' +
+      '<p>Dans l\'onglet <b>Mes spots</b>, appuie sur le bouton orange <b>« Ajouter un spot »</b>, puis <b>touche la carte</b> à l\'endroit exact. Tu pourras ensuite déplacer le repère pour être précis.</p>' +
       '<p>Autres façons de placer un spot :</p><ul class="howto"><li>Écris un lieu dans la barre de recherche de la carte.</li><li>Colle des coordonnées GPS, par exemple <code>43.48, -1.55</code>.</li><li>Appuie sur la cible <b>⌖</b> pour utiliser ta position.</li></ul>' +
       '<p>Les <b>pastilles</b> sont des <b>spots connus</b> déjà placés pour toi (France pour l\'instant) : <span class="sw sw--s"></span> rond bleu = surf, <span class="sw sw--b"></span> losange rose = bodyboard, <span class="sw sw--l"></span> triangle jaune = longboard. Touche-en une pour voir ses conditions conseillées et la houle prévue, puis « Ajouter à mes spots ». Les boutons en bas de la carte filtrent par discipline, et le bouton à 4 points masque tout. Leur position est à confirmer sur satellite.</p>' +
       '<p>Le bouton en forme de couches change la carte en <b>vue satellite</b> : pratique pour repérer les bancs de sable.</p>' },
@@ -32,7 +32,7 @@
       '<p>Va dans l\'onglet <b>Alertes</b> et autorise les notifications. Elles s\'affichent <b>quand Houle est ouverte</b> dans ton navigateur : garde l\'onglet ouvert, ou rouvre l\'appli régulièrement.</p>' },
     { t: '5. Garder tes données', b: () => {
       const social = S.store && S.store.social;
-      return '<p>Tes spots sont enregistrés <b>sur cet appareil</b>. Dans l\'onglet <b>Spots</b>, utilise <b>« Exporter une sauvegarde »</b> de temps en temps.</p>' +
+      return '<p>Tes spots sont enregistrés <b>sur cet appareil</b>. Dans l\'onglet <b>Mes spots</b>, utilise <b>« Exporter une sauvegarde »</b> de temps en temps.</p>' +
         (social
           ? '<p>Avec ton compte, tu peux aussi : ajouter des <b>amis</b> (onglet Amis), leur <b>partager un spot</b> en masquant ou non ta description, leur envoyer une <b>session</b> (« j\'y vais à 13 h »), et créer des <b>cartes communes</b> (onglet Cartes). Tes spots restent privés tant que tu ne les partages pas.</p>'
           : '<p class="muted">Les amis, les partages et les cartes communes ne sont pas activés dans cette version : ils demandent un petit serveur gratuit (voir le guide <b>LISEZ-MOI</b>). Tout le reste fonctionne déjà.</p>') +

@@ -181,7 +181,7 @@
 
   /* ---------- rendu ---------- */
   const TABS = [
-    { id: 'spots', label: 'Spots' },
+    { id: 'spots', label: 'Mes spots' },
     { id: 'alerts', label: 'Alertes' },
     { id: 'weekend', label: 'Week-end', hidden: true }, /* masqué le 21/11 (décision d'Enzo) : code et tests gardés */
     { id: 'tides', label: 'Marées' },

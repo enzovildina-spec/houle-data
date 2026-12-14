@@ -433,6 +433,9 @@ table.cond small { color: var(--ink-2); }
 .a11y-opt span { display: block; } .a11y-opt small { display: block; font-weight: 400; color: var(--ink-2); margin-top: 2px; }
 html.a11y-t1 .panel, html.a11y-t1 #dlg, html.a11y-t1 .top { zoom: 1.2; }
 html.a11y-t2 .panel, html.a11y-t2 #dlg, html.a11y-t2 .top { zoom: 1.45; }
+/* le zoom agrandit aussi la hauteur maximale de la fenêtre : on la divise d'autant, sinon « Fermer » sort de l'écran */
+html.a11y-t1 #dlg { max-height: calc((100dvh - 24px) / 1.2); }
+html.a11y-t2 #dlg { max-height: calc((100dvh - 24px) / 1.45); }
 html.a11y-hc, html.a11y-hc:root { --ink: #000; --ink-2: #1a1a1a; --paper: #fff; --card: #fff; --line: #000; --shoal: #eef2f4; color-scheme: light; }
 html.a11y-hc .btn, html.a11y-hc .kf, html.a11y-hc .spot, html.a11y-hc .tab { border-color: #000; }
 html.a11y-hc .srcs, html.a11y-hc .al-src, html.a11y-hc .fine, html.a11y-hc .muted, html.a11y-hc small { color: #1a1a1a; }
@@ -483,6 +486,13 @@ details.cal { margin: 6px 0; }
 .tab-surf small { display: block; font-size: 11px; font-weight: 500; opacity: .9; line-height: 1.1; }
 .tab-surf { flex: none; min-height: 44px; margin: 4px 6px; padding: 6px 14px; border: 0; border-radius: 22px; background: var(--signal); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap; }
 
+/* très petit téléphone : « Mes spots », la pastille d'alertes et « + J'ai surfé » restent sur une ligne */
+@media (max-width: 359px) {
+  .tabs .tab { font-size: 13px; padding-left: 1px; padding-right: 1px; gap: 3px; }
+  .tabs .tab-surf { margin-left: 2px; margin-right: 2px; padding-left: 8px; padding-right: 8px; font-size: 13px; }
+  .tab-surf small { font-size: 10.5px; }
+}
+
 /* menu ☰ (22/11) */
 .btn-menu { flex: none; width: 44px; height: 44px; margin-left: -8px; border: 0; border-radius: 10px; background: transparent; color: var(--bar-fg); cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .btn-menu svg { width: 26px; height: 26px; }
@@ -492,7 +502,12 @@ details.cal { margin: 6px 0; }
 .menu-item { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 14px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
 .menu-item b { display: block; font-size: 16px; }
 .menu-item small { display: block; font-size: 13px; color: var(--ink-2); }
-.menu-ico { font-size: 24px; width: 32px; text-align: center; }
+.menu-ico { flex: none; font-size: 24px; width: 32px; text-align: center; }
+.menu-txt { flex: 1; min-width: 0; }
+.menu-item--big { min-height: 72px; border-width: 2px; border-color: color-mix(in srgb, var(--signal) 55%, var(--line)); }
+.menu-item--big b { font-size: 19px; }
+.menu-item--big .menu-ico { font-size: 30px; width: 40px; }
+.menu-group { margin: 14px 0 0; font-size: 13px; font-weight: 700; color: var(--ink-2); }
 
 /* affichage simple : une phrase par spot */
 .vd { margin: 2px 0 4px; padding: 6px 10px; border-radius: 10px; border-left: 5px solid var(--ink-2); background: rgba(127,127,127,.1); display: flex; flex-direction: column; gap: 1px; font-size: 14px; }

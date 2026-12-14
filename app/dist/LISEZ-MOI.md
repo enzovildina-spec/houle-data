@@ -193,3 +193,10 @@ En affichage simple, quand on survole ou touche un de mes spots sur la carte, la
 - **Très gros texte** : les onglets du bas passent à la ligne au lieu de se chevaucher.
 - Testé avec un faux service et des écrans simulés seulement. À vérifier sur un vrai téléphone, avec le vrai Open-Meteo.
 
+## 14/12 — Un menu plus clair
+- Le menu ☰ commence par **trois gros choix** : « Voir les conditions », « Mes spots », « J'ai surfé ». Le reste est rangé dessous : « Préparer ma sortie » (Alertes, Marées), puis « Réglages et aide » (et « Avec mes amis » si les comptes sont activés).
+- Dans le menu, **Alertes** porte une pastille quand un créneau tombe aujourd'hui ou demain.
+- L'onglet « Spots » s'appelle maintenant **« Mes spots »**, comme dans le menu.
+- **Gros texte** : les fenêtres ne dépassent plus de l'écran, le bouton « Fermer » reste accessible.
+- Testé avec des écrans simulés (Chrome) seulement. À vérifier sur un vrai téléphone, surtout un iPhone avec « très gros texte » : la fenêtre du menu et « J'ai surfé » (bouton « Fermer » visible, défilement jusqu'en bas).
+
