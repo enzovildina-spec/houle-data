@@ -748,6 +748,8 @@ with sync_playwright() as p:
     pa.unroute("**/*open-meteo.com/**")
     pa.evaluate("window.dispatchEvent(new Event('online'))")
     pa.wait_for_function("id => Houle.app.S.fc[id] && Houle.app.S.fc[id].status === 'ok' && !Houle.app.S.fc[id].stale", arg=wid, timeout=8000)
+    try: pa.wait_for_function("!document.getElementById('panelBody').innerText.includes('Actualisation impossible')", timeout=5000)
+    except Exception: pass
     check("Actualisation impossible" not in pa.inner_text("#panelBody"), "réseau retrouvé : prévision actualisée toute seule")
     pa.evaluate("id => { const f = Houle.app.S.fc[id]; f.fetchedAt = Date.now() - 4 * 3600000; }", wid)
     check(pa.evaluate("id => Houle.app.needsRefresh(Houle.app.S.fc[id], Date.now())", wid), "retour sur l'appli : une prévision de plus de 3 h est à reprendre")

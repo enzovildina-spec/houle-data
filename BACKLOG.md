@@ -263,10 +263,15 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 
 ## Idées ajoutées le 13/12
 - [ ] Marées hors connexion : garder la dernière courbe du port choisi et l'afficher avec sa date (aujourd'hui seules les prévisions de houle et de vent sont gardées)
-- [ ] Appli ouverte sans réseau : la carte et ses bibliothèques (Leaflet) ne sont pas dans la mémoire hors connexion ; les y mettre (ou les inclure dans l'appli) pour que tout s'ouvre en mode avion
+- [x] Appli ouverte sans réseau : Leaflet (JS + CSS) gardé par le service worker (15/12, testé en simulation, À VÉRIFIER en mode avion sur téléphone ; reste : fonds de carte de la dernière zone vue)
 - [ ] Avant de partir : bouton « Garder les prévisions de mes spots » qui rafraîchit tout et confirme « prêt pour la plage sans réseau »
 
 ## Idées ajoutées le 14/12
 - [ ] Menu ☰ : sous « Mes spots », écrire le meilleur spot du moment (« La Torche : ça vaut le coup aujourd'hui ») pour avoir la réponse sans ouvrir la liste
 - [ ] Carte seule (téléphone) : une petite pastille sur le bouton ☰ quand un créneau tombe aujourd'hui ou demain (aujourd'hui il faut ouvrir le menu pour le voir)
 - [ ] Menu ☰ : afficher les heures de la prochaine pleine et basse mer du port le plus proche sous « Marées » (dites comme venant du modèle)
+
+## Idées ajoutées le 15/12
+- [ ] Garder les dernières tuiles de carte vues (zone du dernier spot ouvert, zoom 10-13, plafonnées à ~30 Mo) pour voir le fond de carte en mode avion à la plage
+- [ ] Afficher un petit bandeau « Hors connexion » dans l'appli (et le retirer au retour du réseau) pour expliquer pourquoi la carte reste grise
+- [ ] Service worker : afficher « Nouvelle version disponible, relancer » quand houle.html change, au lieu de la voir seulement à la 2e ouverture

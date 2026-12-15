@@ -1024,3 +1024,20 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
   console.log('ok  mes sources : port préféré du spot');
 }
 
+t('service worker : Leaflet gardé pour le mode avion, météo jamais en cache', () => {
+  const fs = require('fs'), vm = require('vm');
+  const handlers = {}; const store = {};
+  const cache = { addAll: async (l) => l.forEach((u) => { store[u] = 1; }), put: async (k, v) => { store[k] = v; }, match: async (k) => store[typeof k === 'string' ? k : k.url] };
+  const ctx = { self: { addEventListener: (n, f) => { handlers[n] = f; }, location: { origin: 'https://x.github.io' }, skipWaiting() {}, clients: { claim() {} } }, caches: { open: async () => cache, keys: async () => [], delete: async () => {} }, URL, Response: class { constructor(b, o) { this.status = o && o.status; } }, Request: class { constructor(u) { this.url = u; } }, fetch: async () => ({ ok: true, clone() { return this; } }), module: { exports: {} } };
+  vm.runInNewContext(fs.readFileSync(__dirname + '/../pwa/sw.js', 'utf8'), ctx);
+  const sw = ctx.module.exports;
+  assert.ok(sw.isLeaflet('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'));
+  assert.ok(sw.isLeaflet('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'));
+  assert.ok(!sw.isLeaflet('https://unpkg.com/evil@1/x.js'));
+  const run = (url, mode) => { let r; handlers.fetch({ request: { method: 'GET', url, mode: mode || 'cors' }, respondWith: (p) => { r = p; } }); return r; };
+  assert.ok(run('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'), 'Leaflet servi par le service worker');
+  assert.strictEqual(run('https://api.open-meteo.com/v1/forecast'), undefined);
+  assert.strictEqual(run('https://x.github.io/meta.json'), undefined);
+  assert.ok(run('https://x.github.io/houle.html', 'navigate'));
+});
+
