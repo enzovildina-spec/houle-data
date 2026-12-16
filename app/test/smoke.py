@@ -88,6 +88,7 @@ with sync_playwright() as p:
     txt = page.inner_text("table.wgt")
     check("(mètres)" in txt and "(secondes)" in txt, "tableau : unités en toutes lettres")
     check("pas une mesure" in page.inner_text("#dlg .srcs summary"), "Conditions : source de la prévision écrite dans le détail d'un point")
+    check("Modèle mondial" in page.inner_text("#dlg .srcs .srcs-trust"), "Conditions : bandeau de confiance (modèle mondial) au-dessus de la source")
     check("en mots simples" in page.inner_text("#wgBody") and "Houle moyenne (1,5 m à 12 s)" in page.inner_text("#wgBody"), "Conditions : phrase en mots simples pour le jour affiché")
     page.click('[data-act="wgDef"][data-k="s2"]')
     check("mers croisées" in page.inner_text("#wgDef").lower() or "mer croisée" in page.inner_text("#wgDef").lower(), "définition de la 2e houle au toucher")

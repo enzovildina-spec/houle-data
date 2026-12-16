@@ -174,6 +174,7 @@ En affichage simple, quand on survole ou touche un de mes spots sur la carte, la
 
 ## 8/12 — D'où vient la prévision
 - Dans la fiche d'un de tes spots, d'un spot connu (après « Voir la houle prévue ») et d'un point de la carte « Conditions », une ligne indique : « Prévision calculée, pas une mesure · point de houle à N km · téléchargée à … ».
+- Bandeau de confiance (16/12) : juste au-dessus de cette ligne, une pastille dit si la prévision est un bon ordre de grandeur (vert, point calculé à 10 km ou moins), un ordre de grandeur seulement (orange, point éloigné) ou sans position connue (gris). Le détail rappelle que la précision baisse près des îles, des caps et des baies. Aujourd'hui il n'y a qu'une source, le modèle mondial Open-Meteo : aucune mesure en direct n'est affichée. Testé avec des données simulées : à vérifier sur ton téléphone.
 - Touche cette ligne pour le détail : distance et direction du point calculé pour la houle et pour le vent.
 - Un avertissement orange apparaît si le point de houle est à plus de 10 km (prends alors les chiffres comme un ordre de grandeur) ou si la prévision a plus de 3 heures.
 - Juste après la mise à jour, une prévision déjà gardée sur l'appareil peut ne pas avoir de distance : elle apparaît après « Actualiser » (ou au bout de 45 minutes).

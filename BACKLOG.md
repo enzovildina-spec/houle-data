@@ -54,7 +54,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [~] (Alertes : fait le 24/11) Phrase de verdict aussi dans la fiche d'un spot connu ; la lire à voix haute en mode voix (reprendre spotSpeech)
 - [x] (fait le 24/11, À VÉRIFIER sur téléphone) Dans la phrase simple, ajouter le pourquoi d'un « Pas la peine » (« houle trop petite », « vent trop fort ») à partir de failText
 - [x] Trier Mes spots par verdict (« ça vaut le coup » d'abord) avec un choix de tri (fait le 30/11 : bouton « Tri » dans Mes spots, section Alertes toujours triée ; reste : replier au-delà de 5 spots, À VÉRIFIER sur téléphone)
-- [ ] Bandeau de confiance sur chaque prévision : « modèle mondial, ordre de grandeur » / « modèle côtier » / « mesure en direct » (E4/D1) ; dire clairement que la précision baisse près des îles, caps et baies
+- [~] Bandeau de confiance sur chaque prévision (16/12 : fait pour « modèle mondial » — pastille verte « point proche, bon ordre de grandeur » / orange « point éloigné, ordre de grandeur seulement » / grise sans position, et phrase « la précision baisse près des îles, des caps et des baies », dans la source de chaque prévision et de « J'ai surfé » ; testé en simulation, À VÉRIFIER sur téléphone. Reste : « modèle côtier » et « mesure en direct » quand le modèle IBI et les bouées existeront (C1-C4), bandeau aussi dans Alertes)
 - [ ] Mémoriser la dernière entrée du menu ouverte ; garder le choix « carte seule / liste » entre deux ouvertures
 - [x] Rendre stable le test vocal de smoke.py (échoue 1 fois sur 3 même avant le menu : attente de `__said`) (fait le 3/12 : le navigateur de test perdait sa mémoire avec un fichier local ; 12 lancements verts de suite)
 
@@ -275,3 +275,8 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [ ] Garder les dernières tuiles de carte vues (zone du dernier spot ouvert, zoom 10-13, plafonnées à ~30 Mo) pour voir le fond de carte en mode avion à la plage
 - [ ] Afficher un petit bandeau « Hors connexion » dans l'appli (et le retirer au retour du réseau) pour expliquer pourquoi la carte reste grise
 - [ ] Service worker : afficher « Nouvelle version disponible, relancer » quand houle.html change, au lieu de la voir seulement à la 2e ouverture
+
+## Idées ajoutées le 16/12
+- [ ] Bandeau de confiance : le montrer aussi sur chaque ligne d'Alertes (aujourd'hui seulement l'étiquette « houle calculée à N km »)
+- [ ] Repérer les spots près d'une île, d'un cap ou d'une baie (à partir de l'exposition déjà calculée) et afficher « précision réduite ici » plus fort que pour les autres
+- [ ] Mémoriser la dernière ligne « Mes sources » ouverte ou fermée entre deux ouvertures, pour que le détail reste visible si Enzo le préfère

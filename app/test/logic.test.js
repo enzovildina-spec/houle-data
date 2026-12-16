@@ -940,6 +940,15 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
     : { latitude: 47.85, longitude: -4.36, hourly: { time: t, wind_speed_10m: [5], wind_direction_10m: [90] } }) });
   const fc = await F.fetchForecast(47.84, -4.35, { fetch: fake });
   assert.deepStrictEqual(fc.src, { wave: { lat: 47.8, lon: -4.4 }, wind: { lat: 47.85, lon: -4.36 } });
+  // bandeau de confiance : jamais « mesure », dit la limite près des côtes découpées
+  const trN = SR.trust({ lat: 47.84, lon: -4.35, src: { wave: { lat: 47.84, lon: -4.39 } } });
+  assert.strictEqual(trN.level, 'near'); assert.ok(/îles, des caps et des baies/.test(trN.why));
+  assert.strictEqual(SR.trust({ lat: 47.84, lon: -4.35, src: farSrc0() }).level, 'far');
+  assert.strictEqual(SR.trust({ lat: 47.84, lon: -4.35 }).level, 'unknown');
+  assert.strictEqual(SR.trust({ lat: 47, lon: -4, noWave: true }).level, 'none');
+  [trN, SR.trust({ lat: 1, lon: 1 })].forEach((x) => assert.ok(!/mesure en direct/i.test(x.label), 'pas de fausse mesure'));
+  assert.ok(/srcs-trust-far/.test(SR.block({ lat: 47.84, lon: -4.35, src: farSrc0(), now })) && SR.describe({ lat: 47, lon: -4, now }).lines.some((l) => /îles/.test(l)) && SR.describePast({ lat: 47, lon: -4, now }).lines.some((l) => /îles/.test(l)));
+  function farSrc0() { return { wave: { lat: 47.84, lon: -4.6 } }; }
   console.log('ok  sources de la prévision : point calculé, distance, heure, mises en garde');
 
   // Alertes : étiquette sur la session et ligne d'ensemble

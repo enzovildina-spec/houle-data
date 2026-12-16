@@ -39,6 +39,17 @@
   const isFar = (km) => Number.isFinite(km) && km > FAR_KM;
   const isOld = (at, now) => Number.isFinite(at) && now - at > OLD_MS;
 
+  /* Niveau de confiance (une seule source pour l'instant : le modèle mondial ; jamais « mesure » tant qu'aucune bouée n'est branchée)
+     info = { lat, lon, src: { wave }, noWave } -> { level: 'near' | 'far' | 'unknown' | 'none', label, why } */
+  const TRUST_WHY = 'La précision baisse près des îles, des caps et des baies : le modèle ne les voit pas bien.';
+  function trust(info) {
+    if (info.noWave) return { level: 'none', label: 'Pas de prévision de houle ici', why: TRUST_WHY };
+    const w = offset(info.lat, info.lon, (info.src || {}).wave);
+    if (!w) return { level: 'unknown', label: 'Modèle mondial · ordre de grandeur', why: TRUST_WHY };
+    if (isFar(w.km)) return { level: 'far', label: 'Modèle mondial, point éloigné · ordre de grandeur seulement', why: TRUST_WHY };
+    return { level: 'near', label: 'Modèle mondial · point proche, bon ordre de grandeur', why: TRUST_WHY };
+  }
+
   /* info = { lat, lon (du lieu), src: { wave, wind }, fetchedAt, now, noWave }
      -> { summary, lines: [texte], warn: [texte] } */
   function describe(info) {
@@ -52,6 +63,7 @@
     lines.push(info.noWave ? 'Houle : pas de donnée à cet endroit.' : 'Houle : modèle Open-Meteo, point calculé ' + distText(wave) + '. C\'est la houle au large, pas sur le pic.');
     lines.push('Vent : modèle Open-Meteo, point calculé ' + distText(wind) + '.');
     lines.push('Une mesure en direct (bouée, station de vent) est plus sûre qu\'une prévision. Houle n\'en recopie aucune pour l\'instant.');
+    lines.push(TRUST_WHY);
     const warn = [];
     if (info.stale) warn.push(staleText(info.fetchedAt, now));
     if (wave && isFar(wave.km)) warn.push(FAR_WARN);
@@ -72,6 +84,7 @@
       'Houle et marée : modèle Open-Meteo, point de houle ' + distText(wave) + '. C\'est la houle au large, pas sur le pic.',
       'Vent : ' + (info.recent ? 'service de prévision Open-Meteo (jour récent)' : 'archive météo Open-Meteo') + ', point calculé ' + distText(wind) + '.',
       'Si tu as senti autre chose sur place, c\'est toi qui as raison : colorie d\'après ta session.',
+      TRUST_WHY,
     ];
     const warn = [];
     if (wave && isFar(wave.km)) warn.push(FAR_WARN);
@@ -106,10 +119,11 @@
   /* bloc affiché : une ligne toujours visible, le détail au toucher, les mises en garde jamais cachées */
   function block(info, extra) {
     const d = info.past ? describePast(info) : describe(info), esc = H.util.esc;
-    return '<div class="srcs"><details><summary>' + esc(d.summary) + '</summary><ul>' +
+    const tr = trust(info);
+    return '<div class="srcs"><p class="srcs-trust srcs-trust-' + tr.level + '">' + esc(tr.label) + '</p><details><summary>' + esc(d.summary) + '</summary><ul>' +
       d.lines.concat(extra || []).map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul></details>' +
       d.warn.map((w) => '<p class="srcs-warn">⚠️ ' + esc(w) + '</p>').join('') + '</div>';
   }
 
-  H.sources = { FAR_KM, OLD_MS, isFar, isOld, gridPoint, offset, whenText, staleText, describe, describePast, tag, overview, block };
+  H.sources = { FAR_KM, OLD_MS, isFar, isOld, trust, gridPoint, offset, whenText, staleText, describe, describePast, tag, overview, block };
 })();
