@@ -182,6 +182,7 @@ with sync_playwright() as p:
     page.click('[data-act="simpleToggle"]')
     check(page.locator(".spot .vd").count() == 0 and page.locator(".detail details.nums").count() == 0, "détaillé : plus de phrase, tableau déplié")
     check(page.evaluate("localStorage.getItem('houle.simple.v1')") == "detail", "le choix est gardé sur l'appareil")
+    check(page.locator(".detail .days td span.per[title^='Période voulue']").count() >= 1 or page.locator(".detail .days .d--no").count() >= 1, "fiche : la période prévue rappelle la plage voulue (info-bulle)")
     page.click('[data-act="simpleToggle"]')
     # tri par verdict : bouton visible dès 2 spots, choix gardé sur l'appareil
     check(page.locator('[data-act="sortVerdict"]').count() == 0, "tri : pas de bouton avec un seul spot")

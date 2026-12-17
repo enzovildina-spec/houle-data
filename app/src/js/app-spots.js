@@ -111,6 +111,14 @@
     return b ? '<div class="cam"><a class="btn btn-small buoy-link" href="' + esc(b.url) + '" target="_blank" rel="noopener noreferrer">🛟 Voir la bouée de référence</a><span class="fine">Mesure en direct sur ' + esc(b.host) + ' (lien choisi par toi) : compare avec la prévision.</span></div>' : '';
   };
 
+  /* période prévue ; orange avec « limite » quand elle frôle la plage voulue du spot, plage rappelée dans l'info-bulle */
+  function periodCell(d, s) {
+    const R = F.withDefaults(s.rules), tag = F.periodTag(d.stats.period, R), rg = F.periodRange(R);
+    const txt = U.num(d.stats.period, 0) + ' s';
+    if (tag === 'edge') return '<span class="per per--edge" title="Période voulue : ' + esc(rg) + '">' + txt + ' <small>limite</small></span>';
+    return rg ? '<span class="per" title="Période voulue : ' + esc(rg) + '">' + txt + '</span>' : txt;
+  }
+
   function detail(s) {
     const f = S.fc[s.id];
     let out = '<div class="detail">';
@@ -121,7 +129,7 @@
       out += '<table class="days"><tbody>' + f.days.map((d) => {
         const lab = dayHead(d, f.days);
         if (d.status === 'no') return '<tr class="d--no"><th scope="row">' + lab + '</th><td colspan="3" class="why">' + esc(F.failText(d) || 'Conditions non réunies') + '</td></tr>';
-        return '<tr class="d--' + d.status + '"><th scope="row">' + lab + '</th><td class="win">' + esc(F.windowText(d.window)) + '</td><td>' + U.num(d.stats.wave) + ' m · ' + U.num(d.stats.period, 0) + ' s' + (d.stats.waveDir != null ? ' <small>' + esc(U.compass(d.stats.waveDir)) + ' ' + Math.round(d.stats.waveDir) + '°</small>' : '') + '</td><td class="wnd">' + A.windArrow(d.stats.windDir) + U.num(d.stats.wind, 0) + ' km/h ' + esc(U.compass(d.stats.windDir)) + (d.stats.windDir != null ? ' ' + Math.round(d.stats.windDir) + '°' : '') + '</td></tr>';
+        return '<tr class="d--' + d.status + '"><th scope="row">' + lab + '</th><td class="win">' + esc(F.windowText(d.window)) + '</td><td>' + U.num(d.stats.wave) + ' m · ' + periodCell(d, s) + (d.stats.waveDir != null ? ' <small>' + esc(U.compass(d.stats.waveDir)) + ' ' + Math.round(d.stats.waveDir) + '°</small>' : '') + '</td><td class="wnd">' + A.windArrow(d.stats.windDir) + U.num(d.stats.wind, 0) + ' km/h ' + esc(U.compass(d.stats.windDir)) + (d.stats.windDir != null ? ' ' + Math.round(d.stats.windDir) + '°' : '') + '</td></tr>';
       }).join('') + '</tbody></table>';
       if (S.simple) out += '</details>';
       const extra = ['Les vagues réelles dépendent aussi de la marée et de l\'exposition du spot.'];

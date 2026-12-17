@@ -201,3 +201,7 @@ En affichage simple, quand on survole ou touche un de mes spots sur la carte, la
 - **Gros texte** : les fenêtres ne dépassent plus de l'écran, le bouton « Fermer » reste accessible.
 - Testé avec des écrans simulés (Chrome) seulement. À vérifier sur un vrai téléphone, surtout un iPhone avec « très gros texte » : la fenêtre du menu et « J'ai surfé » (bouton « Fermer » visible, défilement jusqu'en bas).
 
+## 17/12 — La période de houle, mise en regard de ton spot
+- Dans la fiche d'un spot (tableau jour par jour), la période prévue (ex. « 14 s ») affiche en info-bulle la plage que tu as choisie (« Période voulue : 10–16 s »).
+- Quand la période est à 1 seconde ou moins d'une de tes limites, elle passe en orange avec la mention **« limite »** : le créneau est juste, à surveiller.
+- Rien ne change pour les créneaux refusés ni pour les anciens spots. Testé par les tests automatiques et des écrans simulés seulement ; à vérifier sur un vrai téléphone (lisibilité de l'orange en plein soleil).

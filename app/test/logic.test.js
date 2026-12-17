@@ -255,6 +255,18 @@ t('période : minimum ET maximum', () => {
   assert.strictEqual(day({ periodMax: 16 }).fail, 'long');
   assert.strictEqual(day({ periodMax: 20 }).status, 'good');
   assert.ok(/trop longue/.test(F.failText(day({ periodMax: 16 }))));
+  /* période proche de la plage voulue (fiche d'un spot) */
+  assert.strictEqual(F.periodTag(15.5, { periodMin: 10, periodMax: 16 }), 'edge', 'à 0,5 s du max : limite');
+  assert.strictEqual(F.periodTag(13, { periodMin: 10, periodMax: 16 }), '', 'au milieu : rien');
+  assert.strictEqual(F.periodTag(17, { periodMin: 10, periodMax: 16 }), 'out', 'au-dessus du max');
+  assert.strictEqual(F.periodTag(7, { periodMin: 10, periodMax: 16 }), 'out', 'sous le min');
+  assert.strictEqual(F.periodTag(12, { periodMin: 8, periodMax: 0 }), '', 'sans max : pas de limite haute');
+  assert.strictEqual(F.periodTag(null, { periodMin: 8, periodMax: 16 }), '', 'pas de période : rien');
+  assert.strictEqual(F.periodTag(NaN, { periodMin: 8, periodMax: 16 }), '');
+  assert.strictEqual(F.periodRange({ periodMin: 10, periodMax: 16 }), '10–16 s');
+  assert.strictEqual(F.periodRange({ periodMin: 8, periodMax: 0 }), '≥ 8 s');
+  assert.strictEqual(F.periodRange({ periodMin: 0, periodMax: 14 }), '≤ 14 s');
+  assert.strictEqual(F.periodRange({ periodMin: 0, periodMax: 0 }), '');
 });
 
 t('accessibilité de l\'appli : réglages et texte parlé', () => {

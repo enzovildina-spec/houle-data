@@ -142,7 +142,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [ ] Appliquer l'atténuation aussi aux spots perso (position libre) avec un trait de côte léger calculé dans l'appli
 
 ## Idées ajoutées le 17/11 (période)
-- [ ] Afficher dans la fiche d'un spot « période 10–16 s » à côté de la houle, et colorer en orange quand la période prévue est proche du maximum (créneau limite)
+- [x] Afficher dans la fiche d'un spot la période voulue (info-bulle « 10–16 s ») et colorer en orange « limite » quand la période prévue est à 1 s d'une limite (fait le 17/12, testé en simulation, À VÉRIFIER sur téléphone ; reste : le même repère dans Alertes et sur la carte)
 - [ ] Exiger la période max pour « spot validé » seulement si Enzo le souhaite (aujourd'hui facultatif pour ne pas dé-valider les spots existants)
 - [ ] Pour la 2e série : commencer par les secteurs vert/orange/rouge sur la carte (point 1) une fois la maquette validée par Enzo ; la marée en mètres d'eau (point 2) demande le calage par spot
 
@@ -280,3 +280,8 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [ ] Bandeau de confiance : le montrer aussi sur chaque ligne d'Alertes (aujourd'hui seulement l'étiquette « houle calculée à N km »)
 - [ ] Repérer les spots près d'une île, d'un cap ou d'une baie (à partir de l'exposition déjà calculée) et afficher « précision réduite ici » plus fort que pour les autres
 - [ ] Mémoriser la dernière ligne « Mes sources » ouverte ou fermée entre deux ouvertures, pour que le détail reste visible si Enzo le préfère
+
+## Idées ajoutées le 17/12
+- [ ] Alertes et bulle de la carte : reprendre le repère « limite » de période (comme dans la fiche d'un spot)
+- [ ] Spots connus : après chargement d'une prévision, garder le verdict et l'afficher dans la liste de recherche (pas de chargement en masse des 296 spots)
+- [ ] Enzo : écrire à l'équipe Candhis (clé + droit de réafficher) et décider pour la licence des constantes de marée : ce sont les deux blocages de B3 et C1

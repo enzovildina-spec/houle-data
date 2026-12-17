@@ -114,6 +114,25 @@
   /* un créneau « vert » exige houle ET vent dans le vert ; dans l'orange il reste jouable (créneau limite) */
   const isOrange = (x, R) => (R.swellOn && x.waveDir != null && arcClass(x.waveDir, R.swellFrom, R.swellTo, R.swellOrL, R.swellOrR) === 'orange') || (R.dirOn && x.windDir != null && arcClass(x.windDir, R.dirFrom, R.dirTo, R.dirOrL, R.dirOrR) === 'orange');
 
+  /* période de houle par rapport à la plage voulue du spot : 'edge' = dans la plage mais à 1 s ou moins d'une limite
+     (créneau limite), 'out' = hors plage, '' = rien à signaler (pas de période, ou pas de limite posée). */
+  function periodTag(period, R) {
+    if (period == null || !isFinite(period) || !R) return '';
+    const mn = R.periodMin > 0 ? R.periodMin : 0, mx = R.periodMax > 0 ? R.periodMax : 0;
+    if ((mn && period < mn) || (mx && period > mx)) return 'out';
+    if ((mx && period >= mx - 1) || (mn && period <= mn + 1)) return 'edge';
+    return '';
+  }
+  /* « 10–16 s » ou « ≥ 10 s » : la plage voulue, pour l'écrire à côté de la période prévue */
+  function periodRange(R) {
+    if (!R) return '';
+    const mn = R.periodMin > 0 ? R.periodMin : 0, mx = R.periodMax > 0 ? R.periodMax : 0;
+    if (mn && mx) return mn + '–' + mx + ' s';
+    if (mx) return '≤ ' + mx + ' s';
+    if (mn) return '≥ ' + mn + ' s';
+    return '';
+  }
+
   function verdict(x, R) {
     if (x.wave == null || x.wind == null) return 'nodata';
     if (x.wave < R.waveMin) return 'small';
@@ -230,5 +249,5 @@
     return { emoji: r.e, label: r.t, wave: w };
   }
 
-  H.forecast = { arcClass, swellEmoji, SWELL_EMOJI, inArc, DEFAULT_RULES, withDefaults, fetchForecast, getForecast, evaluateDay, evaluateSpot, verdict, isOrange, alertsFor, failText, windowText, alertText };
+  H.forecast = { arcClass, swellEmoji, SWELL_EMOJI, inArc, DEFAULT_RULES, withDefaults, fetchForecast, getForecast, evaluateDay, evaluateSpot, periodTag, periodRange, verdict, isOrange, alertsFor, failText, windowText, alertText };
 })();

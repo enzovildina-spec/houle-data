@@ -142,6 +142,7 @@ a { color: var(--sea); }
 .days .d--good th, .days .d--good .win { color: var(--good); font-weight: 700; }
 .days .d--maybe .win { color: var(--maybe); font-weight: 700; }
 .days .d--no { color: var(--ink-2); }
+.days .per--edge { color: var(--maybe); font-weight: 700; }
 .days .wnd { white-space: nowrap; }
 .warrow { width: 13px; height: 13px; vertical-align: -2px; margin-right: 4px; }
 .notes { padding: 8px 10px; border-radius: 6px; background: var(--paper); white-space: normal; overflow-wrap: anywhere; }
