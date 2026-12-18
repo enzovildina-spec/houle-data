@@ -309,6 +309,20 @@
     await afterLogin();
   };
 
+  // Bandeau « Hors connexion » : explique pourquoi la carte reste grise ou pourquoi les chiffres ne bougent pas.
+  A.netBar = function (isOnline) {
+    let el = document.getElementById('offlineBar');
+    if (isOnline) { if (el) el.remove(); return false; }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'offlineBar';
+      el.setAttribute('role', 'status');
+      el.textContent = 'Hors connexion : tu vois les dernières données gardées sur ton appareil.';
+      document.body.appendChild(el);
+    }
+    return true;
+  };
+
   A.boot = async function () {
     // appli installable et utilisable hors connexion (seulement quand elle est servie en https ou en local)
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && /houle\.html$|\/$/.test(location.pathname)) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -347,7 +361,9 @@
     setInterval(() => { if (!document.hidden && S.store && S.store.social && S.me) A.refreshSocial(); }, 60 * 1000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && S.store && S.store.social && S.me) A.refreshSocial(); });
     document.addEventListener('visibilitychange', () => { A.resume().catch(A.fail); });
-    window.addEventListener('online', () => { resumedAt = 0; A.resume().catch(A.fail); });
+    window.addEventListener('online', () => { resumedAt = 0; A.netBar(true); A.resume().catch(A.fail); });
+    window.addEventListener('offline', () => A.netBar(false));
+    A.netBar(navigator.onLine !== false);
     window.addEventListener('resize', () => S.mapObj && S.mapObj.invalidate());
   };
 })();

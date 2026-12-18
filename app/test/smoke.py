@@ -795,6 +795,13 @@ with sync_playwright() as p:
             mid = ph.evaluate("[...document.querySelectorAll('#tabs button')].map(e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; })")
             check(max(mid) - min(mid) < 10 and ph.inner_text('[data-tab="spots"]') == "Mes spots", "320 px : onglets « Mes spots », Alertes, Marées et « + J'ai surfé » sur une ligne (%s)" % [round(v) for v in mid])
         ph.close()
+    # bandeau « Hors connexion »
+    page.evaluate("Houle.app.netBar(false)")
+    check(page.is_visible("#offlineBar") and "Hors connexion" in page.inner_text("#offlineBar"), "hors connexion : bandeau affiché")
+    page.evaluate("Houle.app.netBar(false)")
+    check(page.locator("#offlineBar").count() == 1, "hors connexion : un seul bandeau")
+    page.evaluate("window.dispatchEvent(new Event('online'))")
+    check(page.locator("#offlineBar").count() == 0, "réseau retrouvé : bandeau retiré")
     check(not errs, "aucune erreur JavaScript : " + "; ".join(errs[:3]))
     b.close()
 print("\n%d échec(s)" % len(fails))

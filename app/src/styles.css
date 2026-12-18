@@ -558,3 +558,5 @@ details.cal { margin: 6px 0; }
   .top { flex-wrap: wrap; gap: 8px; padding-left: 8px; padding-right: 8px; }
   .top .who--local { display: none; } /* déjà dit en bas de « Mes spots » */
 }
+
+#offlineBar { position: fixed; z-index: 1900; left: 8px; right: 8px; top: calc(62px + env(safe-area-inset-top, 0px)); padding: 6px 10px; border-radius: 6px; background: var(--ink); color: var(--paper); font-weight: 600; font-size: 13px; text-align: center; pointer-events: none; box-shadow: 0 2px 8px rgb(0 0 0 / 0.3); }

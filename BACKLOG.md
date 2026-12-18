@@ -273,7 +273,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 
 ## Idées ajoutées le 15/12
 - [ ] Garder les dernières tuiles de carte vues (zone du dernier spot ouvert, zoom 10-13, plafonnées à ~30 Mo) pour voir le fond de carte en mode avion à la plage
-- [ ] Afficher un petit bandeau « Hors connexion » dans l'appli (et le retirer au retour du réseau) pour expliquer pourquoi la carte reste grise
+- [x] Afficher un petit bandeau « Hors connexion » dans l'appli (et le retirer au retour du réseau) pour expliquer pourquoi la carte reste grise (18/12 : fait, testé en simulation, À VÉRIFIER sur téléphone en mode avion)
 - [ ] Service worker : afficher « Nouvelle version disponible, relancer » quand houle.html change, au lieu de la voir seulement à la 2e ouverture
 
 ## Idées ajoutées le 16/12
@@ -285,3 +285,8 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [ ] Alertes et bulle de la carte : reprendre le repère « limite » de période (comme dans la fiche d'un spot)
 - [ ] Spots connus : après chargement d'une prévision, garder le verdict et l'afficher dans la liste de recherche (pas de chargement en masse des 296 spots)
 - [ ] Enzo : écrire à l'équipe Candhis (clé + droit de réafficher) et décider pour la licence des constantes de marée : ce sont les deux blocages de B3 et C1
+
+## Idées ajoutées le 18/12
+- [ ] Bandeau « Hors connexion » : ajouter un bouton « Réessayer » et masquer le bandeau quand la carte seule est plein écran (vérifier qu'il ne gêne pas le bouton ☰ sur petit téléphone en gros texte)
+- [ ] Fiabilité : détecter un réseau « connecté mais sans internet » (Wi-Fi de camping, 4G faible) après 2 échecs de téléchargement, et afficher le même bandeau avec le mot « réseau lent »
+- [ ] Menu ☰ : afficher l'âge des dernières prévisions gardées (« prévisions de 06 h ») pour savoir si on peut s'y fier avant de partir
