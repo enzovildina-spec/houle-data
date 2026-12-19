@@ -7,12 +7,21 @@
 
   /* A2 : trois gros choix d'abord, le reste rangé par famille. Sur téléphone on démarre carte seule (onglets cachés) :
      les pastilles (alertes d'aujourd'hui et demain, messages) sont donc reprises ici. */
+  /* âge des prévisions gardées des spots suivis (bloc vide s'il n'y a aucun spot) */
+  function freshness() {
+    const fol = (S.spots || []).filter((x) => H.spotclass.isFollowed(x));
+    if (!fol.length) return '';
+    const fs = fol.map((x) => S.fc[x.id]).filter((f) => f && f.days);
+    const k = H.sources.keptAge(fs.map((f) => f.fetchedAt), Date.now(), fs.some((f) => f.stale));
+    return '<p class="menu-fresh menu-fresh-' + k.level + '" role="status">' + (k.level === 'fresh' ? '✅ ' : '⚠️ ') + H.util.esc(k.text) + '</p>';
+  }
+
   function html() {
     const social = !!(S.store && S.store.social), b = A.badges();
     let out = '<ul class="menu-list">' +
       entry('menuGo', 'data-go="cond"', '🌊', 'Voir les conditions', 'La houle et le vent sur la carte', 0, true) +
       entry('menuGo', 'data-go="spots"', '📍', 'Mes spots', 'Ma liste et leurs prévisions', 0, true) +
-      entry('menuSurf', '', '🏄', 'J\'ai surfé', 'Noter une session et retrouver les conditions', 0, true) + '</ul>' +
+      entry('menuSurf', '', '🏄', 'J\'ai surfé', 'Noter une session et retrouver les conditions', 0, true) + '</ul>' + freshness() +
       group('Préparer ma sortie',
         entry('menuGo', 'data-go="alerts"', '🔔', 'Alertes', b.alerts ? b.alerts + (b.alerts > 1 ? ' créneaux' : ' créneau') + ' aujourd\'hui ou demain' : 'Les bons créneaux à venir', b.alerts) +
         entry('menuGo', 'data-go="tides"', '🌙', 'Marées', 'Heures de pleine et basse mer'));

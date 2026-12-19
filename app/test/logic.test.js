@@ -981,6 +981,19 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
   const old = SR.describePast({ lat: 47.84, lon: -4.35, fetchedAt: at - 48 * 3600000, now, recent: false });
   assert.ok(/archive/.test(old.lines[1]) && !old.warn.length, 'des conditions passées ne « vieillissent » pas');
   console.log('ok  sources : alertes et « J\'ai surfé »');
+
+  // âge des prévisions gardées (menu ☰, « avant de partir »)
+  const k0 = SR.keptAge([], now);
+  assert.strictEqual(k0.level, 'none'); assert.ok(/Aucune prévision gardée/.test(k0.text));
+  assert.strictEqual(SR.keptAge([NaN, undefined], now).level, 'none', 'heures inconnues = rien de gardé');
+  const kf = SR.keptAge([now - 20 * 60000, now - 40 * 60000], now);
+  assert.strictEqual(kf.level, 'fresh'); assert.ok(/moins d'1 h/.test(kf.text) && /téléchargées/.test(kf.text), kf.text);
+  const ko = SR.keptAge([now - 3600000, now - 5 * 3600000], now);
+  assert.strictEqual(ko.level, 'old', 'la plus ancienne décide'); assert.ok(/il y a 5 h/.test(ko.text) && /actualise-les/.test(ko.text), ko.text);
+  const ks = SR.keptAge([now - 3600000], now, true);
+  assert.strictEqual(ks.level, 'old'); assert.ok(/actualisation impossible/.test(ks.text), ks.text);
+  assert.ok(/il y a 1 h/.test(SR.keptAge([now - 3600000], now).text));
+  console.log('ok  sources : âge des prévisions gardées');
 })().catch((e) => { console.error(e); process.exit(1); });
 
 // Hors connexion : la dernière prévision gardée est rendue, signalée, sans les jours passés

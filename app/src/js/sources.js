@@ -116,6 +116,18 @@
     return { line, warn };
   }
 
+  /* « Avant de partir » : âge des prévisions gardées sur l'appareil (on prend la plus ancienne des spots suivis).
+     times = heures de téléchargement ; stale = une actualisation a échoué -> { level: 'none' | 'fresh' | 'old', text } */
+  function keptAge(times, now, stale) {
+    const t = (times || []).filter(Number.isFinite);
+    if (!t.length) return { level: 'none', text: 'Aucune prévision gardée sur cet appareil : ouvre l\'appli avec du réseau avant de partir.' };
+    const oldest = Math.min.apply(null, t), age = Math.max(0, now - oldest);
+    const ago = age < 3600000 ? 'il y a moins d\'1 h' : 'il y a ' + ageText(age);
+    const head = 'Prévisions ' + whenText(oldest, now).replace('téléchargée', 'téléchargées') + ' (' + ago + ')';
+    if (stale || isOld(oldest, now)) return { level: 'old', text: head + ' : vieilles' + (stale ? ' (actualisation impossible)' : '') + ', actualise-les avant de partir.' };
+    return { level: 'fresh', text: head + ' : récentes, tu peux partir avec.' };
+  }
+
   /* bloc affiché : une ligne toujours visible, le détail au toucher, les mises en garde jamais cachées */
   function block(info, extra) {
     const d = info.past ? describePast(info) : describe(info), esc = H.util.esc;
@@ -125,5 +137,5 @@
       d.warn.map((w) => '<p class="srcs-warn">⚠️ ' + esc(w) + '</p>').join('') + '</div>';
   }
 
-  H.sources = { FAR_KM, OLD_MS, isFar, isOld, trust, gridPoint, offset, whenText, staleText, describe, describePast, tag, overview, block };
+  H.sources = { FAR_KM, OLD_MS, isFar, isOld, trust, gridPoint, offset, whenText, staleText, describe, describePast, tag, overview, block, keptAge };
 })();

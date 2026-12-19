@@ -206,3 +206,9 @@ En affichage simple, quand on survole ou touche un de mes spots sur la carte, la
 - Dans la fiche d'un spot (tableau jour par jour), la période prévue (ex. « 14 s ») affiche en info-bulle la plage que tu as choisie (« Période voulue : 10–16 s »).
 - Quand la période est à 1 seconde ou moins d'une de tes limites, elle passe en orange avec la mention **« limite »** : le créneau est juste, à surveiller.
 - Rien ne change pour les créneaux refusés ni pour les anciens spots. Testé par les tests automatiques et des écrans simulés seulement ; à vérifier sur un vrai téléphone (lisibilité de l'orange en plein soleil).
+
+## 19/12 — Avant de partir : les prévisions sont-elles à jour ? Bouton « Réessayer »
+- Dans le menu ☰, sous les trois gros choix, une ligne dit **de quand sont les prévisions gardées** sur ton téléphone : « Prévisions téléchargées à 6 h 12 (il y a 3 h) : récentes, tu peux partir avec. » Elle compte la plus ancienne de tes spots suivis. Au-delà de 3 h, ou si la dernière actualisation a échoué, elle passe en ⚠️ « actualise-les avant de partir ». Sans aucune prévision gardée, elle te demande d'ouvrir l'appli avec du réseau. Pas de ligne si tu n'as aucun spot.
+- Le bandeau **« Hors connexion »** a un bouton **« Réessayer »** : il retente tout de suite, sans attendre. Sans réseau, il répond « Toujours pas de réseau ».
+- Testé avec des écrans simulés (Chrome) et les tests automatiques seulement. À vérifier sur un vrai téléphone : en mode avion, la ligne du menu est lisible et le bouton « Réessayer » se touche facilement avec le pouce (surtout en « très gros texte »).
+

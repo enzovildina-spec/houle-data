@@ -287,6 +287,12 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [ ] Enzo : écrire à l'équipe Candhis (clé + droit de réafficher) et décider pour la licence des constantes de marée : ce sont les deux blocages de B3 et C1
 
 ## Idées ajoutées le 18/12
-- [ ] Bandeau « Hors connexion » : ajouter un bouton « Réessayer » et masquer le bandeau quand la carte seule est plein écran (vérifier qu'il ne gêne pas le bouton ☰ sur petit téléphone en gros texte)
+- [~] Bandeau « Hors connexion » : bouton « Réessayer » fait le 19/12 (testé en simulation, À VÉRIFIER sur téléphone). Reste : masquer le bandeau quand la carte seule est plein écran, et vérifier qu'il ne gêne pas le bouton ☰ sur petit téléphone en gros texte
 - [ ] Fiabilité : détecter un réseau « connecté mais sans internet » (Wi-Fi de camping, 4G faible) après 2 échecs de téléchargement, et afficher le même bandeau avec le mot « réseau lent »
-- [ ] Menu ☰ : afficher l'âge des dernières prévisions gardées (« prévisions de 06 h ») pour savoir si on peut s'y fier avant de partir
+- [x] Menu ☰ : âge des dernières prévisions gardées (fait le 19/12 : ligne « Prévisions téléchargées à … (il y a N h) », ⚠️ au-delà de 3 h ou après un échec ; testé en simulation, À VÉRIFIER sur téléphone)
+
+## Idées ajoutées le 19/12
+- [ ] Menu ☰ : rendre la ligne « âge des prévisions » touchable pour lancer « Actualiser » tout de suite quand elle est en ⚠️
+- [ ] Notification ou pastille sur ☰ quand les prévisions gardées ont plus de 6 h et qu'un créneau est annoncé demain (« actualise avant de partir »)
+- [ ] Mode avion à la plage : une page « Ma sortie » qui regroupe, hors connexion, le verdict du jour, la marée gardée et l'âge des données pour les 3 spots les plus proches
+

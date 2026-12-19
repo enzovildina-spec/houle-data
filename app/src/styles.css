@@ -559,4 +559,7 @@ details.cal { margin: 6px 0; }
   .top .who--local { display: none; } /* déjà dit en bas de « Mes spots » */
 }
 
-#offlineBar { position: fixed; z-index: 1900; left: 8px; right: 8px; top: calc(62px + env(safe-area-inset-top, 0px)); padding: 6px 10px; border-radius: 6px; background: var(--ink); color: var(--paper); font-weight: 600; font-size: 13px; text-align: center; pointer-events: none; box-shadow: 0 2px 8px rgb(0 0 0 / 0.3); }
+#offlineBar { position: fixed; z-index: 1900; left: 8px; right: 8px; top: calc(62px + env(safe-area-inset-top, 0px)); padding: 6px 10px; border-radius: 6px; background: var(--ink); color: var(--paper); font-weight: 600; font-size: 13px; text-align: center; box-shadow: 0 2px 8px rgb(0 0 0 / 0.3); }
+#offlineBar .btn { margin-left: 6px; min-height: 36px; }
+.menu-fresh { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; font-size: 14px; border: 1px solid var(--line); background: var(--card); }
+.menu-fresh-old, .menu-fresh-none { border-color: var(--warn, #c77a00); }

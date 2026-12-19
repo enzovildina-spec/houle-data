@@ -317,10 +317,22 @@
       el = document.createElement('div');
       el.id = 'offlineBar';
       el.setAttribute('role', 'status');
-      el.textContent = 'Hors connexion : tu vois les dernières données gardées sur ton appareil.';
+      el.innerHTML = '<span>Hors connexion : tu vois les dernières données gardées sur ton appareil.</span> <button type="button" class="btn btn-small" data-act="netRetry">Réessayer</button>';
       document.body.appendChild(el);
     }
     return true;
+  };
+
+  /* bouton « Réessayer » du bandeau : on retente tout de suite, sans attendre la minute de repos */
+  A.actions.netRetry = async () => {
+    resumedAt = 0;
+    if (navigator.onLine === false) {
+      const t = document.querySelector('#offlineBar span');
+      if (t) t.textContent = 'Toujours pas de réseau. Active le Wi-Fi ou la 4G, puis réessaie.';
+      return;
+    }
+    A.netBar(true);
+    await A.resume();
   };
 
   A.boot = async function () {
