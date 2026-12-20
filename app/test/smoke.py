@@ -424,6 +424,8 @@ with sync_playwright() as p:
     p2.wait_for_selector("#kfc .strip", timeout=15000)
     check("masquée par la côte" in p2.inner_text("#kfc"), "la note d'atténuation s'affiche")
     check(p2.locator("#kfc .vd").count() == 1 and any(t in p2.inner_text("#kfc .vd") for t in ["Ça vaut le coup", "Peut-être", "Pas la peine"]), "spot connu : une phrase simple (ça vaut le coup / pas la peine)")
+    ktip = p2.evaluate("(() => { let f = null; Array.from(window.__map.layers).forEach(g => { if (g.isGroup) g.items.forEach(l => { if (l.o && l.o.title === \"Barre d'Étel\") f = l.tipText; }); }); return f; })()")
+    check(ktip is not None and any(t in ktip for t in ["Ça vaut le coup", "Peut-être", "Pas la peine"]), "bulle de la carte d'un spot connu : phrase simple une fois la prévision chargée (" + str(ktip) + ")")
     check(p2.evaluate("Houle.app.knownRules(Houle.app.known.find(k => k.name === \"Barre d'Étel\")).swellFrom") == 200, "les règles reprennent la fenêtre estimée")
     # téléphone en vertical : la liste se replie pour laisser la carte seule (clic puis glissement)
     ph = b.new_context(viewport={"width": 390, "height": 800}, has_touch=True, is_mobile=True).new_page()

@@ -212,3 +212,5 @@ En affichage simple, quand on survole ou touche un de mes spots sur la carte, la
 - Le bandeau **« Hors connexion »** a un bouton **« Réessayer »** : il retente tout de suite, sans attendre. Sans réseau, il répond « Toujours pas de réseau ».
 - Testé avec des écrans simulés (Chrome) et les tests automatiques seulement. À vérifier sur un vrai téléphone : en mode avion, la ligne du menu est lisible et le bouton « Réessayer » se touche facilement avec le pouce (surtout en « très gros texte »).
 
+
+- **Bulle des spots connus sur la carte (20/12)** : une fois la prévision d'un spot connu chargée (bouton « Voir la houle prévue » dans sa fiche), sa bulle sur la carte affiche aussi la phrase simple (« Ça vaut le coup · demain »). Quand le nom est écrit en permanence sur la carte (zoom proche), la phrase n'est ajoutée que si ça vaut le coup ou si c'est limite, sur la même ligne, pour ne pas surcharger. Elle suit la bascule simple / détaillé. Même source : modèle mondial Open-Meteo, ordre de grandeur. Testé en simulation seulement, à vérifier sur téléphone.

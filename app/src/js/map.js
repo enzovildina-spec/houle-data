@@ -6,7 +6,7 @@
     const L = globalThis.L;
     const noop = () => {};
     if (!L) {
-      return { ready: false, setKnown: noop, setKnownFilter: noop, setKnownEmoji: noop, setKnownVisible: noop, setSpots: noop, setShared: noop, setCurrent: noop, focusOn: noop, flyTo: noop, setTempPin: noop, fitAll: noop, toggleSatellite: noop, invalidate: noop, locate: () => Promise.reject(new Error('Carte indisponible')) };
+      return { ready: false, setKnown: noop, setKnownFilter: noop, setKnownEmoji: noop, setKnownTip: noop, setKnownVisible: noop, setSpots: noop, setShared: noop, setCurrent: noop, focusOn: noop, flyTo: noop, setTempPin: noop, fitAll: noop, toggleSatellite: noop, invalidate: noop, locate: () => Promise.reject(new Error('Carte indisponible')) };
     }
 
     const map = L.map(el, { zoomControl: false, worldCopyJump: true, preferCanvas: true }).setView([40, -4], 4);
@@ -53,7 +53,7 @@
 
     let markers = {}, pinInfo = {}, currentId = null, sharedMarkers = [], temp = null, knownLayer = null, knownOn = true;
 
-    let knownList = [], knownMarkers = [], knownShow = () => true, knownEmoji = {};
+    let knownList = [], knownMarkers = [], knownTip = {}, knownShow = () => true, knownEmoji = {};
     const knownIcon = (k, i) => L.divIcon({
       className: 'kpin-wrap',
       html: '<div class="kpin kpin--' + k.p + (k.est ? ' kpin--est' : '') + '"></div>' + (knownEmoji[i] ? '<span class="kpin-emoji">' + knownEmoji[i] + '</span>' : ''),
@@ -69,16 +69,36 @@
         if (want) n++;
         if (want === !!m.__lab) return;
         m.__lab = want;
-        m.unbindTooltip();
-        m.bindTooltip(knownList[i].name, want ? { permanent: true, direction: 'right', offset: [8, 0], className: 'klabel' } : { direction: 'top', offset: [0, -8] });
+        bindKnownTip(i);
       });
     }
+    /* bulle d'un spot connu : le nom, et sa phrase simple (« Ça vaut le coup · demain ») une fois la prévision chargée */
+    function bindKnownTip(i) {
+      const m = knownMarkers[i];
+      if (!m) return;
+      const name = knownList[i].name, tp = knownTip[i];
+      let content = name;
+      if (tp && tp.detail) {
+        content = document.createElement('div');
+        const b = document.createElement('b'); b.textContent = name; content.appendChild(b);
+        /* étiquette fixe : une seule ligne, et seulement si ça vaut le coup ou peut-être (sinon la carte est illisible) */
+        if (!m.__lab) content.appendChild(document.createElement('br'));
+        if (!m.__lab || tp.level === 'go' || tp.level === 'maybe') {
+          const sp = document.createElement('span'); sp.className = 'tip-vd tip-vd--' + tp.level; sp.textContent = (m.__lab ? ' · ' : '') + tp.detail; content.appendChild(sp);
+        }
+      }
+      m.tipText = tp && tp.detail ? name + ' — ' + tp.detail : name;
+      m.unbindTooltip();
+      m.bindTooltip(content, m.__lab ? { permanent: true, direction: 'right', offset: [8, 0], className: 'klabel' } : { direction: 'top', offset: [0, -8] });
+    }
+    function setKnownTip(i, tip) { knownTip[i] = tip || null; bindKnownTip(i); }
     function setKnown(list) {
       if (knownLayer) map.removeLayer(knownLayer);
       knownLayer = L.layerGroup();
       knownList = list;
       knownMarkers = list.map((k, i) => {
         const m = L.marker([k.lat, k.lon], { icon: knownIcon(k, i), title: k.name, keyboard: true, riseOnHover: true });
+        m.tipText = k.name;
         m.bindTooltip(k.name, { direction: 'top', offset: [0, -8] });
         m.on('click', () => handlers.onKnownClick(i));
         return m;
@@ -201,7 +221,7 @@
 
     map.on('click', (e) => handlers.onMapClick(e.latlng.lat, e.latlng.lng));
 
-    return { ready: true, raw: map, setKnown, setKnownFilter, setKnownEmoji, setKnownVisible, setSpots, setShared, setCurrent, focusOn, flyTo, setTempPin, fitAll, toggleSatellite, locate, invalidate: () => map.invalidateSize() };
+    return { ready: true, raw: map, setKnown, setKnownFilter, setKnownEmoji, setKnownTip, setKnownVisible, setSpots, setShared, setCurrent, focusOn, flyTo, setTempPin, fitAll, toggleSatellite, locate, invalidate: () => map.invalidateSize() };
   }
 
   H.createMap = createMap;

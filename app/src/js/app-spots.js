@@ -269,6 +269,7 @@
       S.simple = !S.simple;
       try { localStorage.setItem(SKEY, S.simple ? 'simple' : 'detail'); } catch (e) { /* ignoré */ }
       A.render();
+      if (A.refreshKnownTips) A.refreshKnownTips();
       A.toast(S.simple ? 'Affichage simple : une phrase par spot' : 'Affichage détaillé : tous les chiffres');
     },
     vlistMore() { S.vlistOpen = !S.vlistOpen; A.scheduleRender(); },
