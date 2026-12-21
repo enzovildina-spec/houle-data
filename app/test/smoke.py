@@ -89,7 +89,8 @@ with sync_playwright() as p:
     check("(mètres)" in txt and "(secondes)" in txt, "tableau : unités en toutes lettres")
     check("pas une mesure" in page.inner_text("#dlg .srcs summary"), "Conditions : source de la prévision écrite dans le détail d'un point")
     check("Modèle mondial" in page.inner_text("#dlg .srcs .srcs-trust"), "Conditions : bandeau de confiance (modèle mondial) au-dessus de la source")
-    check("en mots simples" in page.inner_text("#wgBody") and "Houle moyenne (1,5 m à 12 s)" in page.inner_text("#wgBody"), "Conditions : phrase en mots simples pour le jour affiché")
+    check("en mots simples" in page.inner_text("#wgWords") and "Houle moyenne (1,5 m à 12 s)" in page.inner_text("#wgWords"), "Conditions : phrase en mots simples pour le jour affiché")
+    check(page.evaluate("!!(document.querySelector('#wgWords').compareDocumentPosition(document.querySelector('#dlg .srcs')) & Node.DOCUMENT_POSITION_FOLLOWING)"), "Conditions : la phrase simple est avant les sources, en tête de fiche")
     page.click('[data-act="wgDef"][data-k="s2"]')
     check("mers croisées" in page.inner_text("#wgDef").lower() or "mer croisée" in page.inner_text("#wgDef").lower(), "définition de la 2e houle au toucher")
     check("direction" in txt.lower() and "kJ" in txt, "2e houle : direction et énergie affichées")
@@ -184,6 +185,25 @@ with sync_playwright() as p:
     check(page.evaluate("localStorage.getItem('houle.simple.v1')") == "detail", "le choix est gardé sur l'appareil")
     check(page.locator(".detail .days td span.per[title^='Période voulue']").count() >= 1 or page.locator(".detail .days .d--no").count() >= 1, "fiche : la période prévue rappelle la plage voulue (info-bulle)")
     page.click('[data-act="simpleToggle"]')
+    # carte Conditions : près d'un de mes spots, la fiche d'un point donne son verdict en tête ; loin, seulement les mots simples
+    page.evaluate("""(() => { const K = Houle.cond, n = 48, t0 = Math.floor(Date.now() / 86400000) * 86400, t = Array.from({ length: n }, (_, i) => t0 + i * 3600), arr = (v) => Array.from({ length: n }, () => v);
+      window.__fd = K.fetchDetail;
+      K.fetchDetail = async (lat, lon) => ({ lat, lon, t, n, wind: arr(12), gust: arr(20), wdir: arr(90), h: arr(1.4), per: arr(11), dir: arr(285), sh: arr(1.4), sp: arr(11), sd: arr(285), s2h: arr(null), s2p: arr(null), s2d: arr(null), wh: arr(null), wp: arr(null), wd2: arr(null), rise: [], set: [], sea: true,
+        main: arr(0).map(() => ({ h: 1.4, t: 11, d: 285 })), power: arr(10), energy: arr(100), tide: arr(null), tideExt: [] }); })()""")
+    page.click('#modeSwitch [data-m="cond"]')
+    page.wait_for_selector("#condPanel:not([hidden])", timeout=5000)
+    page.evaluate("Houle.app.cond.click(48.51, -4.6)")
+    page.wait_for_selector("table.wgt", timeout=5000)
+    near = page.inner_text("#wgWords")
+    check("de « Spot test »" in near and any(k in near for k in ("Ça vaut le coup", "Peut-être", "Pas la peine")) and "1,1 km" in near, "Conditions : près d'un spot, verdict d'après ses réglages (%s)" % near.replace("\n", " ")[:90])
+    page.click('#dlg [data-act="closeDlg"]')
+    page.evaluate("Houle.app.cond.click(47.0, -3.0)")
+    page.wait_for_selector("table.wgt", timeout=5000)
+    far = page.inner_text("#wgWords")
+    check("Spot test" not in far and "ajoute un spot ici" in far, "Conditions : loin de mes spots, pas de verdict emprunté")
+    page.click('#dlg [data-act="closeDlg"]')
+    page.evaluate("Houle.cond.fetchDetail = window.__fd")
+    page.click('#modeSwitch [data-m="normal"]')
     # tri par verdict : bouton visible dès 2 spots, choix gardé sur l'appareil
     check(page.locator('[data-act="sortVerdict"]').count() == 0, "tri : pas de bouton avec un seul spot")
     page.evaluate("(() => { const A = Houle.app; A.actions.sortVerdict(); })()")
@@ -381,9 +401,15 @@ with sync_playwright() as p:
     page.click('[data-act="nearOff"]')
     check(not page.evaluate("Houle.app.near.on"), "rayon : « Tout afficher » désactive le filtre")
     check("km · " not in page.inner_text(".spot .spot-coords"), "sans rayon : pas de distance sur la ligne")
+    # l'appli juge « modifié » d'après les dates d'enregistrement (écart de plus de 3 s) : on les fixe, sans dépendre de la vitesse de la machine
+    page.evaluate("""(async () => { const A = Houle.app; let first = true;
+      for (const s of A.S.spots.filter((x) => x.batch)) { await A.S.store.saveSpot(Object.assign({}, s, { createdAt: first ? Date.now() - 60000 : Date.now() })); first = false; }
+      A.S.spots = await A.S.store.listSpots(); })()""")
     page.click('[data-act="importPlaces"]')
     page.click('[data-act="ipUndo"]')
     page.wait_for_selector("text=Import annulé")
+    check("1 spot(s) modifié(s)" in page.inner_text("#dlg") and page.evaluate("Houle.app.S.spots.length") == 2, "annuler l'import garde un spot importé modifié depuis")
+    page.evaluate("(async () => { const A = Houle.app; for (const s of A.S.spots.filter((x) => x.batch)) await A.S.store.deleteSpot(s.id); A.S.spots = await A.S.store.listSpots(); A.render(); A.syncMap(); })()")
     check(page.evaluate("Houle.app.S.spots.map(s => s.name).join('|')") == "Existant", "annuler l'import retire seulement les spots importés")
     # import : lieux sans coordonnées retrouvés par le nom (service OpenStreetMap simulé)
     if page.is_visible("#dlg"): page.click('#dlg [data-act="closeDlg"]')

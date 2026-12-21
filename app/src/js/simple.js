@@ -34,6 +34,29 @@
     return { level: 'no', title: 'Pas la peine pour le moment', detail: 'Aucune bonne session sur les ' + days.length + ' prochains jours' + (why ? ' : surtout ' + why : '') + '.', day: null, why };
   }
 
+  /* verdict d'un seul jour (déjà évalué avec les réglages d'un spot) : { level, title, detail } ou null sans données */
+  function dayVerdict(day) {
+    const F = H.forecast;
+    if (!day || day.fail === 'nodata') return null;
+    const when = day.window ? F.windowText(day.window) : '';
+    if (day.status === 'good') return { level: 'go', title: 'Ça vaut le coup', detail: when };
+    if (day.status === 'maybe') return { level: 'maybe', title: 'Peut-être, créneau limite', detail: when };
+    return { level: 'no', title: 'Pas la peine', detail: day.fail && F.failText ? F.failText(day) : '' };
+  }
+
+  /* mon spot surveillé le plus proche d'un point (à NEAR_KM au plus) dont la prévision est chargée : { spot, km } ou null */
+  const NEAR_KM = 5;
+  function nearSpot(lat, lon, spots, daysOf, maxKm) {
+    const S = H.spotclass, max = maxKm || NEAR_KM;
+    let best = null;
+    (spots || []).forEach((s) => {
+      if (!S.isFollowed(s) || !daysOf(s)) return;
+      const km = S.distKm({ lat, lon }, s);
+      if (km <= max && (!best || km < best.km)) best = { spot: s, km };
+    });
+    return best;
+  }
+
   /* texte court de la bulle d'un spot sur la carte : { title, detail, level } ou null si pas de prévision.
      title = nom ; detail = « Ça vaut le coup · demain » (une ligne, sans chiffres) */
   function tip(name, days) {
@@ -79,5 +102,5 @@
     if (open || items.length <= n + 1) return { shown: items.slice(), hidden: 0 };
     return { shown: items.slice(0, n), hidden: items.length - n };
   }
-  H.simple = { verdict, tip, mainWhy, whenWord, describe, parse, sortByVerdict, parseSort, foldList, LEVEL_RANK };
+  H.simple = { verdict, dayVerdict, nearSpot, NEAR_KM, tip, mainWhy, whenWord, describe, parse, sortByVerdict, parseSort, foldList, LEVEL_RANK };
 })();

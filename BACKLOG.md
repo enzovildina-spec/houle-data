@@ -13,7 +13,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 ### A. Simplifier l'appli (elle n'est pas claire quand on arrive dessus)
 - [~] **A1. Carnet « J'ai surfé » bien visible** (21/11 : bouton « + J'ai surfé » dans la barre d'onglets, fait et testé en simulation, À VÉRIFIER sur téléphone ; 24/11 : recherche par nom + point sur la carte + spots connus dans « J'ai surfé », fait et testé en simulation, À VÉRIFIER sur téléphone) : bouton principal toujours accessible (onglet ou gros bouton « + J'ai surfé » dans la barre du bas), pas caché dans Mes spots. Parcours en 3 gestes : où (spot ou point sur la carte) → quand → l'appli cherche les conditions toute seule.
 - [~] **A2. Écran d'accueil clair** (22/11 : menu ☰ avec une phrase par entrée et carte seule au départ sur téléphone, fait ; 14/12 : 3 gros choix en tête du menu, le reste rangé par famille, pastille des alertes dans le menu, onglet renommé « Mes spots », testé en simulation, À VÉRIFIER sur téléphone ; reste seulement : retirer la barre d'onglets une fois le menu validé par Enzo) : 3 gros choix (Voir les conditions · Mes spots · J'ai surfé), une phrase d'explication chacun ; revoir les noms des onglets (Conditions, Marées, Week-end, Spots, Alertes…) et regrouper ce qui se ressemble.
-- [~] **A3. Mode simple par défaut** (22/11 : fait dans Mes spots — phrase de verdict par spot, tableau replié, bascule simple/détaillé gardée sur l'appareil ; testé en simulation, À VÉRIFIER sur téléphone ; 24/11 : phrase aussi dans Alertes (« Tes spots en une phrase ») et pourquoi d'un « Pas la peine », testé en simulation ; 29/11 : phrase aussi dans la fiche d'un spot connu, et ligne « en mots simples » dans le détail Conditions, testé en simulation, À VÉRIFIER sur téléphone ; 20/12 : phrase aussi dans la bulle de la carte des spots connus (une fois leur prévision chargée ; étiquette fixe en une ligne, seulement « ça vaut le coup » ou « peut-être »), testé en simulation, À VÉRIFIER sur téléphone ; reste : bulle d'un point de la carte Conditions) : moins de chiffres, une phrase par spot (« ça vaut le coup / pas la peine »), détails sur demande.
+- [x] **A3. Mode simple par défaut** (22/11 : fait dans Mes spots — phrase de verdict par spot, tableau replié, bascule simple/détaillé gardée sur l'appareil ; testé en simulation, À VÉRIFIER sur téléphone ; 24/11 : phrase aussi dans Alertes (« Tes spots en une phrase ») et pourquoi d'un « Pas la peine », testé en simulation ; 29/11 : phrase aussi dans la fiche d'un spot connu, et ligne « en mots simples » dans le détail Conditions, testé en simulation, À VÉRIFIER sur téléphone ; 20/12 : phrase aussi dans la bulle de la carte des spots connus (une fois leur prévision chargée ; étiquette fixe en une ligne, seulement « ça vaut le coup » ou « peut-être »), testé en simulation, À VÉRIFIER sur téléphone ; 21/12 : il n'y a pas de bulle sur la carte Conditions (un toucher ouvre la fiche du point) : la phrase simple est maintenant tout en haut de cette fiche, et à moins de 5 km d'un de mes spots surveillés elle dit « ça vaut le coup / pas la peine » d'après ses réglages ; testé en simulation, À VÉRIFIER sur téléphone) : moins de chiffres, une phrase par spot (« ça vaut le coup / pas la peine »), détails sur demande.
 - [ ] **A4. Test avec Enzo sur téléphone** : refaire le parcours « je trouve où faire X » pour 5 actions (ajouter un spot, noter une session, voir la marée, voir une bouée, voir les alertes) et corriger ce qui bloque.
 
 ### B. Marée toujours du port le plus proche
@@ -65,14 +65,19 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 
 ## Idées ajoutées le 29/11
 - [ ] B2 est bloqué tant qu'on n'a pas de source libre de hauteurs de marée par port (B3) : prochaine session utile = vérifier la licence de constantes harmoniques (TICON, FES, REFMAR) AVANT de coder ; ne rien inventer
-- [ ] Conditions : dans « en mots simples », comparer avec les réglages du spot le plus proche (« près de Hossegor : dans tes conditions ») quand il y en a un à moins de 5 km
+- [x] (fait le 21/12, voir A3) Conditions : dans « en mots simples », comparer avec les réglages du spot le plus proche (« près de Hossegor : dans tes conditions ») quand il y en a un à moins de 5 km
 - [ ] Spots connus : trier ou filtrer la liste par verdict (« ça vaut le coup » d'abord) une fois la prévision chargée
 - [x] Stabiliser les 2 tests smoke.py instables (voix, réglages d'accessibilité) en attendant un signal explicite plutôt qu'un délai (fait le 3/12 : le navigateur de test perdait sa mémoire avec un fichier local ; 12 lancements verts de suite)
 
 ## Idées ajoutées le 20/12
 - [ ] Spots connus : charger la prévision de ceux qui sont à l'écran (rayon « Autour de moi », 10 au plus) pour que la bulle de la carte affiche la phrase sans avoir ouvert la fiche
-- [ ] Bulle d'un point touché sur la carte Conditions : phrase en mots simples (reprendre H.simple.describe)
-- [ ] Test smoke.py « annuler l'import retire seulement les spots importés » : échoue environ 1 fois sur 6 (vu le 20/12, passe au relancement) ; attendre un signal explicite au lieu d'un délai
+- [x] (21/12 : pas de bulle ajoutée, pour ne pas ajouter un toucher ; la phrase est en tête de la fiche du point) Bulle d'un point touché sur la carte Conditions : phrase en mots simples
+- [x] Test smoke.py « annuler l'import retire seulement les spots importés » : échouait selon la vitesse de la machine (fait le 21/12 : dates fixées par le test, et contrôle qu'un spot modifié depuis l'import est bien gardé)
+
+## Idées ajoutées le 21/12
+- [ ] Verdict d'un point de la carte : le donner aussi près d'un spot connu (conditions conseillées), en disant que ce ne sont pas tes réglages
+- [ ] Fiche d'un point près d'un de tes spots : bouton « Ouvrir La Torche » pour passer directement à sa fiche
+- [ ] Verdict « aujourd'hui » le soir : ignorer les heures déjà passées (aujourd'hui « ça vaut le coup 7h–20h » reste affiché à 19 h, dans la fiche d'un point comme dans Mes spots)
 
 ## À faire, dans cet ordre (décidé avec Enzo le 13/11)
 - [x] **Importer mes spots depuis Google Maps** : fichier KML / CSV / GeoJSON (export « Mes cartes » ou Google Takeout), ajoutés en spots PRIVÉS sur l'appareil. Aperçu avant import, doublons repérés.

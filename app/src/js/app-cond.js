@@ -624,6 +624,17 @@
     return list.length ? '<p class="wg-tide"><b>Marée du jour :</b> ' + list.map(esc).join(' · ') + '</p>' : '';
   }
 
+  const dayName = (day) => (day.label === 'Auj.' ? 'Aujourd\'hui' : day.label);
+  /* près d'un de mes spots surveillés (5 km au plus) : son verdict du jour affiché, avec ses réglages ; '' sinon */
+  function nearWords(D, day) {
+    const near = H.simple.nearSpot(D.lat, D.lon, S.spots, (x) => S.fc[x.id] && S.fc[x.id].days);
+    if (!near) return '';
+    const f = S.fc[near.spot.id], v = H.simple.dayVerdict(f.days.find((x) => x.date === day.key));
+    if (!v) return '';
+    return '<p class="vd vd--' + v.level + '"><b>' + esc(dayName(day) + ' : ' + v.title) + '</b><span>' + (v.detail ? esc(v.detail) + '. ' : '') +
+      'D\'après tes réglages de « ' + esc(near.spot.name) + ' », à ' + esc(H.spotclass.fmtKm(near.km)) + ' (prévision de ce spot' + (f.stale ? ', pas actualisée' : '') + ').</span></p>';
+  }
+
   /* phrase simple pour le jour affiché : valeur du créneau le plus fort (de jour si possible) */
   function dayWords(D) {
     if (!S.simple) return '';
@@ -635,15 +646,19 @@
     const winds = use.map((i) => d.wind[i]).filter((v) => v != null);
     const wind = winds.length ? winds.reduce((a, b) => a + b, 0) / winds.length : null;
     const r = H.simple.describe(d.sea ? d.main[best].h : null, d.sea ? d.main[best].t : null, wind);
-    return r.text ? '<p class="vd vd--unknown"><b>' + esc(day.label) + ' en mots simples</b><span>' + esc(r.text) + ' Pour savoir si ça vaut le coup, ajoute un spot ici et règle tes conditions.</span></p>' : '';
+    const mine = nearWords(D, day);
+    const hint = mine ? '' : ' Pour savoir si ça vaut le coup, ajoute un spot ici et règle tes conditions.';
+    return mine + (r.text ? '<p class="vd vd--unknown"><b>' + esc(dayName(day)) + (mine ? ' ici' : '') + ' en mots simples</b><span>' + esc(r.text) + hint + '</span></p>' : '');
   }
 
   function renderDetail() {
     const D = C.det, el = $('#wgBody');
     if (!D || !el) return;
     const d = D.d;
+    // la phrase simple est en tête de la fiche (avant marée et sources) : c'est la première chose lue sur téléphone
+    const words = $('#wgWords');
+    if (words) words.innerHTML = dayWords(D);
     el.innerHTML =
-      dayWords(D) +
       summarySvg(D) +
       '<div class="wg-days" role="group" aria-label="Jour affiché">' + D.days.map((o, k) => '<button type="button" class="kf" data-act="wgDay" data-i="' + k + '" aria-pressed="' + (k === D.sel) + '">' + esc(o.label) + '</button>').join('') + '</div>' +
       '<div class="wg-days" role="group" aria-label="Unité des hauteurs">' + ['m', 'ft'].map((u) => '<button type="button" class="kf" data-act="wgUnit" data-u="' + u + '" aria-pressed="' + (u === unit) + '">' + (u === 'm' ? 'Mètres' : 'Pieds') + '</button>').join('') + '</div>' +
@@ -672,6 +687,7 @@
     dlg.innerHTML =
       '<div class="dlg wg"><h2>Prévisions · ' + esc(U.fmtCoords(lat, lon)) + '</h2>' +
       '<p class="fine">' + (d.sea ? 'En mer ou près de la côte' : 'À terre') + ' · l\'heure choisie sur la carte est encadrée dans le tableau</p>' +
+      '<div id="wgWords"></div>' +
       A.tide.refBlock(lat, lon, 'Point de la carte (' + U.fmtCoords(lat, lon) + ')') +
       H.sources.block({ lat, lon, src: d.src, fetchedAt: d.fetchedAt, noWave: !d.sea }) +
       '<div id="wgBody"></div>' +

@@ -1075,3 +1075,26 @@ t('service worker : Leaflet gardé pour le mode avion, météo jamais en cache',
   assert.ok(run('https://x.github.io/houle.html', 'navigate'));
 });
 
+// carte Conditions : verdict d'un jour, et mon spot surveillé le plus proche d'un point
+{
+  require('../src/js/forecast.js');
+  require('../src/js/spotclass.js');
+  require('../src/js/simple.js');
+  const SI = globalThis.Houle.simple;
+  const day = (o) => Object.assign({ status: 'good', window: { from: 9, to: 12 }, stats: { wave: 1.4, period: 11, wind: 10 } }, o);
+  assert.strictEqual(SI.dayVerdict(day()).level, 'go');
+  assert.ok(/9/.test(SI.dayVerdict(day()).detail));
+  assert.strictEqual(SI.dayVerdict(day({ status: 'maybe' })).level, 'maybe');
+  const no = SI.dayVerdict(day({ status: 'no', fail: 'small', window: null, stats: { wave: 0.4 } }));
+  assert.ok(no.level === 'no' && /petite/.test(no.detail), no.detail);
+  assert.strictEqual(SI.dayVerdict(day({ status: 'no', fail: 'nodata' })), null);
+  assert.strictEqual(SI.dayVerdict(undefined), null);
+  const spots = [{ id: 'a', lat: 48.52, lon: -4.6 }, { id: 'b', lat: 48.51, lon: -4.6 }, { id: 'c', lat: 48.5001, lon: -4.6, quiet: true }, { id: 'd', lat: 48.5002, lon: -4.6 }];
+  const days = (s) => (s.id === 'd' ? null : [day()]);
+  const near = SI.nearSpot(48.5, -4.6, spots, days);
+  assert.strictEqual(near.spot.id, 'b', 'le plus proche, surveillé, avec prévision');
+  assert.ok(near.km > 1 && near.km < 1.3);
+  assert.strictEqual(SI.nearSpot(48.3, -4.6, spots, days), null, 'au-delà de 5 km : rien');
+  assert.strictEqual(SI.nearSpot(48.5, -4.6, [], days), null);
+  console.log('ok  carte Conditions : verdict du jour et spot proche');
+}
