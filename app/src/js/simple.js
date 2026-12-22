@@ -15,7 +15,7 @@
     const F = H.forecast;
     if (!F || !F.failText) return '';
     const count = {}, first = {};
-    days.forEach((d) => { if (d.fail && d.fail !== 'nodata' && d.stats) { count[d.fail] = (count[d.fail] || 0) + 1; if (!first[d.fail]) first[d.fail] = d; } });
+    days.forEach((d) => { if (d.fail && d.fail !== 'nodata' && d.fail !== 'past' && d.stats) { count[d.fail] = (count[d.fail] || 0) + 1; if (!first[d.fail]) first[d.fail] = d; } });
     const keys = Object.keys(count).sort((a, b) => count[b] - count[a]);
     return keys.length ? F.failText(first[keys[0]]) : '';
   }

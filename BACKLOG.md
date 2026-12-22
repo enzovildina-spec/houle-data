@@ -77,7 +77,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 ## Idées ajoutées le 21/12
 - [ ] Verdict d'un point de la carte : le donner aussi près d'un spot connu (conditions conseillées), en disant que ce ne sont pas tes réglages
 - [ ] Fiche d'un point près d'un de tes spots : bouton « Ouvrir La Torche » pour passer directement à sa fiche
-- [ ] Verdict « aujourd'hui » le soir : ignorer les heures déjà passées (aujourd'hui « ça vaut le coup 7h–20h » reste affiché à 19 h, dans la fiche d'un point comme dans Mes spots)
+- [x] (22/12 : fait et testé en simulation, À VÉRIFIER sur téléphone en fin de journée) Verdict « aujourd'hui » le soir : ignorer les heures déjà passées (heure locale du spot, via le décalage UTC de la prévision). Reste : Week-end et fiche d'un point de la carte Conditions n'utilisent pas encore ce filtre
 
 ## À faire, dans cet ordre (décidé avec Enzo le 13/11)
 - [x] **Importer mes spots depuis Google Maps** : fichier KML / CSV / GeoJSON (export « Mes cartes » ou Google Takeout), ajoutés en spots PRIVÉS sur l'appareil. Aperçu avant import, doublons repérés.
@@ -306,3 +306,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [ ] Notification ou pastille sur ☰ quand les prévisions gardées ont plus de 6 h et qu'un créneau est annoncé demain (« actualise avant de partir »)
 - [ ] Mode avion à la plage : une page « Ma sortie » qui regroupe, hors connexion, le verdict du jour, la marée gardée et l'âge des données pour les 3 spots les plus proches
 
+## Idées ajoutées le 22/12
+- [ ] Conditions (carte) : appliquer aussi le filtre « heures passées » à la fiche d'un point et au classement Week-end quand le jour touché est aujourd'hui
+- [ ] Rafraîchir les verdicts toutes seuls quand l'heure change (appli laissée ouverte l'après-midi : aujourd'hui il faut recharger pour que « 7h–20h » devienne « 15h–20h »)
+- [ ] Verdict : dire « il reste N h » quand le créneau du jour est bientôt fini (« ça vaut le coup, encore 2 h ») pour décider d'y aller ou non

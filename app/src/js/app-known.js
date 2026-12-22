@@ -124,7 +124,7 @@
     if (box()) box().innerHTML = fcBlock(i);
     try {
       const data = await F.getForecast(k.lat, k.lon);
-      kfc[i] = { status: 'ok', src: data.src, fetchedAt: data.fetchedAt, stale: !!data.stale, days: F.evaluateSpot(k.ex ? Object.assign({}, data, { hours: H.exposure.attenuate(data.hours, k.ex) }) : data, rulesFor(k)) };
+      kfc[i] = { status: 'ok', src: data.src, fetchedAt: data.fetchedAt, stale: !!data.stale, days: F.evaluateSpot(k.ex ? Object.assign({}, data, { hours: H.exposure.attenuate(data.hours, k.ex) }) : data, rulesFor(k), Date.now()) };
       S.mapObj.setKnownEmoji(i, F.swellEmoji(kfc[i].days).emoji);
       A.refreshKnownTips(i);
     } catch (e) { kfc[i] = { status: 'error', error: e.message }; }

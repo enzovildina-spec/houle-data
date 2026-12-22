@@ -47,6 +47,46 @@ t('evaluateDay good window and bounds', () => {
   assert.ok(Math.abs(d.stats.wave - 1.4) < 1e-9);
 });
 
+t('evaluateDay ignore les heures déjà passées (minHour)', () => {
+  const hrs = mkHours('2026-10-07', (h) => ({ wave: h >= 7 && h <= 19 ? 1.4 : 0.4, period: 11, waveDir: 290, wind: 10, windDir: 90 }));
+  assert.deepStrictEqual(F.evaluateDay('2026-10-07', hrs, {}).window, { from: 7, to: 20, len: 13 });
+  const d17 = F.evaluateDay('2026-10-07', hrs, {}, 17); // 17 h : il reste 17, 18, 19
+  assert.strictEqual(d17.status, 'good');
+  assert.deepStrictEqual(d17.window, { from: 17, to: 20, len: 3 });
+  const d19 = F.evaluateDay('2026-10-07', hrs, { minHours: 3 }, 19); // 1 heure restante : limite, plus « bon »
+  assert.strictEqual(d19.status, 'maybe');
+  const late = F.evaluateDay('2026-10-07', hrs, {}, 23); // plus rien dans la plage horaire
+  assert.strictEqual(late.status, 'no');
+  assert.strictEqual(late.fail, 'past');
+  assert.strictEqual(late.window, null);
+  assert.ok(late.stats && late.stats.wave > 1);
+  assert.strictEqual(F.failText(late), 'journée terminée');
+});
+
+t('localNow et evaluateSpot : seul aujourd\'hui est coupé, selon l\'heure du spot', () => {
+  // 2026-10-07 17:30 UTC ; spot à UTC+2 -> 19 h 30 le 7 octobre
+  const now = Date.UTC(2026, 9, 7, 17, 30);
+  assert.deepStrictEqual(F.localNow(7200, now), { date: '2026-10-07', h: 19 });
+  assert.deepStrictEqual(F.localNow(-36000, now), { date: '2026-10-07', h: 7 }); // Hawaï
+  assert.deepStrictEqual(F.localNow(36000, now), { date: '2026-10-08', h: 3 }); // Australie : déjà le lendemain
+  assert.strictEqual(F.localNow(undefined, now), null);
+  const good = (h) => ({ wave: h >= 7 && h <= 19 ? 1.4 : 0.4, period: 11, waveDir: 290, wind: 10, windDir: 90 });
+  const hours = mkHours('2026-10-07', good).concat(mkHours('2026-10-08', good));
+  const days = F.evaluateSpot({ hours, utcOffset: 7200 }, {}, now);
+  assert.strictEqual(days[0].window.from, 19); // aujourd'hui : à partir de l'heure en cours
+  assert.strictEqual(days[1].window.from, 7);  // demain : entier
+  // sans décalage connu ou sans « now » : rien n'est coupé (comportement d'avant)
+  assert.strictEqual(F.evaluateSpot({ hours }, {}, now)[0].window.from, 7);
+  assert.strictEqual(F.evaluateSpot({ hours, utcOffset: 7200 }, {})[0].window.from >= 7, true);
+  // le soir tard, « aujourd'hui » n'est plus un créneau : le verdict passe à demain
+  require('../src/js/simple.js'); const SI = globalThis.Houle.simple;
+  const night = F.evaluateSpot({ hours, utcOffset: 7200 }, {}, Date.UTC(2026, 9, 7, 21, 30)); // 23 h 30 sur place
+  assert.strictEqual(night[0].fail, 'past');
+  const v = SI.verdict(night);
+  assert.strictEqual(v.level, 'go');
+  assert.ok(v.detail.startsWith('demain'));
+});
+
 t('evaluateDay maybe / no with reasons', () => {
   const one = mkHours('2026-10-07', (h) => ({ wave: h === 9 ? 1.2 : 0.3, period: 10, wind: 8, windDir: 90 }));
   assert.strictEqual(F.evaluateDay('2026-10-07', one, {}).status, 'maybe');

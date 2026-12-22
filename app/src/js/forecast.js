@@ -153,13 +153,15 @@
 
   const avg = (a) => { const v = a.filter((n) => n != null); return v.length ? v.reduce((s, n) => s + n, 0) / v.length : null; };
 
-  function evaluateDay(date, hours, rules) {
+  function evaluateDay(date, hours, rules, minHour) {
     const R = withDefaults(rules);
     if (R.coefScale > 0 && (typeof R.coefMin === 'number' || typeof R.coefMax === 'number')) {
       const lv = hours.map((x) => x.tide).filter((v) => v != null);
       if (lv.length >= 20) R.dayCoef = R.coefScale * (Math.max.apply(null, lv) - Math.min.apply(null, lv));
     }
-    const slots = hours.filter((x) => x.h >= R.hourFrom && x.h < R.hourTo).sort((a, b) => a.h - b.h);
+    const allSlots = hours.filter((x) => x.h >= R.hourFrom && x.h < R.hourTo).sort((a, b) => a.h - b.h);
+    // aujourd'hui : on ignore les heures déjà passées (minHour = heure locale du spot) ; la 1re heure restante est celle en cours
+    const slots = typeof minHour === 'number' ? allSlots.filter((x) => x.h >= minHour) : allSlots;
     let best = [], cur = [], bestG = [], curG = [];
     const fails = {};
     slots.forEach((x) => {
@@ -179,9 +181,11 @@
     const win = limit ? best : bestG.length ? bestG : best;
     const status = win.length >= R.minHours ? (limit ? 'maybe' : 'good') : win.length >= 1 ? 'maybe' : 'no';
     best = win;
-    const basis = best.length ? best : slots;
+    const over = typeof minHour === 'number' && !slots.length && allSlots.length > 0;
+    const basis = best.length ? best : (slots.length ? slots : allSlots);
     let fail = null;
-    if (status === 'no') {
+    if (over) fail = 'past';
+    else if (status === 'no') {
       const order = Object.keys(fails).filter((k) => k !== 'nodata').sort((a, b) => fails[b] - fails[a]);
       fail = order[0] || (fails.nodata ? 'nodata' : null);
     }
@@ -196,10 +200,20 @@
     };
   }
 
-  function evaluateSpot(forecast, rules) {
-    const byDate = {};
+  /* heure locale du spot { date: 'AAAA-MM-JJ', h } d'après le décalage UTC de la prévision ; null si inconnu */
+  function localNow(utcOffset, now) {
+    if (typeof utcOffset !== 'number') return null;
+    const d = new Date((now == null ? Date.now() : +now) + utcOffset * 1000);
+    if (isNaN(d)) return null;
+    const p = (n) => (n < 10 ? '0' : '') + n;
+    return { date: d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()), h: d.getUTCHours() };
+  }
+
+  /* now (facultatif, ms ou Date) : sert à ignorer les heures déjà passées du jour d'aujourd'hui sur le spot */
+  function evaluateSpot(forecast, rules, now) {
+    const byDate = {}, ln = localNow(forecast.utcOffset, now);
     forecast.hours.forEach((x) => { (byDate[x.date] = byDate[x.date] || []).push(x); });
-    return Object.keys(byDate).sort().slice(0, 8).map((d) => evaluateDay(d, byDate[d], rules));
+    return Object.keys(byDate).sort().slice(0, 8).map((d) => evaluateDay(d, byDate[d], rules, ln && ln.date === d ? ln.h : undefined));
   }
 
   const FAIL_TEXT = {
@@ -214,6 +228,7 @@
     water: () => 'hauteur d\'eau hors de ta fourchette',
     coef: (d) => 'coefficient ' + (d.coef != null ? d.coef + ' ' : '') + 'hors de ta fourchette',
     nodata: () => 'pas de données',
+    past: () => 'journée terminée',
   };
   const failText = (d) => (d.fail && FAIL_TEXT[d.fail] ? FAIL_TEXT[d.fail](d) : '');
 
@@ -249,5 +264,5 @@
     return { emoji: r.e, label: r.t, wave: w };
   }
 
-  H.forecast = { arcClass, swellEmoji, SWELL_EMOJI, inArc, DEFAULT_RULES, withDefaults, fetchForecast, getForecast, evaluateDay, evaluateSpot, periodTag, periodRange, verdict, isOrange, alertsFor, failText, windowText, alertText };
+  H.forecast = { arcClass, swellEmoji, SWELL_EMOJI, inArc, DEFAULT_RULES, withDefaults, fetchForecast, getForecast, evaluateDay, evaluateSpot, localNow, periodTag, periodRange, verdict, isOrange, alertsFor, failText, windowText, alertText };
 })();
