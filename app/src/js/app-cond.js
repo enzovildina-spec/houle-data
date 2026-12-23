@@ -632,7 +632,8 @@
     const f = S.fc[near.spot.id], v = H.simple.dayVerdict(f.days.find((x) => x.date === day.key));
     if (!v) return '';
     return '<p class="vd vd--' + v.level + '"><b>' + esc(dayName(day) + ' : ' + v.title) + '</b><span>' + (v.detail ? esc(v.detail) + '. ' : '') +
-      'D\'après tes réglages de « ' + esc(near.spot.name) + ' », à ' + esc(H.spotclass.fmtKm(near.km)) + ' (prévision de ce spot' + (f.stale ? ', pas actualisée' : '') + ').</span></p>';
+      'D\'après tes réglages de « ' + esc(near.spot.name) + ' », à ' + esc(H.spotclass.fmtKm(near.km)) + ' (prévision de ce spot' + (f.stale ? ', pas actualisée' : '') + ').</span>' +
+      '<button type="button" class="btn" data-act="wgOpenSpot" data-id="' + esc(near.spot.id) + '">Ouvrir ' + esc(near.spot.name) + '</button></p>';
   }
 
   /* phrase simple pour le jour affiché : valeur du créneau le plus fort (de jour si possible) */
@@ -786,6 +787,7 @@
     condPres() { C.pressure = !C.pressure; renderPanel(); draw(); },
     condNow() { C.offset = 0; renderPanel(); draw(); },
     condAdd(el) { const lat = parseFloat(el.dataset.lat), lon = parseFloat(el.dataset.lon); A.dialog.close(); setMode('normal'); A.openSpotDialog(null, { lat, lon }); },
+    wgOpenSpot(el) { const id = el.dataset.id; if (!S.spots.some((x) => x.id === id)) return; A.dialog.close(); setMode('normal'); A.selectSpot(id, true); },
     wgUnit(el) { unit = el.dataset.u === 'ft' ? 'ft' : 'm'; try { localStorage.setItem('houle.unit', unit); } catch (e) { /* tant pis */ } renderDetail(); },
     wgDef(el) {
       const b = $('#wgDef'), k = el.dataset.k, d = DEFS[k];

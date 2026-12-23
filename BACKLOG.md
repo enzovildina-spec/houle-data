@@ -76,8 +76,13 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 
 ## Idées ajoutées le 21/12
 - [ ] Verdict d'un point de la carte : le donner aussi près d'un spot connu (conditions conseillées), en disant que ce ne sont pas tes réglages
-- [ ] Fiche d'un point près d'un de tes spots : bouton « Ouvrir La Torche » pour passer directement à sa fiche
+- [x] (23/12 : fait et testé en simulation, À VÉRIFIER sur téléphone) Fiche d'un point près d'un de tes spots : bouton « Ouvrir La Torche » pour passer directement à sa fiche
 - [x] (22/12 : fait et testé en simulation, À VÉRIFIER sur téléphone en fin de journée) Verdict « aujourd'hui » le soir : ignorer les heures déjà passées (heure locale du spot, via le décalage UTC de la prévision). Reste : Week-end et fiche d'un point de la carte Conditions n'utilisent pas encore ce filtre
+
+## Idées ajoutées le 23/12
+- [ ] Fiche d'un point de la carte Conditions : appliquer aussi le filtre « heures déjà passées » du verdict du soir (reste de l'idée du 22/12)
+- [ ] Bouton « Ouvrir » aussi depuis la bulle des spots connus déjà ajoutés à Mes spots (éviter le doublon d'ajout)
+- [ ] Après « Ouvrir », garder la carte Conditions en mémoire pour revenir d'un toucher au point regardé
 
 ## À faire, dans cet ordre (décidé avec Enzo le 13/11)
 - [x] **Importer mes spots depuis Google Maps** : fichier KML / CSV / GeoJSON (export « Mes cartes » ou Google Takeout), ajoutés en spots PRIVÉS sur l'appareil. Aperçu avant import, doublons repérés.
