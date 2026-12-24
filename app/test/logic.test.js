@@ -697,6 +697,24 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
   assert.ok(/surtout houle trop petite/.test(SI.verdict(whyDays).detail));
   assert.ok(!/surtout/.test(SI.verdict([day('2026-11-23', 'no')]).detail), 'sans raison connue : pas de « surtout »');
   assert.strictEqual(SI.whenWord([day('2026-11-23', 'no')], day('2026-11-28', 'good')), 'samedi');
+  // « encore N h » : créneau d'aujourd'hui commencé et bientôt fini
+  assert.ok(/15h–18h · encore 2 h/.test(SI.verdict([day('2026-11-23', 'good', { window: { from: 15, to: 18 }, left: 2 })]).detail));
+  assert.ok(/encore 1 h/.test(SI.verdict([day('2026-11-23', 'maybe', { window: { from: 17, to: 18 }, left: 1 })]).detail));
+  assert.ok(!/encore/.test(SI.verdict([day('2026-11-23', 'good', { left: 5 })]).detail), 'plus de 3 h : rien');
+  assert.ok(!/encore/.test(SI.verdict([day('2026-11-23', 'good', { left: null })]).detail), 'demain : rien');
+  assert.ok(!/encore/.test(SI.verdict([day('2026-11-23', 'good', { left: 0 })]).detail));
+  assert.ok(/encore 3 h/.test(SI.dayVerdict(day('2026-11-23', 'good', { left: 3 })).detail));
+  // evaluateDay : heures restantes quand le créneau est en cours
+  {
+    const F = globalThis.Houle.forecast;
+    const hrs = []; for (let h = 7; h < 20; h++) hrs.push({ h, wave: 1.5, period: 12, wind: 8, windDir: 90, waveDir: 270, tide: null });
+    const r = { waveMin: 0.5, waveMax: 4, periodMin: 8, windMax: 30, minHours: 2, hourFrom: 7, hourTo: 20 };
+    assert.strictEqual(F.evaluateDay('2026-11-23', hrs, r, 17).left, 3);
+    assert.strictEqual(F.evaluateDay('2026-11-23', hrs, r, 19).left, 1);
+    assert.strictEqual(F.evaluateDay('2026-11-23', hrs, r).left, null);
+    assert.strictEqual(F.evaluateDay('2026-11-23', hrs, r, 3).left, null, 'créneau pas encore commencé');
+  }
+  console.log('ok  verdict : « encore N h » en fin de créneau');
   assert.strictEqual(SI.parse(null), true); assert.strictEqual(SI.parse('simple'), true); assert.strictEqual(SI.parse('detail'), false);
   console.log('ok  affichage simple : verdict une phrase par spot');
   // mots simples pour une journée sans réglages de spot (Conditions, point de la carte)

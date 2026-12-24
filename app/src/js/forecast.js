@@ -192,6 +192,8 @@
     return {
       date, status, fail, limit, coef: R.dayCoef == null ? null : Math.round(R.dayCoef),
       window: best.length ? { from: best[0].h, to: best[best.length - 1].h + 1, len: best.length } : null,
+      // aujourd'hui, créneau déjà commencé : nombre d'heures qu'il reste (sinon null)
+      left: typeof minHour === 'number' && best.length && best[0].h <= minHour ? best[best.length - 1].h + 1 - minHour : null,
       stats: {
         wave: avg(basis.map((x) => x.wave)), period: avg(basis.map((x) => x.period)),
         wind: avg(basis.map((x) => x.wind)), windDir: U.circMean(basis.map((x) => x.windDir)), waveDir: U.circMean(basis.map((x) => x.waveDir)),

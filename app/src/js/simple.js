@@ -20,6 +20,13 @@
     return keys.length ? F.failText(first[keys[0]]) : '';
   }
 
+  /* « encore 2 h » quand le créneau d'aujourd'hui est déjà commencé et bientôt fini (3 h ou moins), sinon '' */
+  const LEFT_MAX = 3;
+  function leftText(d) {
+    if (!d || typeof d.left !== 'number' || d.left < 1 || d.left > LEFT_MAX) return '';
+    return ' · encore ' + d.left + ' h';
+  }
+
   /* verdict d'un spot à partir de ses jours évalués.
      niveau : go (ça vaut le coup) · maybe (limite) · no (pas la peine) · unknown (pas de prévision) */
   function verdict(days) {
@@ -28,8 +35,8 @@
     const good = days.find((d) => d.status === 'good');
     const maybe = days.find((d) => d.status === 'maybe');
     const info = (d) => (d.stats ? 'houle ' + U.num(d.stats.wave) + ' m à ' + U.num(d.stats.period, 0) + ' s, vent ' + U.num(d.stats.wind, 0) + ' km/h' : '');
-    if (good) return { level: 'go', title: 'Ça vaut le coup', detail: whenWord(days, good) + ' ' + F.windowText(good.window) + ' · ' + info(good), day: good };
-    if (maybe) return { level: 'maybe', title: 'Peut-être, créneau limite', detail: whenWord(days, maybe) + (maybe.window ? ' ' + F.windowText(maybe.window) : '') + ' · ' + info(maybe), day: maybe };
+    if (good) return { level: 'go', title: 'Ça vaut le coup', detail: whenWord(days, good) + ' ' + F.windowText(good.window) + leftText(good) + ' · ' + info(good), day: good };
+    if (maybe) return { level: 'maybe', title: 'Peut-être, créneau limite', detail: whenWord(days, maybe) + (maybe.window ? ' ' + F.windowText(maybe.window) : '') + leftText(maybe) + ' · ' + info(maybe), day: maybe };
     const why = mainWhy(days);
     return { level: 'no', title: 'Pas la peine pour le moment', detail: 'Aucune bonne session sur les ' + days.length + ' prochains jours' + (why ? ' : surtout ' + why : '') + '.', day: null, why };
   }
@@ -38,7 +45,7 @@
   function dayVerdict(day) {
     const F = H.forecast;
     if (!day || day.fail === 'nodata') return null;
-    const when = day.window ? F.windowText(day.window) : '';
+    const when = day.window ? F.windowText(day.window) + leftText(day) : '';
     if (day.status === 'good') return { level: 'go', title: 'Ça vaut le coup', detail: when };
     if (day.status === 'maybe') return { level: 'maybe', title: 'Peut-être, créneau limite', detail: when };
     return { level: 'no', title: 'Pas la peine', detail: day.fail && F.failText ? F.failText(day) : '' };
@@ -102,5 +109,5 @@
     if (open || items.length <= n + 1) return { shown: items.slice(), hidden: 0 };
     return { shown: items.slice(0, n), hidden: items.length - n };
   }
-  H.simple = { verdict, dayVerdict, nearSpot, NEAR_KM, tip, mainWhy, whenWord, describe, parse, sortByVerdict, parseSort, foldList, LEVEL_RANK };
+  H.simple = { verdict, dayVerdict, leftText, nearSpot, NEAR_KM, tip, mainWhy, whenWord, describe, parse, sortByVerdict, parseSort, foldList, LEVEL_RANK };
 })();
