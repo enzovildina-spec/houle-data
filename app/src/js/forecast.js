@@ -211,6 +211,12 @@
     return { date: d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()), h: d.getUTCHours() };
   }
 
+  /* clé « date heure » locale du spot : change quand l'heure tourne (sert à savoir quand réévaluer les verdicts) ; '' si inconnu */
+  function hourKey(utcOffset, now) {
+    const ln = localNow(utcOffset, now);
+    return ln ? ln.date + ' ' + ln.h : '';
+  }
+
   /* now (facultatif, ms ou Date) : sert à ignorer les heures déjà passées du jour d'aujourd'hui sur le spot */
   function evaluateSpot(forecast, rules, now) {
     const byDate = {}, ln = localNow(forecast.utcOffset, now);
@@ -266,5 +272,5 @@
     return { emoji: r.e, label: r.t, wave: w };
   }
 
-  H.forecast = { arcClass, swellEmoji, SWELL_EMOJI, inArc, DEFAULT_RULES, withDefaults, fetchForecast, getForecast, evaluateDay, evaluateSpot, localNow, periodTag, periodRange, verdict, isOrange, alertsFor, failText, windowText, alertText };
+  H.forecast = { arcClass, swellEmoji, SWELL_EMOJI, inArc, DEFAULT_RULES, withDefaults, fetchForecast, getForecast, evaluateDay, evaluateSpot, localNow, hourKey, periodTag, periodRange, verdict, isOrange, alertsFor, failText, windowText, alertText };
 })();

@@ -108,11 +108,26 @@
     A.scheduleRender();
     try {
       const data = await F.getForecast(spot.lat, spot.lon, { force: !!force });
-      S.fc[spot.id] = { status: 'ok', days: F.evaluateSpot(data, spot.rules, Date.now()), src: data.src, fetchedAt: data.fetchedAt, stale: !!data.stale };
+      S.fc[spot.id] = { status: 'ok', raw: data, hk: F.hourKey(data.utcOffset), days: F.evaluateSpot(data, spot.rules, Date.now()), src: data.src, fetchedAt: data.fetchedAt, stale: !!data.stale };
     } catch (e) {
       S.fc[spot.id] = { status: 'error', error: e.message };
     }
   }
+
+  /* l'heure a tourné sur un spot : on refait le verdict avec les mêmes données (sans réseau), pour que « 7h–20h » devienne « 15h–20h » tout seul.
+     Renvoie le nombre de spots mis à jour. */
+  A.reevaluate = (now) => {
+    let n = 0;
+    S.spots.forEach((sp) => {
+      const f = S.fc[sp.id];
+      if (!f || f.status !== 'ok' || !f.raw) return;
+      const hk = F.hourKey(f.raw.utcOffset, now);
+      if (!hk || hk === f.hk) return;
+      try { f.days = F.evaluateSpot(f.raw, sp.rules, now == null ? Date.now() : now); f.hk = hk; n++; } catch (e) { /* on garde l'ancien verdict */ }
+    });
+    if (n) { computeAlerts(); A.scheduleRender(); }
+    return n;
+  };
 
   A.recompute = () => { computeAlerts(); A.render(); };
 
@@ -370,6 +385,8 @@
     }
 
     setInterval(() => { if (!document.hidden && S.spots.length) A.refreshForecasts(false); }, 30 * 60 * 1000);
+    setInterval(() => { if (!document.hidden && S.spots.length) A.reevaluate(); }, 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && S.spots.length) A.reevaluate(); });
     setInterval(() => { if (!document.hidden && S.store && S.store.social && S.me) A.refreshSocial(); }, 60 * 1000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && S.store && S.store.social && S.me) A.refreshSocial(); });
     document.addEventListener('visibilitychange', () => { A.resume().catch(A.fail); });

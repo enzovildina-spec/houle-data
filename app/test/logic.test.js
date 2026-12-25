@@ -715,6 +715,23 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
     assert.strictEqual(F.evaluateDay('2026-11-23', hrs, r, 3).left, null, 'créneau pas encore commencé');
   }
   console.log('ok  verdict : « encore N h » en fin de créneau');
+  // l'heure tourne : clé d'heure locale du spot, et même prévision réévaluée sans réseau
+  {
+    const F = globalThis.Houle.forecast;
+    const t1 = Date.UTC(2026, 10, 23, 8, 10), t2 = Date.UTC(2026, 10, 23, 8, 59), t3 = Date.UTC(2026, 10, 23, 9, 0);
+    assert.strictEqual(F.hourKey(3600, t1), F.hourKey(3600, t2), 'même heure : même clé');
+    assert.notStrictEqual(F.hourKey(3600, t2), F.hourKey(3600, t3), 'heure suivante : clé différente');
+    assert.strictEqual(F.hourKey(null, t1), '', 'décalage inconnu : pas de clé');
+    const hours = []; for (let h = 0; h < 24; h++) hours.push({ date: '2026-11-23', h, wave: 1.5, period: 12, wind: 8, windDir: 90, waveDir: 270, tide: null });
+    const fc = { utcOffset: 0, hours };
+    const r = { waveMin: 0.5, waveMax: 4, periodMin: 8, windMax: 30, minHours: 2, hourFrom: 7, hourTo: 20 };
+    const morning = F.evaluateSpot(fc, r, Date.UTC(2026, 10, 23, 6, 0))[0];
+    const afternoon = F.evaluateSpot(fc, r, Date.UTC(2026, 10, 23, 15, 0))[0];
+    assert.strictEqual(morning.window.from, 7); assert.strictEqual(afternoon.window.from, 15);
+    assert.strictEqual(afternoon.window.to, 20);
+    assert.strictEqual(afternoon.left, 5);
+    console.log('ok  verdict : réévalué quand l\'heure tourne');
+  }
   assert.strictEqual(SI.parse(null), true); assert.strictEqual(SI.parse('simple'), true); assert.strictEqual(SI.parse('detail'), false);
   console.log('ok  affichage simple : verdict une phrase par spot');
   // mots simples pour une journée sans réglages de spot (Conditions, point de la carte)

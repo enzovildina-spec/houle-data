@@ -160,6 +160,23 @@ with sync_playwright() as p:
     rr = page.evaluate("Houle.app.S.spots.find(s => s.name === 'Spot test côte').rules")
     check(rr.get("waterMin") == 2 and rr.get("waterRef") == 3 and rr.get("swellOrL", 0) > 0, "enregistré : mètres d'eau et secteurs orange")
     page.evaluate("Houle.app.S.spots = Houle.app.S.spots.filter(s => s.name !== 'Spot test côte')")
+    # l'heure tourne : le verdict d'un spot est refait avec les mêmes données, sans réseau
+    r = page.evaluate("""(() => {
+      const A = Houle.app, S = A.S, hours = [];
+      for (let h = 0; h < 24; h++) hours.push({ date: '2026-11-23', h, wave: 1.5, period: 12, wind: 8, windDir: 90, waveDir: 270, tide: null });
+      const sp = { id: 'rv-test', name: 'RV', lat: 48, lon: -4, rules: { waveMin: 0.5, waveMax: 4, periodMin: 8, windMax: 30, minHours: 2, hourFrom: 7, hourTo: 20 } };
+      const raw = { utcOffset: 0, hours };
+      const t1 = Date.UTC(2026, 10, 23, 6, 0), t2 = Date.UTC(2026, 10, 23, 15, 0);
+      S.spots.push(sp);
+      S.fc['rv-test'] = { status: 'ok', raw, hk: Houle.forecast.hourKey(0, t1), days: Houle.forecast.evaluateSpot(raw, sp.rules, t1) };
+      const from1 = S.fc['rv-test'].days[0].window.from;
+      const same = A.reevaluate(t1);
+      const n = A.reevaluate(t2);
+      const from2 = S.fc['rv-test'].days[0].window.from;
+      S.spots = S.spots.filter(x => x.id !== 'rv-test'); delete S.fc['rv-test'];
+      return [from1, same, n, from2];
+    })()""")
+    check(r == [7, 0, 1, 15], "l'heure tourne : créneau du jour refait sans réseau (7h puis 15h) " + str(r))
     # un spot avec marée préférée
     page.evaluate("Houle.app.openSpotDialog(null, { lat: 48.5, lon: -4.6, name: 'Spot test', rules: { tide: 'mid' } })")
     page.wait_for_selector("#f_tide")

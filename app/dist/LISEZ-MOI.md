@@ -218,3 +218,4 @@ En affichage simple, quand on survole ou touche un de mes spots sur la carte, la
 
 
 - **Bulle des spots connus sur la carte (20/12)** : une fois la prévision d'un spot connu chargée (bouton « Voir la houle prévue » dans sa fiche), sa bulle sur la carte affiche aussi la phrase simple (« Ça vaut le coup · demain »). Quand le nom est écrit en permanence sur la carte (zoom proche), la phrase n'est ajoutée que si ça vaut le coup ou si c'est limite, sur la même ligne, pour ne pas surcharger. Elle suit la bascule simple / détaillé. Même source : modèle mondial Open-Meteo, ordre de grandeur. Testé en simulation seulement, à vérifier sur téléphone.
+- Verdicts à jour toute la journée (25/12) : appli laissée ouverte, le créneau du jour se raccourcit tout seul à chaque heure pile (« 7h–20h » devient « 15h–20h »), sans réseau ni rechargement. Testé en simulation, à vérifier sur téléphone.

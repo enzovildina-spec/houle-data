@@ -313,10 +313,15 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 
 ## Idées ajoutées le 22/12
 - [ ] Conditions (carte) : appliquer aussi le filtre « heures passées » à la fiche d'un point et au classement Week-end quand le jour touché est aujourd'hui
-- [ ] Rafraîchir les verdicts toutes seuls quand l'heure change (appli laissée ouverte l'après-midi : aujourd'hui il faut recharger pour que « 7h–20h » devienne « 15h–20h »)
+- [x] Rafraîchir les verdicts toutes seuls quand l'heure change (25/12 : vérifié chaque minute et au retour sur l'appli, refait sans réseau avec les données déjà chargées ; testé en simulation, À VÉRIFIER sur téléphone : laisser l'appli ouverte et voir le créneau du jour raccourcir à l'heure pile ; reste : spots connus de la carte et classement Week-end)
 - [x] Verdict : « encore N h » quand le créneau du jour est commencé et bientôt fini (24/12 : fait dans Mes spots, Alertes, bulle ; testé en simulation, À VÉRIFIER sur téléphone)
 
 ## Idées ajoutées le 24/12
 - [ ] Verdict : quand le créneau du jour n'est pas encore commencé, dire « dans 2 h » (« ça vaut le coup, à partir de 15h, dans 2 h »)
 - [ ] « encore N h » aussi dans la notification d'alerte du jour et dans la fiche d'un point de la carte Conditions
 - [ ] Prévenir (pastille) quand il reste moins d'1 h de créneau, pour ne pas partir pour rien
+
+## Idées ajoutées le 25/12
+- [ ] Spots connus de la carte (bulle, tri par verdict) : même réévaluation à l'heure pile que pour mes spots
+- [ ] Verdict : quand le créneau n'est pas encore commencé, dire « dans 2 h » (déjà noté le 24/12, à faire avec la pastille « moins d'1 h »)
+- [ ] Quand la réévaluation change un verdict de « ça vaut le coup » à « pas la peine » (créneau fini), le dire d'un toast discret une seule fois
