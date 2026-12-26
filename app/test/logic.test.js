@@ -87,6 +87,17 @@ t('localNow et evaluateSpot : seul aujourd\'hui est coupé, selon l\'heure du sp
   assert.ok(v.detail.startsWith('demain'));
 });
 
+t('remainingIdx : heures d\'aujourd\'hui déjà passées ignorées (fiche d\'un point)', () => {
+  require('../src/js/simple.js'); const SI = globalThis.Houle.simple;
+  const t0 = Date.UTC(2026, 11, 26, 0, 0) / 1000, ts = Array.from({ length: 24 }, (_, i) => t0 + i * 3600), idx = ts.map((_, i) => i);
+  const at = (h) => Date.UTC(2026, 11, 26, h, 0);
+  assert.deepStrictEqual(SI.remainingIdx(ts, idx, at(20)), [20, 21, 22, 23]);
+  assert.strictEqual(SI.remainingIdx(ts, idx, at(0)).length, 24, 'minuit : tout reste');
+  assert.deepStrictEqual(SI.remainingIdx(ts, idx, at(23)), [23], 'l\'heure en cours reste');
+  assert.deepStrictEqual(SI.remainingIdx(ts, idx, Date.UTC(2026, 11, 27, 0, 0)), [], 'journée terminée');
+  assert.deepStrictEqual(SI.remainingIdx(ts, [3, 22], at(10)), [22], 'sous-ensemble d\'indices respecté');
+});
+
 t('evaluateDay maybe / no with reasons', () => {
   const one = mkHours('2026-10-07', (h) => ({ wave: h === 9 ? 1.2 : 0.3, period: 10, wind: 8, windDir: 90 }));
   assert.strictEqual(F.evaluateDay('2026-10-07', one, {}).status, 'maybe');

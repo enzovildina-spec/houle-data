@@ -80,7 +80,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [x] (22/12 : fait et testé en simulation, À VÉRIFIER sur téléphone en fin de journée) Verdict « aujourd'hui » le soir : ignorer les heures déjà passées (heure locale du spot, via le décalage UTC de la prévision). Reste : Week-end et fiche d'un point de la carte Conditions n'utilisent pas encore ce filtre
 
 ## Idées ajoutées le 23/12
-- [ ] Fiche d'un point de la carte Conditions : appliquer aussi le filtre « heures déjà passées » du verdict du soir (reste de l'idée du 22/12)
+- [x] (26/12 : fait ; fonction testée, pas de test d'écran à une heure précise, À VÉRIFIER sur téléphone en soirée) Fiche d'un point de la carte Conditions et onglet Week-end : heures déjà passées ignorées ; « Journée terminée : regarde demain » quand il ne reste rien
 - [ ] Bouton « Ouvrir » aussi depuis la bulle des spots connus déjà ajoutés à Mes spots (éviter le doublon d'ajout)
 - [ ] Après « Ouvrir », garder la carte Conditions en mémoire pour revenir d'un toucher au point regardé
 
@@ -325,3 +325,8 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [ ] Spots connus de la carte (bulle, tri par verdict) : même réévaluation à l'heure pile que pour mes spots
 - [ ] Verdict : quand le créneau n'est pas encore commencé, dire « dans 2 h » (déjà noté le 24/12, à faire avec la pastille « moins d'1 h »)
 - [ ] Quand la réévaluation change un verdict de « ça vaut le coup » à « pas la peine » (créneau fini), le dire d'un toast discret une seule fois
+
+## Idées ajoutées le 26/12
+- [ ] Fiche d'un point de la carte Conditions : les jours sont découpés à l'heure de l'appareil, pas à celle du spot (écart à l'étranger) ; utiliser le décalage UTC du point
+- [ ] Test smoke.py à heure simulée (soirée) pour la phrase « Journée terminée » de la fiche d'un point
+- [ ] Onglet Week-end : dire « il reste N h aujourd'hui » quand le samedi ou le dimanche est déjà commencé

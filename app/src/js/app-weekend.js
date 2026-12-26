@@ -50,7 +50,7 @@
         try {
           const data = await F.getForecast(c.lat, c.lon);
           if (token !== W.token) return;
-          const days = F.evaluateSpot(data, c.rules), sc = score(days);
+          const days = F.evaluateSpot(data, c.rules, Date.now()), sc = score(days);
           W.results.push(Object.assign({ days }, c, sc));
         } catch (e) {
           if (/429|Trop de requêtes/.test(e.message || '')) W.error = 'Open-Meteo est saturé : réessaie dans quelques minutes.';

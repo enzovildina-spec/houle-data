@@ -640,8 +640,12 @@
   function dayWords(D) {
     if (!S.simple) return '';
     const { d } = D, day = D.days[D.sel];
-    const idx = day.idx.filter((i) => !isNight(d, d.t[i]));
-    const use = idx.length ? idx : day.idx;
+    // aujourd'hui : on ignore les heures déjà passées (comme le verdict de Mes spots) ; plus rien de restant = journée terminée
+    const isToday = day.label === 'Auj.';
+    const pool = isToday ? H.simple.remainingIdx(d.t, day.idx, hourNow()) : day.idx;
+    if (isToday && !pool.length) return '<p class="vd vd--unknown"><b>Aujourd\'hui en mots simples</b><span>Journée terminée : regarde demain.</span></p>';
+    const idx = pool.filter((i) => !isNight(d, d.t[i]));
+    const use = idx.length ? idx : pool;
     let best = use[0];
     if (d.sea) use.forEach((i) => { if ((d.main[i].h || 0) > (d.main[best].h || 0)) best = i; });
     const winds = use.map((i) => d.wind[i]).filter((v) => v != null);

@@ -97,6 +97,9 @@
       return { it, i, r: LEVEL_RANK[v.level], d: v.day ? v.day.date : '9999' };
     }).sort((a, b) => a.r - b.r || (a.d < b.d ? -1 : a.d > b.d ? 1 : 0) || a.i - b.i).map((x) => x.it);
   }
+  /* heures d'aujourd'hui encore utiles : indices de idx dont l'heure (secondes UTC dans ts) n'est pas déjà passée.
+     hourMs = début de l'heure en cours (ms). Pour un autre jour que aujourd'hui, ne pas appeler : tout reste. */
+  const remainingIdx = (ts, idx, hourMs) => idx.filter((i) => ts[i] * 1000 >= hourMs);
   /* réglage du tri (appareil) : 'verdict' ou '' (ordre d'origine) */
   const parseSort = (raw) => (raw === 'verdict' ? 'verdict' : '');
 
@@ -109,5 +112,5 @@
     if (open || items.length <= n + 1) return { shown: items.slice(), hidden: 0 };
     return { shown: items.slice(0, n), hidden: items.length - n };
   }
-  H.simple = { verdict, dayVerdict, leftText, nearSpot, NEAR_KM, tip, mainWhy, whenWord, describe, parse, sortByVerdict, parseSort, foldList, LEVEL_RANK };
+  H.simple = { verdict, dayVerdict, leftText, nearSpot, NEAR_KM, tip, mainWhy, whenWord, describe, parse, sortByVerdict, parseSort, remainingIdx, foldList, LEVEL_RANK };
 })();
