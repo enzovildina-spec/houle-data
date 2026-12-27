@@ -22,8 +22,12 @@
 
   /* « encore 2 h » quand le créneau d'aujourd'hui est déjà commencé et bientôt fini (3 h ou moins), sinon '' */
   const LEFT_MAX = 3;
+  /* « dans 2 h » quand le créneau d'aujourd'hui n'a pas commencé et démarre dans 6 h ou moins */
+  const START_MAX = 6;
   function leftText(d) {
-    if (!d || typeof d.left !== 'number' || d.left < 1 || d.left > LEFT_MAX) return '';
+    if (!d) return '';
+    if (typeof d.startsIn === 'number' && d.startsIn >= 1 && d.startsIn <= START_MAX) return ' · dans ' + d.startsIn + ' h';
+    if (typeof d.left !== 'number' || d.left < 1 || d.left > LEFT_MAX) return '';
     return ' · encore ' + d.left + ' h';
   }
 

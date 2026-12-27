@@ -725,6 +725,21 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
     assert.strictEqual(F.evaluateDay('2026-11-23', hrs, r).left, null);
     assert.strictEqual(F.evaluateDay('2026-11-23', hrs, r, 3).left, null, 'créneau pas encore commencé');
   }
+  // « dans N h » : créneau d'aujourd'hui pas encore commencé
+  assert.ok(/15h–18h · dans 2 h/.test(SI.verdict([day('2026-11-23', 'good', { window: { from: 15, to: 18 }, startsIn: 2 })]).detail));
+  assert.ok(/dans 1 h/.test(SI.dayVerdict(day('2026-11-23', 'maybe', { window: { from: 15, to: 18 }, startsIn: 1 })).detail));
+  assert.ok(!/dans/.test(SI.verdict([day('2026-11-23', 'good', { startsIn: 7 })]).detail), 'plus de 6 h : rien');
+  assert.ok(!/dans/.test(SI.verdict([day('2026-11-23', 'good', { startsIn: null })]).detail), 'demain : rien');
+  assert.ok(!/dans \d/.test(SI.verdict([day('2026-11-23', 'good', { startsIn: 0 })]).detail));
+  {
+    const F = globalThis.Houle.forecast;
+    const hrs = []; for (let h = 7; h < 20; h++) hrs.push({ h, wave: h >= 15 ? 1.5 : 0.2, period: 12, wind: 8, windDir: 90, waveDir: 270, tide: null });
+    const r = { waveMin: 0.5, waveMax: 4, periodMin: 8, windMax: 30, minHours: 2, hourFrom: 7, hourTo: 20 };
+    assert.strictEqual(F.evaluateDay('2026-11-23', hrs, r, 12).startsIn, 3, 'créneau à 15 h, il est 12 h');
+    assert.strictEqual(F.evaluateDay('2026-11-23', hrs, r, 12).left, null);
+    assert.strictEqual(F.evaluateDay('2026-11-23', hrs, r, 16).startsIn, null, 'déjà commencé');
+    assert.strictEqual(F.evaluateDay('2026-11-23', hrs, r).startsIn, null, 'autre jour');
+  }
   console.log('ok  verdict : « encore N h » en fin de créneau');
   // l'heure tourne : clé d'heure locale du spot, et même prévision réévaluée sans réseau
   {

@@ -317,16 +317,21 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [x] Verdict : « encore N h » quand le créneau du jour est commencé et bientôt fini (24/12 : fait dans Mes spots, Alertes, bulle ; testé en simulation, À VÉRIFIER sur téléphone)
 
 ## Idées ajoutées le 24/12
-- [ ] Verdict : quand le créneau du jour n'est pas encore commencé, dire « dans 2 h » (« ça vaut le coup, à partir de 15h, dans 2 h »)
+- [x] Verdict : quand le créneau du jour n'est pas encore commencé, dire « dans 2 h » (« ça vaut le coup, à partir de 15h, dans 2 h ») (27/12 : fait dans Mes spots, Alertes et bulle, jusqu'à 6 h avant le début ; testé en simulation, À VÉRIFIER sur téléphone)
 - [ ] « encore N h » aussi dans la notification d'alerte du jour et dans la fiche d'un point de la carte Conditions
 - [ ] Prévenir (pastille) quand il reste moins d'1 h de créneau, pour ne pas partir pour rien
 
 ## Idées ajoutées le 25/12
 - [ ] Spots connus de la carte (bulle, tri par verdict) : même réévaluation à l'heure pile que pour mes spots
-- [ ] Verdict : quand le créneau n'est pas encore commencé, dire « dans 2 h » (déjà noté le 24/12, à faire avec la pastille « moins d'1 h »)
+- [x] (fait le 27/12, voir ligne du 24/12) Verdict « dans N h » ; reste la pastille « moins d'1 h »
 - [ ] Quand la réévaluation change un verdict de « ça vaut le coup » à « pas la peine » (créneau fini), le dire d'un toast discret une seule fois
 
 ## Idées ajoutées le 26/12
 - [ ] Fiche d'un point de la carte Conditions : les jours sont découpés à l'heure de l'appareil, pas à celle du spot (écart à l'étranger) ; utiliser le décalage UTC du point
 - [ ] Test smoke.py à heure simulée (soirée) pour la phrase « Journée terminée » de la fiche d'un point
 - [ ] Onglet Week-end : dire « il reste N h aujourd'hui » quand le samedi ou le dimanche est déjà commencé
+
+## Idées ajoutées le 27/12
+- [ ] « dans N h » aussi dans la notification d'alerte du jour, la fiche d'un point de la carte Conditions et le classement Week-end
+- [ ] Verdict : quand le créneau commence dans plus de 6 h, écrire l'heure de début seule (déjà le cas) et tester sur téléphone la lisibilité de « · dans 2 h » en très gros texte
+- [ ] Test smoke.py à heure simulée (matin) pour vérifier « dans N h » à l'écran d'Alertes
