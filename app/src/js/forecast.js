@@ -253,15 +253,17 @@
       if (d.status !== 'good' && !(lim && R.alertLimit === true)) return;
       const n = U.daysBetween(today, d.date);
       if (R.leads.indexOf(n) !== -1) {
-        out.push({ key: spot.id + '|' + d.date + '|' + n, spotId: spot.id, spotName: spot.name, date: d.date, lead: n, window: d.window, stats: d.stats, limit: lim });
+        out.push({ key: spot.id + '|' + d.date + '|' + n, spotId: spot.id, spotName: spot.name, date: d.date, lead: n, window: d.window, stats: d.stats, limit: lim, left: d.left, startsIn: d.startsIn });
       }
     });
     return out;
   }
 
   const windowText = (w) => (w ? w.from + 'h–' + w.to + 'h' : '');
+  /* « · dans 2 h » / « · encore 2 h » seulement pour une alerte d'aujourd'hui (même règle que le verdict) */
+  const alertTiming = (a) => (a.lead === 0 && H.simple && H.simple.leftText ? H.simple.leftText(a) : '');
   const alertText = (a) =>
-    a.spotName + ' : ' + (a.limit ? 'créneau limite ' : 'session ') + U.leadLabel(a.lead) + ' ' + windowText(a.window) + ', houle ' + U.num(a.stats.wave) + ' m à ' + U.num(a.stats.period, 0) + ' s, vent ' + U.num(a.stats.wind, 0) + ' km/h';
+    a.spotName + ' : ' + (a.limit ? 'créneau limite ' : 'session ') + U.leadLabel(a.lead) + ' ' + windowText(a.window) + alertTiming(a) + ', houle ' + U.num(a.stats.wave) + ' m à ' + U.num(a.stats.period, 0) + ' s, vent ' + U.num(a.stats.wind, 0) + ' km/h';
 
   /* petit emoji : la plus grosse houle attendue dans les 3 prochains jours */
   const SWELL_EMOJI = [

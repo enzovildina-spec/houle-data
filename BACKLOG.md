@@ -332,6 +332,11 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 - [ ] Onglet Week-end : dire « il reste N h aujourd'hui » quand le samedi ou le dimanche est déjà commencé
 
 ## Idées ajoutées le 27/12
-- [ ] « dans N h » aussi dans la notification d'alerte du jour, la fiche d'un point de la carte Conditions et le classement Week-end
+- [~] « dans N h » aussi dans la notification d'alerte du jour (28/12 : fait, « dans N h » ou « encore N h » dans le texte de l'alerte d'aujourd'hui ; testé en simulation, À VÉRIFIER sur téléphone avec une vraie notification) ; reste : la fiche d'un point de la carte Conditions et le classement Week-end
 - [ ] Verdict : quand le créneau commence dans plus de 6 h, écrire l'heure de début seule (déjà le cas) et tester sur téléphone la lisibilité de « · dans 2 h » en très gros texte
 - [ ] Test smoke.py à heure simulée (matin) pour vérifier « dans N h » à l'écran d'Alertes
+
+## Idées ajoutées le 28/12
+- [ ] Alerte du jour : si la notification est déjà vue mais que le créneau se rapproche (moins d'1 h avant le début), ne pas la renvoyer, mais l'afficher en tête d'Alertes
+- [ ] Notification : tester avec un vrai téléphone installé sur l'écran d'accueil que le texte « dans 2 h » n'est pas coupé sur l'écran verrouillé
+- [ ] Fiche d'un point de la carte Conditions : « dans N h » / « encore N h » comme dans Alertes (même fonction leftText)

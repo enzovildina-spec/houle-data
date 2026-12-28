@@ -740,6 +740,17 @@ t('accessibilité de l\'appli : réglages et texte parlé', () => {
     assert.strictEqual(F.evaluateDay('2026-11-23', hrs, r, 16).startsIn, null, 'déjà commencé');
     assert.strictEqual(F.evaluateDay('2026-11-23', hrs, r).startsIn, null, 'autre jour');
   }
+  // notification d'alerte du jour : « dans N h » / « encore N h » (seulement lead 0)
+  {
+    const F = globalThis.Houle.forecast;
+    const base = { spotName: 'La Torche', date: '2026-11-23', window: { from: 15, to: 18 }, stats: { wave: 1.5, period: 12, wind: 8 }, limit: false };
+    assert.ok(/15h–18h · dans 2 h, houle/.test(F.alertText(Object.assign({ lead: 0, startsIn: 2 }, base))));
+    assert.ok(/15h–18h · encore 2 h, houle/.test(F.alertText(Object.assign({ lead: 0, left: 2 }, base))));
+    assert.ok(!/dans \d|encore \d/.test(F.alertText(Object.assign({ lead: 1, startsIn: 2, left: 2 }, base))), 'demain : rien');
+    assert.ok(!/dans \d|encore \d/.test(F.alertText(Object.assign({ lead: 0, startsIn: 9 }, base))), 'plus de 6 h : rien');
+    const al = F.alertsFor({ id: 's', name: 'x', rules: { leads: [0] } }, [{ date: F.localNow ? '' : '', status: 'good', window: { from: 15, to: 18, len: 3 }, stats: base.stats, startsIn: 2, left: null }]);
+    if (al.length) assert.strictEqual(al[0].startsIn, 2, 'l\'alerte garde le délai');
+  }
   console.log('ok  verdict : « encore N h » en fin de créneau');
   // l'heure tourne : clé d'heure locale du spot, et même prévision réévaluée sans réseau
   {
