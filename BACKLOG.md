@@ -329,7 +329,7 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 ## Idées ajoutées le 26/12
 - [ ] Fiche d'un point de la carte Conditions : les jours sont découpés à l'heure de l'appareil, pas à celle du spot (écart à l'étranger) ; utiliser le décalage UTC du point
 - [ ] Test smoke.py à heure simulée (soirée) pour la phrase « Journée terminée » de la fiche d'un point
-- [ ] Onglet Week-end : dire « il reste N h aujourd'hui » quand le samedi ou le dimanche est déjà commencé
+- [x] Onglet Week-end : dire « dans N h » / « encore N h » quand le samedi ou le dimanche est déjà commencé (29/12 : fait, mêmes règles que Alertes ; testé en simulation, À VÉRIFIER sur téléphone ; l'onglet est masqué (E7), le code est gardé)
 
 ## Idées ajoutées le 27/12
 - [~] « dans N h » aussi dans la notification d'alerte du jour (28/12 : fait, « dans N h » ou « encore N h » dans le texte de l'alerte d'aujourd'hui ; testé en simulation, À VÉRIFIER sur téléphone avec une vraie notification) ; reste : la fiche d'un point de la carte Conditions et le classement Week-end
@@ -339,4 +339,9 @@ Le rapport du lundi et la tâche planifiée prennent les chantiers non cochés d
 ## Idées ajoutées le 28/12
 - [ ] Alerte du jour : si la notification est déjà vue mais que le créneau se rapproche (moins d'1 h avant le début), ne pas la renvoyer, mais l'afficher en tête d'Alertes
 - [ ] Notification : tester avec un vrai téléphone installé sur l'écran d'accueil que le texte « dans 2 h » n'est pas coupé sur l'écran verrouillé
-- [ ] Fiche d'un point de la carte Conditions : « dans N h » / « encore N h » comme dans Alertes (même fonction leftText)
+- [x] Fiche d'un point de la carte Conditions : « dans N h » / « encore N h » comme dans Alertes (29/12 : c'était déjà le cas près d'un de mes spots, via la même fonction ; test ajouté. Loin de mes spots il n'y a pas de créneau, donc rien à dire ; testé en simulation, À VÉRIFIER sur téléphone)
+
+## Idées ajoutées le 29/12
+- [ ] Alertes : la ligne « dans N h » pourrait passer en gras ou en couleur quand il reste moins d'1 h avant le début, pour être vue d'un coup d'œil sur téléphone
+- [ ] Test smoke.py à heure simulée (horloge fixée) pour « dans N h » / « encore N h » : aujourd'hui les tests posent les valeurs à la main et ne vérifient pas le calcul de bout en bout depuis l'horloge
+- [ ] Fiche d'un point (carte Conditions) loin de mes spots : proposer « Ajouter un spot ici » avec les réglages conseillés du spot connu le plus proche, pour avoir un verdict tout de suite

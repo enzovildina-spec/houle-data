@@ -209,9 +209,14 @@ with sync_playwright() as p:
         main: arr(0).map(() => ({ h: 1.4, t: 11, d: 285 })), power: arr(10), energy: arr(100), tide: arr(null), tideExt: [] }); })()""")
     page.click('#modeSwitch [data-m="cond"]')
     page.wait_for_selector("#condPanel:not([hidden])", timeout=5000)
+    # le jour d'aujourd'hui de mon spot : créneau 15h–18h qui commence dans 2 h (comme à l'écran d'Alertes)
+    page.evaluate("""(() => { const A = Houle.app, id = A.S.spots[0].id, f = A.S.fc[id], n = new Date(), p = (v) => String(v).padStart(2, '0');
+      window.__d0 = JSON.stringify(f.days[0]);
+      Object.assign(f.days[0], { date: n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate()), status: 'good', window: { from: 15, to: 18, len: 3 }, left: null, startsIn: 2 }); })()""")
     page.evaluate("Houle.app.cond.click(48.51, -4.6)")
     page.wait_for_selector("table.wgt", timeout=5000)
     near = page.inner_text("#wgWords")
+    check("15h–18h · dans 2 h" in near, "Conditions : près d'un spot, « dans 2 h » comme dans Alertes (%s)" % near.replace("\n", " ")[:120])
     check("de « Spot test »" in near and any(k in near for k in ("Ça vaut le coup", "Peut-être", "Pas la peine")) and "1,1 km" in near, "Conditions : près d'un spot, verdict d'après ses réglages (%s)" % near.replace("\n", " ")[:90])
     check(page.locator('#wgWords [data-act="wgOpenSpot"]').inner_text().startswith("Ouvrir Spot test"), "Conditions : bouton « Ouvrir Spot test » près d'un de mes spots")
     page.click('#wgWords [data-act="wgOpenSpot"]')
@@ -280,6 +285,12 @@ with sync_playwright() as p:
     page.wait_for_function("!document.body.innerText.includes('Analyse des prévisions')", timeout=30000)
     check(page.locator(".wk").count() >= 3, "classement : au moins 3 spots proches")
     check("Bon créneau" in page.inner_text(".wk"), "le premier spot a un bon créneau (houle 1,4 m)")
+    page.evaluate("(() => { const W = Houle.app.weekend, d = W.results[0].best.d; window.__wkd = { l: d.left, s: d.startsIn }; d.window = { from: 15, to: 18, len: 3 }; d.left = null; d.startsIn = 2; Houle.app.render(); })()")
+    check("15h–18h · dans 2 h" in page.inner_text(".wk"), "week-end : « dans 2 h » quand le créneau d'aujourd'hui n'a pas commencé")
+    page.evaluate("(() => { const d = Houle.app.weekend.results[0].best.d; d.startsIn = null; d.left = 2; Houle.app.render(); })()")
+    check("15h–18h · encore 2 h" in page.inner_text(".wk"), "week-end : « encore 2 h » quand le créneau est commencé")
+    page.evaluate("(() => { const d = Houle.app.weekend.results[0].best.d; d.startsIn = null; d.left = null; Houle.app.render(); })()")
+    check("dans 2 h" not in page.inner_text(".wk") and "encore 2 h" not in page.inner_text(".wk"), "week-end : rien pour un autre jour")
     # conditions douteuses : masquées par défaut, bouton pour les afficher
     page.evaluate("(() => { const W = Houle.app.weekend; const r = W.results[0]; W.results = W.results.slice(0, 3); W.results.push(Object.assign({}, r, { name: 'Spot douteux', best: { p: 1, d: r.best.d }, pts: 1 })); W.showDoubt = false; Houle.app.render(); })()")
     check("Spot douteux" not in page.inner_text("#panel") if page.locator("#panel").count() else "Spot douteux" not in page.inner_text("body"), "week-end : le spot douteux est masqué par défaut")

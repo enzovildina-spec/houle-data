@@ -69,7 +69,7 @@
   const stat = (d) => U.num(d.stats.wave) + ' m à ' + U.num(d.stats.period, 0) + ' s · vent ' + U.num(d.stats.wind, 0) + ' km/h ' + U.compass(d.stats.windDir);
   function card(r, n) {
     const d = r.best.d, good = r.best.p === 2;
-    const when = U.fmtDay(d.date) + (d.window ? ' · ' + F.windowText(d.window) : '');
+    const when = U.fmtDay(d.date) + (d.window ? ' · ' + F.windowText(d.window) + (H.simple && H.simple.leftText ? H.simple.leftText(d) : '') : '');
     return '<article class="wk wk--' + (good ? 'good' : r.best.p ? 'maybe' : 'no') + '"><div class="wk-rank">' + n + '</div><div class="wk-main">' +
       '<div class="wk-name">' + esc(r.name) + ' <span class="fine">' + esc(r.region) + ' · ' + Math.round(r.km) + ' km</span></div>' +
       (r.best.p ? '<div class="wk-when"><b>' + (good ? 'Bon créneau' : 'Créneau limite') + '</b> ' + esc(when) + '</div><div class="fine">' + esc(stat(d)) + '</div>' : '<div class="fine">Pas de créneau correct ce week-end' + (d.fail ? ' : ' + esc(F.failText(d)) : '') + '</div>') +
